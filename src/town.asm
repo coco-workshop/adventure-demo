@@ -1,7 +1,6 @@
 ********************************************************************
 * Towns, the cave, and the beginning and end of the quest
 ********************************************************************
-TSCR    equ     $8000
 TITLEY  equ     112             text rows: town's name,
 MENUY   equ     126             menu (4 lines, 10 apart),
 MSGY    equ     171             message (2 lines),
@@ -16,34 +15,6 @@ tf_lp   cmpd    ,x
         leax    7,x
         bra     tf_lp
 tf_x    rts
-
-* TnPage: find four pages for a screen, and map them: the first four,
-* unless the view (or its twin past the seam) is near either end of
-* the buffer; then four in the middle
-TnPage  clrb
-        ldx     vrow
-        cmpx    #300
-        blo     tn_mid
-        cmpx    #900
-        bls     tn_pg
-tn_mid  ldb     #$12
-tn_pg   stb     tpage
-        ldx     #$FFA4
-tn_map  stb     ,x+
-        incb
-        cmpx    #$FFA8
-        blo     tn_map
-        rts
-
-* TnShow: show that screen
-TnShow  jsr     WaitV
-        lda     tpage
-        lsla
-        lsla
-        clrb
-        std     $FF9D
-        clr     $FF9F
-        rts
 
 * DrawPic: picture A, and black below it
 DrawPic ldb     #3
@@ -72,7 +43,7 @@ mn_8    lda     #8
 
 * --- a town -------------------------------------------------------
 TownIn  jsr     TnPage
-        jsr     TownFind
+tn_agn  jsr     TownFind
         lda     6,x             what sort it is
         sta     ttype
         jsr     DrawPic
@@ -98,10 +69,14 @@ tn_key  jsr     TnKey
         tsta
         beq     tn_rest
         deca
-        beq     tn_shop
+        lbeq    tn_shop
         deca
         lbeq    tn_talk
-        rts
+        deca
+        beq     tn_x            4 or SPACE: leave
+        cmpa    #4
+        bne     tn_key
+tn_x    rts
 
 tn_rest ldd     #P_INN
         jsr     Pay
@@ -116,124 +91,135 @@ tn_poor ldx     #t_poor
         jsr     Bad
         bra     tn_key
 
-* the shop: three things, depending on the sort of town
-tn_shop jsr     WaitV
+* the shop: six things, depending on the sort of town
+tn_shop jsr     Wares
+        ldx     #t_look
+        jsr     Say
+        jmp     sh_key
+
+Wares   jsr     WaitV           what's for sale
         lda     #MENUY
         ldb     #MSGY-2
         jsr     Wipe
         clr     titem
-sh_lst  lda     titem
-        ldb     #10
-        mul
-        addb    #MENUY
-        tfr     b,a
+        clr     tscol
+        lda     #MENUY
+        sta     tsrow
+sh_lst  lda     tsrow
         jsr     TextY
-        lda     #6
-        sta     tcol
         lda     #$CC
         sta     tclr
+        lda     tscol
+        sta     tcol
         lda     titem
         adda    #$31
         jsr     PutCh
-        lda     #9
+        inc     tcol
+        jsr     Goods
+        jsr     ItemX
+        ldx     ,x
+        jsr     PutStr
+        lda     tscol
+        adda    #17
         sta     tcol
-        jsr     Item
-        ldx     ,y
-        jsr     PutStr
-        ldx     #t_com
-        jsr     PutStr
+        lda     #$EE
+        sta     tclr
         ldd     tprice
         jsr     PutNum
-        ldx     #t_gld
-        jsr     PutStr
+        lda     tsrow
+        adda    #10
+        sta     tsrow
         inc     titem
         lda     titem
-        cmpa    #3
-        blo     sh_lst
-        ldx     #t_back
-        jsr     PutList
-        ldx     #t_look
-        jsr     Say
+        cmpa    #6
+        beq     sh_end
+        cmpa    #3              second column
+        bne     sh_lst
+        lda     #20
+        sta     tscol
+        lda     #MENUY
+        sta     tsrow
+        bra     sh_lst
+sh_end  ldx     #t_back
+        jmp     PutList
+
 sh_key  jsr     TnKey
-        cmpa    #3
-        bne     sh_buy
+        cmpa    #7
+        bne     sh_1
         ldx     #t_menu         back to the street
         ldu     #t_none
         jsr     Menu
         jmp     tn_key
+sh_1    cmpa    #6
+        bne     sh_buy
+        ldx     #ESELL          sell something
+        jsr     CallE
+        jmp     tn_agn
 sh_buy  sta     titem
-        jsr     Item
-        lda     tid
-        bne     sh_1
-        lda     potions         a potion
-        cmpa    #9
+        jsr     Goods
+        cmpa    #I_POT
+        bne     sh_2
+        lda     potions
+        cmpa    #NPOT
         bhs     sh_full
         bsr     sh_pay
         bcs     sh_poor
         inc     potions
         bra     sh_ok
-sh_1    cmpa    #3
-        bhs     sh_3
-        ldx     #sword          1 sword, 2 axe
-        bra     sh_2
-sh_3    ldx     #shield         3 shield, 4 mail
-        suba    #3
-        leax    a,x
-        lda     #1
-sh_2    cmpa    ,x              got one, or better?
-        bls     sh_have
-        pshs    a,x
-        bsr     sh_pay
-        puls    a,x             (carry survives)
+sh_2    bsr     sh_pay
         bcs     sh_poor
-        sta     ,x
-sh_ok   ldx     #t_sold
-        jsr     Good
-        bra     sh_key
+        lda     tid
+        jsr     Give
+        tsta
+        bne     sh_3
+        jsr     Wares           (wearing it may change the prices)
+        ldx     #t_on
+        bra     sh_good
+sh_3    ldx     #t_pack
+        deca
+        beq     sh_good
+        ldd     gold            no room: have it back
+        addd    tprice
+        std     gold
 sh_full ldx     #t_full
-        bra     sh_no
-sh_have ldx     #t_have
 sh_no   jsr     Bad
+        bra     sh_key
+sh_ok   ldx     #t_sold
+sh_good jsr     Good
         bra     sh_key
 sh_pay  ldd     tprice
         jmp     Pay
 sh_poor ldx     #t_poor
         bra     sh_no
 
-* Item: Y = the shop's item titem; tid = which it is; tprice
-Item    lda     ttype
-        ldb     #3
+* Goods: A, tid = the shop's thing titem; tprice = its price, which is
+* 5% off (or on) for each point CHA is worth
+Goods   lda     ttype
+        lsla
+        ldb     prow
+        andb    #1
+        pshs    b
+        adda    ,s+
+        ldb     #6
         mul
         addb    titem
         ldx     #shops
         abx
         lda     ,x
         sta     tid
-        ldb     #4
+        jsr     ItemX
+        ldb     3,x
+        lda     #20
+        suba    smod+5
         mul
-        addd    #itab
-        tfr     d,y
-        ldx     2,y
-        stx     tprice
+        ldx     #0              over 20
+gd_div  subd    #20
+        bcs     gd_x
+        leax    1,x
+        bra     gd_div
+gd_x    stx     tprice
+        lda     tid
         rts
-shops   fcb     0,1,3           village: potion, sword, shield
-        fcb     0,2,3           harbour: potion, axe, shield
-        fcb     0,2,4           hill fort: potion, axe, mail
-itab    fdb     i_pot,10
-        fdb     i_swd,40
-        fdb     i_axe,120
-        fdb     i_shd,30
-        fdb     i_mail,100
-i_pot   fcc     "HEALING POTION"
-        fcb     0
-i_swd   fcc     "SWORD"
-        fcb     0
-i_axe   fcc     "BATTLE AXE"
-        fcb     0
-i_shd   fcc     "SHIELD"
-        fcb     0
-i_mail  fcc     "CHAIN MAIL"
-        fcb     0
 
 * talking. Home and the warden's town have to do with the quest
 tn_talk jsr     TownFind
@@ -408,80 +394,6 @@ Pay     std     num
         std     gold            (leaves the carry clear)
 pay_x   rts
 
-* Wipe: black from pixel row A up to row B. Fill: colour wclr
-Wipe    clr     wclr
-        clr     wclr+1
-Fill    pshs    b
-        ldb     #STRIDE
-        mul
-        addd    #TSCR
-        tfr     d,x
-        puls    a
-        ldb     #STRIDE
-        mul
-        addd    #TSCR
-        std     tmp
-        ldd     wclr
-wp_lp   std     ,x++
-        cmpx    tmp
-        blo     wp_lp
-        rts
-
-* TextY: text goes at pixel row A
-TextY   ldb     #STRIDE
-        mul
-        addd    #TSCR
-        std     tbase
-        rts
-
-* PutList: X -> row, column, colour, string, 0; ... ; 255
-PutList lda     ,x+
-        cmpa    #255
-        beq     pl_x
-        jsr     TextY
-        lda     ,x+
-        sta     tcol
-        lda     ,x+
-        sta     tclr
-        jsr     PutStr
-        jmp     PutList
-pl_x    rts
-
-* SpcKey: wait for SPACE (4 will do)
-SpcKey  jsr     TnKey
-        cmpa    #3
-        bne     SpcKey
-        rts
-
-* TnKey: wait for all keys up, then for 1-4 or SPACE. A = 0-3; SPACE is 3
-TnKey   jsr     WaitV
-        jsr     TnScan
-        bpl     TnKey
-tk_dn   jsr     WaitV
-        jsr     TnScan
-        bmi     tk_dn
-        rts
-TnScan  ldd     #$FD00
-ts_lp   pshs    d
-        jsr     KeyCol
-        anda    #$10            the number keys are all in this row
-        puls    d
-        bne     ts_got
-        lsla                    next column: FD FB F7 EF
-        inca
-        incb
-        cmpb    #4
-        blo     ts_lp
-        lda     #$7F
-        jsr     KeyCol
-        ldb     #3
-        anda    #8
-        bne     ts_got
-        ldb     #255
-ts_got  tfr     b,a
-        tsta
-        rts
-
 t_wel   fcb     TITLEY,9,$EE
         fcc     "WELCOME TO "
         fcb     0,255
@@ -494,13 +406,17 @@ t_menu  fcb     MENUY,6,$CC
         fcb     0,MENUY+30,6,$CC
         fcc     "4  LEAVE TOWN"
         fcb     0,255
-t_back  fcb     MENUY+30,6,$CC
-        fcc     "4  BACK TO THE STREET"
+t_back  fcb     MENUY+32,0,$CC
+        fcc     "7 SELL THINGS       SPACE: BACK"
         fcb     0,255
-t_com   fcc     ", "
-        fcb     0
-t_gld   fcc     " GOLD"
-        fcb     0
+t_on    fcb     MSGY,1,$77
+        fcc     "SOLD! YOU PUT IT ON."
+        fcb     0,255
+t_pack  fcb     MSGY,1,$77
+        fcc     "SOLD! IT'S IN YOUR PACK. WHEN YOU"
+        fcb     0,MSGY+10,1,$77
+        fcc     "LEAVE TOWN, PRESS I TO PUT IT ON."
+        fcb     0,255
 t_none  fcb     255
 t_look  fcb     MSGY,1,$77
         fcc     "WHAT CAN I GET YOU, TRAVELER?"
@@ -519,9 +435,6 @@ t_sold  fcb     MSGY,1,$77
         fcb     0,255
 t_full  fcb     MSGY,1,$77
         fcc     "YOU CAN'T CARRY ANY MORE."
-        fcb     0,255
-t_have  fcb     MSGY,1,$77
-        fcc     "YOU ALREADY HAVE ONE."
         fcb     0,255
 t_intr  fcb     112,14,$EE
         fcc     "THE SUNSTONE"

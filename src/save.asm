@@ -16,7 +16,7 @@ DSKCON  equ     $C004           its address is here
 DEFDRV  equ     $095A           BASIC's default drive
 DRGRAM  equ     $0986           what BASIC last put in...
 DSKREG  equ     $FF40           ...the drive control register
-STATS   equ     15              bytes of stats, from day on
+STATS   equ     43              bytes of stats, from day on
 
 * K: save. L: load
 FileKey lda     #$F7
@@ -112,7 +112,7 @@ ak_up   jsr     WaitV           wait for the key to be let go
         rts
 
 * --- the saved game: 9 sectors ------------------------------------
-* First HXS3, MAPID, position, stats, monsters, ..., sum of the fog, sum
+* First HXS4, MAPID, position, stats, monsters, ..., sum of the fog, sum
 * of all that. Then 8 sectors of fog
 Gather  jsr     FogSum
         std     fsum
@@ -123,7 +123,7 @@ ga_clr  clr     ,x+
         ldu     #sbuf
         ldd     #$4858
         std     ,u++
-        ldd     #$5333
+        ldd     #$5334
         std     ,u++
         ldd     #MAPID
         std     ,u++
@@ -134,12 +134,22 @@ ga_st   lda     ,x+
         sta     ,u+
         cmpx    #day+STATS
         blo     ga_st
-        ldx     #mons           monsters: column, row, kind
-ga_mon  ldd     ,x
+        ldx     #mons           monsters, in pairs: column, row; column,
+ga_mon  ldd     ,x              row; both kinds
         std     ,u++
+        ldd     4,x
+        std     ,u++
+        ldb     6,x
+        andb    #15
         lda     2,x
+        lsla
+        lsla
+        lsla
+        lsla
+        pshs    b
+        adda    ,s+
         sta     ,u+
-        leax    4,x
+        leax    8,x
         cmpx    #monend
         blo     ga_mon
         ldd     fsum
@@ -175,7 +185,7 @@ Check   ldd     sbuf
         cmpd    #$4858
         bne     ck_no
         ldd     sbuf+2
-        cmpd    #$5333
+        cmpd    #$5334
         bne     ck_no
         ldd     sbuf+4
         cmpd    #MAPID
@@ -209,10 +219,19 @@ sc_st   lda     ,u+
         ldx     #mons
 sc_mon  ldd     ,u++
         std     ,x
-        lda     ,u+
-        ldb     #0
+        ldd     ,u++
+        std     4,x
+        lda     ,u
+        lsra
+        lsra
+        lsra
+        lsra
+        clrb
         std     2,x
-        leax    4,x
+        lda     ,u+
+        anda    #15
+        std     6,x
+        leax    8,x
         cmpx    #monend
         blo     sc_mon
         lda     #FOGPG          and the fog
@@ -225,6 +244,7 @@ sc_fog  ldd     ,x++
         blo     sc_fog
         jsr     FogAll
         bsr     MFlags          and put the others on
+        jsr     Recalc
         ldx     #0
         stx     fight
         lda     #$FF            nothing that's drawn is right

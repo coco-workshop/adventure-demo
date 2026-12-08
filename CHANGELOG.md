@@ -3,6 +3,21 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.6.0] - 2026-12-08
+
+### Added
+- **Six stats:** STR, DEX, INT, CON, WIS and CHA, rolled when you start. Each changes how you fight, heal or shop, and you raise one at every even level.
+- **An inventory screen** (**I**), with ten slots for what you wear, a pack of fifteen, your stats and your quest. You can drink potions there, too.
+- **24 things to wear or wield**, with pictures. Each sort of town has two kinds of shop, now selling six things, and shops buy what you don't want. Monsters sometimes have treasure.
+- Critical hits.
+
+### Changed
+- What you wear decides your chances in battle, rather than a sword, shield and mail you did or didn't have.
+- The dragon is tougher: 120 health, and hits for up to 22.
+- The status bar no longer has pages for gear, experience and the quest, which are on the inventory screen.
+- 80 monsters again.
+- Games saved by 0.5.0 can't be loaded.
+
 ## [0.5.0] - 2026-12-08
 
 ### Added

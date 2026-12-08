@@ -32,69 +32,7 @@ bn_cl   std     ,x++
         beq     bn_nomg
         jsr     PutStr
         jmp     bn_put
-bn_nomg lda     barinv
-        lbeq    bn_usu
-        deca
-        beq     bn_gear
-        deca
-        beq     bn_lev
-        ldx     #qtab           the quest
-        lda     quest
-        lsla
-        ldx     a,x
-        jsr     PutStr
-        jmp     bn_put
-bn_gear ldx     #weptab         what we're carrying
-        lda     sword
-        lsla
-        ldx     a,x
-        jsr     PutStr
-        lda     #7
-        sta     tcol
-        ldx     #s_nosh
-        lda     shield
-        beq     bn_i2
-        ldx     #s_shd
-bn_i2   jsr     PutStr
-        lda     #17
-        sta     tcol
-        ldx     #s_noml
-        lda     mail
-        beq     bn_i3
-        ldx     #s_ml
-bn_i3   jsr     PutStr
-        lda     #26
-        sta     tcol
-        ldx     #s_pots
-        jsr     PutStr
-        clra
-        ldb     potions
-        jsr     PutNum
-        jmp     bn_put
-bn_lev  ldx     #s_lev          experience
-        jsr     PutStr
-        clra
-        ldb     level
-        jsr     PutNum
-        lda     #11
-        sta     tcol
-        ldx     #s_xp
-        jsr     PutStr
-        ldd     xp
-        jsr     PutNum
-        ldx     #xptab-2
-        lda     level
-        cmpa    #10
-        bhs     bn_top
-        lsla
-        ldd     a,x
-        pshs    d
-        ldx     #s_next
-        jsr     PutStr
-        puls    d
-        jsr     PutNum
-bn_top  jmp     bn_put
-bn_usu  ldd     pcol
+bn_nomg ldd     pcol
         jsr     HexAt
         cmpa    #T_TOWN
         lbeq    bn_twn
@@ -148,7 +86,6 @@ bn_row  ldd     ,y
         rts
 
 BarOff  clr     barcnt
-        clr     barinv
         ldx     #0
         stx     barmsg
         tst     baron
@@ -312,31 +249,12 @@ spread  fdb     $0000,$000F,$00F0,$00FF,$0F00,$0F0F,$0FF0,$0FFF
         fdb     $F000,$F00F,$F0F0,$F0FF,$FF00,$FF0F,$FFF0,$FFFF
 s_ent   fcc     "HIT SPACE"
         fcb     0
-weptab  fdb     s_knif,s_swd,s_axe
-s_knif  fcc     "KNIFE"
-        fcb     0
-s_swd   fcc     "SWORD"
-        fcb     0
-s_axe   fcc     "AXE"
-        fcb     0
-s_noml  fcc     "NO "
-s_ml    fcc     "MAIL"
-        fcb     0
 s_pots  fcc     "POTIONS "
-        fcb     0
-s_lev   fcc     "LEVEL "
-        fcb     0
-s_xp    fcc     "EXPERIENCE "
-        fcb     0
-s_next  fcc     ", NEXT "
         fcb     0
 s_cave  fcc     "CAVE"
         fcb     0
 * experience needed for level 2, 3...
 xptab   fdb     10,25,45,75,115,165,225,300,400
-s_nosh  fcc     "NO "
-s_shd   fcc     "SHIELD"
-        fcb     0
 s_day   fcc     "DAY "
         fcb     0
 s_am    fcc     "AM"

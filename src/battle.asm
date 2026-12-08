@@ -3,8 +3,7 @@
 * got away, 1 if we won, 2 if we lost
 ********************************************************************
 DRAGON  equ     7
-MAXLEV  equ     10
-LEVHP   equ     4               health gained each level
+DRAGSK  equ     5               it's this much better at hitting you
 
 Battle  ldb     mkind           its numbers
         lda     #7
@@ -108,34 +107,33 @@ Clean   ldx     #t_none
         ldb     mhp
         jmp     PutNum
 
-ft_att  clr     pdmg            you: 3 in 4 to hit
+ft_att  clr     pdmg            you
         lda     #FXGRAS
         sta     fsnd
         ldx     #f_miss
         stx     fmsg
-        lda     #4
+        lda     #20
         jsr     Rnd
-        tsta
-        beq     ft_mon
-        ldx     #weapon         by weapon: 1-4, 3-8 or 5-12
-        lda     sword
-        lsla
-        leax    a,x
-        lda     ,x
-        pshs    x
-        jsr     Rnd
-        puls    x
-        adda    1,x
-        sta     tmp
-        lda     level           and 1 more every second level
-        deca
-        lsra
-        adda    tmp
-ft_hit  sta     pdmg
-        lda     #FXSTON
-        sta     fsnd
+        cmpa    pthr
+        lblo    ft_mon
         ldx     #f_hit
         stx     fmsg
+        lda     wrng            what the weapon does, and then some
+        jsr     Rnd
+        adda    wmin
+        adda    pbon
+        bgt     ft_a1
+        lda     #1
+ft_a1   sta     pdmg
+        lda     #20             a critical hit?
+        jsr     Rnd
+        cmpa    pcrit
+        bhs     ft_a2
+        lsl     pdmg
+        ldx     #f_crit
+        stx     fmsg
+ft_a2   lda     #FXSTON
+        sta     fsnd
         lda     mhp
         suba    pdmg
         lbls    ft_win
@@ -149,36 +147,27 @@ ft_pot  lda     potions
         ldx     #f_none
         jsr     PutStr
         jmp     ft_key
-ft_p1   dec     potions
-        lda     hp
-        adda    #10
-        cmpa    hpmax
-        bls     ft_p2
-        lda     hpmax
-ft_p2   sta     hp
+ft_p1   jsr     Drink
         clr     pdmg
         lda     #FXCHIM
         sta     fsnd
         ldx     #f_pot
         stx     fmsg
 
-ft_mon  clr     mdmg            it: hits on 7-19 of 0-19, or 11-19 if
-        lda     #20             you have a shield
+ft_mon  clr     mdmg            it
+        lda     #20
         jsr     Rnd
-        ldb     #7
-        tst     shield
-        beq     ft_m1
-        ldb     #11
-ft_m1   stb     tmp
-        cmpa    tmp
-        blo     ft_say
+        ldb     mkind
+        cmpb    #DRAGON
+        bne     ft_m1
+        adda    #DRAGSK
+ft_m1   cmpa    mthr
+        lblo    ft_say
         ldy     mdef
         lda     3,y
         jsr     Rnd
         inca
-        ldb     mail            chain mail takes 2 off, down to 1
-        beq     ft_m3
-        suba    #2
+        suba    parm            armor takes some off, down to 1
         bgt     ft_m3
         lda     #1
 ft_m3   sta     mdmg
@@ -225,9 +214,9 @@ ft_run  ldx     #f_stuk
         lda     mkind           you can't run from a dragon
         cmpa    #DRAGON
         beq     ft_caut
-        lda     #10             run: 6 in 10
+        lda     #20
         jsr     Rnd
-        cmpa    #6
+        cmpa    prun
         blo     ft_away
 ft_caut clr     pdmg
         lda     #FXGRAS
@@ -265,6 +254,8 @@ ft_win  clr     mhp
         jsr     Cap
         std     xp
         clr     newlev
+        lda     level
+        sta     oldlev
 fw_lev  lda     level           enough for a new level, or more?
         cmpa    #MAXLEV
         bhs     fw_say
@@ -276,12 +267,7 @@ fw_lev  lda     level           enough for a new level, or more?
         blo     fw_say
         inc     level
         inc     newlev
-        lda     hpmax
-        adda    #LEVHP
-        sta     hpmax
-        lda     hp
-        adda    #LEVHP
-        sta     hp
+        bsr     Better
         bra     fw_lev
 fw_say  jsr     Clean
         jsr     Line1
@@ -299,6 +285,7 @@ fw_say  jsr     Clean
         ldx     #f_gold
         jsr     PutStr
         jsr     ft_wait
+        jsr     Loot
         tst     newlev
         beq     fw_x
         lda     #FXCHIM
@@ -312,13 +299,133 @@ fw_say  jsr     Clean
         jsr     PutNum
         ldx     #f_lev2
         jsr     PutStr
-        jmp     ft_wait
+        jsr     ft_wait
+fw_pt   lda     oldlev          each even level is a point for a stat
+        cmpa    level
+        bhs     fw_x
+        inc     oldlev
+        bita    #1
+        beq     fw_pt
+        bsr     Raise
+        bra     fw_pt
 fw_x    rts
 
-Cap     cmpd    #999
-        bls     cap_x
-        ldd     #999
-cap_x   rts
+* Better: something's gone up. If you've more health for it, you have it
+* now
+Better  lda     hpmax
+        pshs    a
+        jsr     Recalc
+        lda     hpmax
+        suba    ,s+
+        adda    hp
+        sta     hp
+        rts
+
+* Raise: choose a stat to go up by one
+Raise   lda     #MENUY
+        ldb     #MSGY-2
+        jsr     Wipe
+        jsr     Clean
+        jsr     Line1
+        ldx     #f_rais
+        jsr     PutStr
+        clr     titem
+rs_lp   lda     titem           1 STR n ...
+        clr     tscol
+        cmpa    #3
+        blo     rs_1
+        suba    #3
+        ldb     #14
+        stb     tscol
+rs_1    ldb     #10
+        mul
+        addb    #MENUY
+        tfr     b,a
+        jsr     TextY
+        lda     #$CC
+        sta     tclr
+        lda     tscol
+        adda    #6
+        sta     tcol
+        lda     titem
+        adda    #$31
+        jsr     PutCh
+        inc     tcol
+        inc     tcol
+        lda     titem
+        ldb     #4
+        mul
+        ldx     #stnam
+        abx
+        jsr     PutStr
+        inc     tcol
+        ldx     #stats
+        ldb     titem
+        abx
+        clra
+        ldb     ,x
+        jsr     PutNum
+        inc     titem
+        lda     titem
+        cmpa    #6
+        blo     rs_lp
+rs_key  jsr     TnKey
+        cmpa    #6
+        bhs     rs_key
+        ldx     #stats
+        leax    a,x
+        lda     ,x
+        cmpa    #MAXST
+        bhs     rs_key
+        inc     ,x
+        lda     #FXCHIM
+        jsr     Sfx
+        jmp     Better
+
+* Loot: one time in 5, it had something. The dragon always does
+Loot    lda     mkind
+        cmpa    #DRAGON
+        beq     lo_1
+        lda     #5
+        jsr     Rnd
+        tsta
+        bne     lo_x
+lo_1    jsr     Rand
+        anda    #3
+        ldb     mkind
+        lslb
+        lslb
+        pshs    b
+        adda    ,s+
+        ldx     #drops
+        lda     a,x
+        beq     lo_x
+        sta     tid
+        jsr     Clean
+        jsr     Line1
+        ldx     #f_had
+        jsr     PutStr
+        lda     tid
+        jsr     ItemX
+        ldx     ,x
+        jsr     PutStr
+        lda     tid
+        jsr     Give
+        pshs    a
+        jsr     Line2
+        puls    a
+        ldx     #f_on
+        tsta
+        beq     lo_say
+        ldx     #f_pack
+        deca
+        beq     lo_say
+        ldx     #f_full
+lo_say  jsr     PutStr
+        lda     #FXCHIM
+        jsr     Sfx
+        jmp     ft_wait
+lo_x    rts
 
 ft_wait lda     #MENUY          "press space" in place of the menu
         ldb     #MSGY-2
@@ -365,7 +472,7 @@ f_facd  fcc     "YOU FACE THE "
         fcb     0
 f_lev   fcc     "YOU ARE NOW LEVEL "
         fcb     0
-f_lev2  fcc     "! YOU FEEL STRONGER."
+f_lev2  fcc     "! YOU FEEL STRONG."
         fcb     0
 f_face  fcc     "YOU FACE A "
         fcb     0
@@ -374,6 +481,18 @@ f_bang  fcc     "!"
 f_hp    fcc     " HP "
         fcb     0
 f_miss  fcc     "YOU MISS."
+        fcb     0
+f_crit  fcc     "CRITICAL HIT FOR "
+        fcb     0
+f_rais  fcc     "WHICH WILL YOU IMPROVE?"
+        fcb     0
+f_had   fcc     "IT HAD A TREASURE: "
+        fcb     0
+f_on    fcc     "YOU PUT IT ON."
+        fcb     0
+f_pack  fcc     "IT'S IN YOUR PACK."
+        fcb     0
+f_full  fcc     "BUT YOUR PACK IS FULL."
         fcb     0
 f_hit   fcc     "YOU HIT FOR "
         fcb     0
@@ -406,4 +525,3 @@ f_wake  fcc     "YOU WAKE IN "
 f_half  fcc     ", POORER."
         fcb     0
 
-weapon  fcb     4,1,6,3,8,5

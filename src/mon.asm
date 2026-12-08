@@ -2,7 +2,7 @@
 * Monsters. They act when the player takes a step. A monster's hex
 * has bit 7 set in the map, so it's drawn whenever its hex is.
 ********************************************************************
-NMON    equ     72
+NMON    equ     80
 MSTUN   equ     4               turns one misses if you get away
 
 * a monster: column (255 = dead), row, kind, turns to wait
@@ -373,6 +373,10 @@ GoTown  jsr     BarOff
         puls    d
         std     pcol
         bra     Leave
+GoInv   jsr     BarOff
+        ldx     #EINV
+        jsr     CallE
+        bra     Leave
 GoCave  jsr     BarOff
         ldx     #BCAVE
         jsr     CallB
@@ -391,7 +395,6 @@ tm_lp   cmpd    ,x
 tm_x    ldx     2,x
         rts
 
-        include towna.asm
         include mondat.asm
 ovlend  rmb     1               (end of what's loaded)
 mons    rmb     4*NMON

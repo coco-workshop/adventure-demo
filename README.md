@@ -6,16 +6,17 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 ![A town](docs/images/town.png)
 ![A hill fort](docs/images/fort.png)
 ![The dragon](docs/images/dragon.png)
+![The inventory](docs/images/inventory.png)
 ![The island, partly explored](docs/images/fog.png)
 
 ## What it is
 
 - **Graphics:** 320×200, 16 colours. The hardware does the scrolling, so walking uses about half the CPU with music playing.
-- **The quest:** talk to the folk of Millbrook, where you start, to learn where to go first. The **I** key reminds you. It ends when the Sunstone is home, but you can play on.
+- **The quest:** talk to the folk of Millbrook, where you start, to learn where to go first. The inventory screen reminds you. It ends when the Sunstone is home, but you can play on.
 - **The island:** 128×128 hexes, sea included, of sand, grass, forest, hills, mountains and water. Water can't be crossed. Mountains take 5 hours, hills 3, sand and forest 2, grass and towns 1. In the mountains, 1 time in 4 you slip and lose a point of health.
 - **Fog of war:** the zoomed-out map shows only what you have seen.
-- **Towns:** twenty: villages, harbours and hill forts. Rest at the inn (restores health, and sleeps until 8 AM), shop, or hear which way another town lies. All sell potions; villages sell swords and shields, harbours battle axes and shields, and forts battle axes and chain mail.
-- **Monsters:** 72 at a time. They act when you take a step; those nearby chase you, and dead ones are replaced in time. They keep out of towns.
+- **Towns:** twenty: villages, harbours and hill forts. Rest at the inn (restores health, and sleeps until 8 AM), shop, or hear which way another town lies. All sell potions; villages have simple gear, harbours cloaks, boots and charms, and forts the best weapons and armor.
+- **Monsters:** 80 at a time. They act when you take a step; those nearby chase you, and dead ones are replaced in time. They keep out of towns.
 
   | Monster | Found in | Health | Hits for | Gold | Experience |
   |---|---|---|---|---|---|
@@ -26,10 +27,22 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
   | Bandit | sand, grass, forest | 14 | 1-5 | 12-27 | 6 |
   | Troll | hills, mountains | 20 | 1-7 | 20-35 | 10 |
   | Ogre | hills, mountains | 28 | 1-9 | 30-45 | 16 |
-  | Dragon | its cave | 90 | 1-20 | 200-263 | 100 |
+  | Dragon | its cave | 120 | 1-22 | 200-263 | 100 |
 
-- **Battles:** you hit 3 times in 4, for 1-4 with your knife, 3-8 with a sword or 5-12 with a battle axe. Monsters hit 65% of the time, or 45% if you have a shield, and chain mail takes 2 off each hit. A potion restores 10 health, and running away works 6 times in 10, but never from the dragon. If you lose, you wake in Millbrook next morning with half your gold.
-- **Levels:** ten. You need 10, 25, 45, 75, 115, 165, 225, 300 and 400 experience for levels 2 to 10. Each adds 4 health, and every second one adds 1 to your hits. Monsters met later are tougher as you go up.
+- **Your hero:** you roll six stats at the start, four dice each less the lowest. 10 or 11 is average, and every 2 points above or below is worth +1 or -1 (the bonus).
+
+  | Stat | Each bonus point gives |
+  |---|---|
+  | STR | 1 more damage |
+  | DEX | 5% more chance to hit, dodge and run away |
+  | INT | 5% more chance of a critical hit, for double damage (5% to begin with) |
+  | CON | 3 health |
+  | WIS | 2 more health from a potion (10 to begin with) |
+  | CHA | 5% off in shops |
+
+- **Gear:** ten slots (a ring on each hand, gloves, helmet, left weapon, right weapon or shield, armor, boots, necklace and cloak) and a pack of fifteen. 24 things to find or buy, listed in [tools/genitems.py](tools/genitems.py). Each point of defense makes monsters 5% less likely to hit, and each of armor takes 1 off a hit. A weapon in the right hand adds half its least damage. Shops buy things at half price.
+- **Battles:** with no bonuses you hit 75% of the time and monsters 65%, though never less than 20%. Running away works 60% of the time, but never from the dragon, which is also better at hitting. 1 monster in 5 may have treasure, except wolves. If you lose, you wake in Millbrook next morning with half your gold.
+- **Levels:** ten. You need 10, 25, 45, 75, 115, 165, 225, 300 and 400 experience for levels 2 to 10. Each adds 4 health. Even levels let you raise a stat by 1, and odd ones add 1 to your damage. Monsters met later are tougher as you go up.
 - **Sound:** two-voice music and eight effects, played through the DAC from the GIME's timer interrupt.
 - **Saved games:** one, in `HEXMAP.SAV` on the game disk. Your position, stats and belongings are saved, the monsters, and what you have explored.
 
@@ -51,9 +64,9 @@ On a CoCoSDC, first type `DRIVE 0,"HEXMAP.DSK"`. RESET quits the game; to play a
 | Q W E / A S D | walk NW, N, NE / SW, S, SE |
 | Arrows | walk: hold two for diagonals; ← or → alone zigzags along a row |
 | Walk into a monster | fight it |
-| 1 2 3 4 | choose from a menu, in towns and battles |
+| 1 to 7 | choose from a menu, in towns and battles |
 | Space | enter or leave a town, or go into the cave |
-| I | on the status bar: inventory, then experience, then the quest |
+| I | your stats, gear and quest: arrows or WASD to choose, Space to put on or take off, R for the right hand, X to drop, P to drink a potion, I when done |
 | K / L | save / load (Y to confirm) |
 | Z or M | zoom out to the island map, or back in |
 | N | music on or off |
@@ -69,17 +82,18 @@ The right joystick also walks, once you have pressed its button, which zooms too
 - **Fog of war:** walking only notes what has been seen, a bit for each hex. The zoomed-out map is brought up to date when you zoom.
 - **Saving:** done with Disk BASIC's own disk routine (DSKCON), so it should work with any drive BASIC can use. BASIC stays in memory in pages `$3C-$3F`, and the game leaves its variables alone.
 - **Monsters:** a monster's hex has bit 7 set in the map, so it is drawn along with its hex.
-- **Banks:** towns, battles and pictures are in `HEXMAP.DAT`. The game's first act is to load it, through DSKCON, into pages of its own, and it swaps them in at `$6000` as needed.
+- **Banks:** towns, battles, the inventory and pictures are in `HEXMAP.DAT`. The game's first act is to load it, through DSKCON, into pages of its own, and it swaps them in at `$6000` as needed.
 - **Memory:**
 
   | Where | What |
   |---|---|
   | `$0E00-$4FFF` | main program, starting with the music player in its own direct page |
   | `$5000-$5FFF` | the packed map when loaded; then wave tables, built at the start |
-  | `$6000-$7FFF` | monsters, fog, saving and loading; or bank B |
+  | `$6000-$7FFF` | monsters, fog, saving and loading; or bank B or E |
   | pages `$00-$2B` | the map's screen |
   | page `$2C` | bank B: towns, battles and the quest |
   | pages `$2D-$2E` | packed town pictures, and monsters drawn in battle |
+  | page `$2F` | bank E: the inventory, and rolling your hero |
   | pages `$30-$31` | the map |
   | pages `$32-$35` | the zoomed-out map |
   | page `$36` | the status bar's work space |
@@ -103,6 +117,8 @@ python3 test/walk.py                  # random walks, checking the screens
 | tiles, the player, time to cross each terrain | [tools/gengfx.py](tools/gengfx.py) |
 | monsters | [tools/genmon.py](tools/genmon.py); how they behave: [src/mon.asm](src/mon.asm); battles: [src/battle.asm](src/battle.asm) |
 | towns | [tools/gentown.py](tools/gentown.py) (pictures and names); prices, the quest and text: [src/town.asm](src/town.asm) |
+| things to own, shops and treasure | [tools/genitems.py](tools/genitems.py) |
+| what stats do | [src/hero.asm](src/hero.asm) |
 | levels | `xptab` in [src/status.asm](src/status.asm), and [src/battle.asm](src/battle.asm) |
 | music and effects | [tools/genmusic.py](tools/genmusic.py) and [tools/gensfx.py](tools/gensfx.py) |
 

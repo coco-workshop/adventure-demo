@@ -30,7 +30,7 @@
 *
 *        or the right joystick, 8 ways; its button zooms
 *        SPACE     go into a town (then 1-4)
-*        I         inventory; again for experience, and the quest
+*        I         inventory
 *        K, L      save and load
 *        Z or M    zoom out to the whole map, and back in (you can
 *                  walk while zoomed out)
@@ -56,6 +56,10 @@ BTOWN   equ     $6000           ways into bank B: see bankb.asm
 BBATTLE equ     $6003
 BINTRO  equ     $6006
 BCAVE   equ     $6009
+BNKE    equ     BNKB+3          and into bank E: see banke.asm
+EINV    equ     $6000
+ESELL   equ     $6003
+EHERO   equ     $6006
 RING    equ     48*24           rows before the screen buffer wraps
 RINGO   equ     24              spare rows at the start of it
 RINGS   equ     14*24           shift: the seams are at hex rows 34 and
@@ -114,22 +118,21 @@ st_go   orcc    #$50            no interrupts: we own the machine
         clr     bumped
         clr     baron
         clr     barcnt
-        clr     barinv
         ldx     #0
         stx     barmsg
         ldd     #1              the player's beginnings
         std     day
         lda     #8
         sta     hour
-        lda     #20
-        sta     hp
-        sta     hpmax
         ldd     #50
         std     gold
         clr     potions
-        clr     sword
-        clr     shield
-        clr     mail
+        ldx     #gear
+st_gear clr     ,x+             just a knife
+        cmpx    #gear+NGEAR
+        blo     st_gear
+        lda     #I_KNIFE
+        sta     gear+4
         clr     quest
         clr     qmark
         lda     #1
@@ -199,6 +202,8 @@ st_pal  lda     ,x+
         jsr     SndInit
         ldx     #BINTRO         the story so far
         jsr     CallB
+        ldx     #EHERO          and who you are
+        jsr     CallE
         jsr     Leave
 
 * --- main loop ----------------------------------------------------
@@ -234,23 +239,12 @@ mn_nr   jsr     WaitV
         jsr     KeyCol
         anda    #2
         bne     mn_nr
-mn_dr3  lda     #$FD            I: inventory, on the status bar
+mn_dr3  lda     #$FD            I: inventory
         jsr     KeyCol
         anda    #2
         beq     mn_dr5
-        ldb     barinv          pages 1-3, then back to usual
-        incb
-        andb    #3
-        pshs    b
-        jsr     BarOff
-        puls    b
-        stb     barinv
-        jsr     BarOn
-mn_ir   jsr     WaitV
-        lda     #$FD
-        jsr     KeyCol
-        anda    #2
-        bne     mn_ir
+        jsr     GoInv
+        jmp     mn_idle
 mn_dr5  jsr     FileKey         K, L: save, load
         lda     #$7F            SPACE in a town: go in
         jsr     KeyCol
@@ -669,12 +663,16 @@ LoadMap lda     #MAPPG
         ldd     #MAPW
         bra     Unpack
 
-* CallB: call X in bank B
-CallB   lda     #BNKB
-        sta     ovlcur+1
-        sta     $FFA3
+* CallB, CallE: call X in bank B or E
+CallE   ldb     #BNKE
+        bra     cl_go
+CallB   ldb     #BNKB
+cl_go   lda     ovlcur+1
+        pshs    a
+        stb     ovlcur+1
+        stb     $FFA3
         jsr     ,x
-        lda     #OVLPG
+        puls    a
         sta     ovlcur+1
         sta     $FFA3
         rts
@@ -1346,6 +1344,10 @@ stepx   fdb     0,-2,2,-1,2,1,0,2,-2,1,-2,-1
         include sfx.asm
         include gfx.asm
         include map.asm
+        include towna.asm
+        include hero.asm
+        include items.asm
+        include screen.asm
 
 * --- variables ----------------------------------------------------
 pcol    rmb     1               player's hex (keep these two together)
@@ -1408,14 +1410,30 @@ hp      rmb     1
 hpmax   rmb     1
 gold    rmb     2
 potions rmb     1
-sword   rmb     1
-shield  rmb     1               (mail must follow it)
-mail    rmb     1
 level   rmb     1
 xp      rmb     2
 quest   rmb     1               0 at first; 1 told about the warden, 2 has
 *                               the key, 3 has the Sunstone, 4 won
+stats   rmb     6               STR, DEX, INT, CON, WIS, CHA
+gear    rmb     NGEAR           things worn, then those in the pack
 statend rmb     1
+estat   rmb     6               stats, with what's worn
+smod    rmb     6               what each is worth
+pdef    rmb     1               defense and armor (in order)
+parm    rmb     1
+wmin    rmb     1               weapon's least damage, and how many
+wrng    rmb     1               different amounts it does
+poff    rmb     1               from what's in the other hand
+pbon    rmb     1               added to damage
+pthr    rmb     1               of 20: to hit,
+mthr    rmb     1               be hit,
+pcrit   rmb     1               hit twice as hard,
+prun    rmb     1               and run
+pheal   rmb     1
+rcs     rmb     1
+gvid    rmb     1
+gvty    rmb     1
+wclr    rmb     2
 qmark   rmb     1               cave to be marked on the map?
 ovlcur  rmb     2               MAPPG, and the page at $6000 now
 picbk   rmb     1
@@ -1426,8 +1444,7 @@ tclr    rmb     1               colour (twice)
 tpage   rmb     1
 baron   rmb     1               status bar showing?
 barcnt  rmb     1
-barinv  rmb     1               showing the inventory?
-barmsg  rmb     2               or a message
+barmsg  rmb     2               a message to show on it
 bary    rmb     2
 bara    rmb     2
 tcol    rmb     1

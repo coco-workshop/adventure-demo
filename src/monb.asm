@@ -16,7 +16,7 @@ mtab
         fdb     mname6
         fcb     28,9,30,15,16
         fdb     mname7
-        fcb     90,20,200,63,100
+        fcb     120,22,200,63,100
 mname0  fcc     "WOLF"
         fcb     0
 mname1  fcc     "GOBLIN"

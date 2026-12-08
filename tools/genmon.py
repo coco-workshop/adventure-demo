@@ -21,7 +21,7 @@ ART={
  "...krryyyyrrk...","..krrryyyyrrrk..","..krrkryyrkrrk..","..krk.krrk.krkk.","..kkk.krrk.kkrk.",".....krrrrk..krk","....krrkkrrkkrk.","....kkk..kkkkk.."]}
 KEYS={'.':KEYC,'k':BLK,'d':DGY,'l':LGY,'w':WHT,'y':YEL,'g':LGR,'r':RED,'b':BRN,'t':TAN,'s':SKIN}
 #      health, most damage, least gold, extra gold (0 to this; a power of 2 less 1), experience
-STATS={'WOLF':(6,3,2,3,2),'GOBLIN':(8,4,4,7,3),'SKELETON':(12,5,8,7,5),'TROLL':(20,7,20,15,10),'SPIDER':(7,4,1,3,3),'BANDIT':(14,5,12,15,6),'OGRE':(28,9,30,15,16),'DRAGON':(90,20,200,63,100)}
+STATS={'WOLF':(6,3,2,3,2),'GOBLIN':(8,4,4,7,3),'SKELETON':(12,5,8,7,5),'TROLL':(20,7,20,15,10),'SPIDER':(7,4,1,3,3),'BANDIT':(14,5,12,15,6),'OGRE':(28,9,30,15,16),'DRAGON':(120,22,200,63,100)}
 #      which live on each terrain (same order as the tiles in gengfx.py): two at first, and two that
 #      take over as you go up in level
 HOMES=[0,0,('GOBLIN','SPIDER','SKELETON','BANDIT'),('WOLF','GOBLIN','BANDIT','GOBLIN'),('WOLF','SPIDER','GOBLIN','BANDIT'),('GOBLIN','SKELETON','TROLL','OGRE'),('SKELETON','TROLL','TROLL','OGRE'),0,0]
