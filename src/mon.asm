@@ -350,6 +350,7 @@ fi_away lda     #MSTUN
 * Leave: back to the map from another screen
 Leave   jsr     Show
         jsr     Pal
+        jsr     TuneHere
 KeyUp   jsr     WaitV           wait until no key's down
         clr     $FF02
         lda     $FF00

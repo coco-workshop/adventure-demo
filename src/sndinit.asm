@@ -90,3 +90,16 @@ si_add  adda    #63
         cmpu    #WAVES+$1000
         bne     si_vol
 si_x    rts
+
+* TuneHere: the music for where we are, outdoors or underground.
+* SetTune: tune A: 0 outdoors, 1 in town, 2 underground
+TuneHere clra
+        tst     under
+        beq     SetTune
+        lda     #2
+SetTune cmpa    tune
+        beq     su_tx
+        sta     tune
+        ldx     #FTUNE
+        jmp     CallF
+su_tx   rts

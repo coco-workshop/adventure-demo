@@ -16,6 +16,7 @@
         jmp     Menu            FMENU
         jmp     Step            FSTEP
         jmp     Look            FLOOK
+        jmp     Tune            FTUNE
 
 NQ      equ     8
 QLEN    equ     14
@@ -659,6 +660,52 @@ me_mus  tst     muson
 me_off  jsr     MusOff
         bra     me_put
 
+* --- Tune: play tune number tune, in place of any other. Interrupts read
+*     it, so it has to be in the main program's memory
+Tune    ldb     tune
+        lda     #10
+        mul
+        addd    #tunes
+        tfr     d,y
+        pshs    cc
+        orcc    #$50
+        lda     #250            hush: each voice fades out, and waits
+        sta     voice1+4
+        sta     voice2+4
+        clr     voice1+5
+        clr     voice2+5
+        lda     #WAVES/256
+        sta     spg1
+        adda    #8
+        sta     spg2
+        puls    cc
+        ldx     ,y
+        ldd     2,y
+        leau    d,x
+        stu     qptr
+        ldu     #tunebuf
+tu_cp   lda     ,x+
+        sta     ,u+
+        cmpx    qptr
+        blo     tu_cp
+        pshs    cc
+        orcc    #$50
+        ldd     #tunebuf
+        std     voice1+2
+        addd    4,y
+        std     voice1+12
+        ldd     #tunebuf
+        addd    6,y
+        std     voice2+2
+        ldd     #tunebuf
+        addd    8,y
+        std     voice2+12
+        lda     #1
+        sta     voice1+4
+        sta     voice2+4
+        puls    cc
+        rts
+
 * Line: text at row A, column 1, in white
 Line    jsr     TextY
         lda     #1
@@ -730,6 +777,7 @@ t_togo  fcc     " TO GO"
 t_back  fcc     "GO BACK TO "
         fcb     0
         include dungf.asm
+        include tunes.asm
 bend    rmb     1
 ci      rmb     1
 si      rmb     1

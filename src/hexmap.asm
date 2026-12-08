@@ -77,6 +77,7 @@ FSYNC   equ     $600F
 FMENU   equ     $6012
 FSTEP   equ     $6015
 FLOOK   equ     $6018
+FTUNE   equ     $601B
 OTHERS  equ     $7D00           monsters on the map we're not on
 UNDPG   equ     BNKB+5          2 pages: the dungeons' map
 RING    equ     43*24           rows before the screen buffer wraps
@@ -236,6 +237,9 @@ st_blk  clr     ,x+
         clr     anoff
         clr     anoff2
 
+        lda     #255
+        sta     tune
+        jsr     TuneHere
         jsr     SndInit
         ldx     #BINTRO         the story so far
         jsr     CallB
@@ -527,7 +531,8 @@ ZRel    jsr     WaitV           wait for the zoom key to be let go
         rts
 
 * Recam: move the close-up to the player's hex
-Recam   jsr     Reveal
+Recam   jsr     TuneHere
+        jsr     Reveal
         jsr     Unsprite        (before drawing: if we walked, its
         clr     spron           memory may be used for other hexes)
         ldd     pcol
@@ -1512,6 +1517,8 @@ gvid    rmb     1
 gvty    rmb     1
 wclr    rmb     2
 dstep   rmb     1
+tune    rmb     1               which tune it is,
+tunebuf rmb     TUNELEN         and the notes
 tknow   rmb     3               traps spotted
 lastp   rmb     2               where we were last in a dungeon
 chgn    rmb     1               hexes that need drawing

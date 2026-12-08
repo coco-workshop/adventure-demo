@@ -46,7 +46,9 @@ mn_8    lda     #8
         rts
 
 * --- a town -------------------------------------------------------
-TownIn  jsr     TnPage
+TownIn  lda     #1
+        jsr     SetTune
+        jsr     TnPage
 tn_agn  jsr     TownFind
         lda     6,x             what sort it is
         sta     ttype

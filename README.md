@@ -55,7 +55,7 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 - **Camping:** 8 hours' sleep, anywhere but a town or a way into a dungeon. With a ration for supper, it restores half your health; without, a quarter. There's a 25% chance of being attacked in the night, or 40% in forest, hills and mountains, less 5% for each point of WIS bonus.
 - **Battles:** with no bonuses you hit 75% of the time and monsters 65%, though never less than 20%. Running away works 60% of the time, but never from the dragon, which is also better at hitting. 1 monster in 5 may have treasure, except wolves. If you lose, you wake in Millbrook next morning with half your gold.
 - **Levels:** ten. You need 10, 25, 45, 75, 115, 165, 225, 300 and 400 experience for levels 2 to 10. Each adds 4 health. Even levels let you raise a stat by 1, and odd ones add 1 to your damage. Monsters met later are tougher as you go up.
-- **Sound:** two-voice music and eight effects, played through the DAC from the GIME's timer interrupt.
+- **Sound:** two-voice music (one tune outdoors, another in towns and a third in dungeons) and eight effects, played through the DAC from the GIME's timer interrupt.
 - **Saved games:** one, in `HEXMAP.SAV` on the game disk. Your position, stats and belongings are saved, the monsters, and what you have explored.
 
 ## Running it
@@ -114,7 +114,7 @@ The right joystick also walks, once you have pressed its button, which zooms too
   | page `$28` | bank B: towns, battles and camping |
   | pages `$29-$2A` | packed pictures and dungeons, and monsters drawn in battle |
   | page `$2B` | bank E: the inventory, rolling your hero, and help |
-  | page `$2C` | bank F: chests, traps, side quests, the journal and the menu |
+  | page `$2C` | bank F: chests, traps, side quests, the journal, the menu and the tunes |
   | pages `$2D-$2E` | the dungeons, all on one 128x128 map |
   | pages `$30-$31` | the map |
   | pages `$32-$35` | the zoomed-out map |

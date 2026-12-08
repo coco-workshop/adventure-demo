@@ -13,7 +13,7 @@ WAVES   equ     $5000           wave tables: 2 voices x 8 volumes x 256
 
 * a voice: (the offsets are used in vtick)
 voice1  fdb     0               0  phase step
-        fdb     mus1            2  place in the tune
+        fdb     tunebuf         2  place in the tune
         fcb     1               4  ticks left in this note
         fcb     0               5  volume now, 0-7
         fcb     1               6  ticks to next fade step
@@ -21,13 +21,13 @@ voice1  fdb     0               0  phase step
         fcb     3               8  volume it fades to
         fcb     WAVES/256       9  wave tables, high byte
         fdb     spg1            10 where to put the one wanted
-        fdb     mus1lp          12 loop point
+        fdb     tunebuf         12 loop point
         fcb     7               14 volume at the start of a note
 voice2  fdb     0
-        fdb     mus2
+        fdb     tunebuf
         fcb     1,0,1,5,1,WAVES/256+8
         fdb     spg2
-        fdb     mus2lp
+        fdb     tunebuf
         fcb     5
 sph1    fdb     0               phases
 sph2    fdb     0

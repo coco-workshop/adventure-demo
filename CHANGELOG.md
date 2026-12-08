@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.10.0] - 2026-12-08
+
+### Added
+- **Music for each place:** a jig in towns, and something lurking in dungeons. Outdoors it's still Greensleeves.
+
 ## [0.9.0] - 2026-12-08
 
 ### Added

@@ -75,6 +75,9 @@ cp_amb  lda     #CAMPHRS-2      they wake you in the night
         ldx     #c_amb
         jsr     Bad
         jsr     SpcKey
+        clra                    (clear the fire away, before its colours
+        ldb     #LINES          are put right)
+        jsr     Wipe
         jmp     Battle
 
 c_camp  fcb     TITLEY,12,$EE
