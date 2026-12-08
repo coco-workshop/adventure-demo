@@ -193,9 +193,11 @@ PutStr  lda     ,x+
         bra     PutStr
 ps_x    rts
 
-* PutNum: D, 0 to 999
+* PutNum: D, 0 to 9999
 PutNum  std     num
         clr     numz            no leading zeros
+        ldx     #1000
+        bsr     pn_dig
         ldx     #100
         bsr     pn_dig
         ldx     #10
@@ -283,6 +285,7 @@ s_strv  fcc     "STARVING"
         fcb     0
 * experience needed for level 2, 3...
 xptab   fdb     10,25,45,75,115,165,225,300,400
+        fdb     500,620,760,920,1100,1300,1520,1760,2020,2300
 s_day   fcc     "DAY "
         fcb     0
 s_am    fcc     "AM"

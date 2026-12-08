@@ -400,7 +400,7 @@ ft_win  clr     mhp
         ldb     6,y             experience
         clra
         addd    xp
-        jsr     Cap
+        jsr     XCap
         std     xp
         clr     newlev
         lda     level

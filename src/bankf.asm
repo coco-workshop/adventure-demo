@@ -310,7 +310,7 @@ st_1    stb     sval
         bne     st_4
         ldd     xp
         addd    #3
-        jsr     Cap
+        jsr     XCap
         std     xp
         ldb     #6
         bra     st_4
@@ -509,7 +509,7 @@ ta_gold ldx     ,s
         std     gold
         ldd     xp
         addd    #15
-        jsr     Cap
+        jsr     XCap
         std     xp
         lda     #FXCHIM
         jsr     Sfx

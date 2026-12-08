@@ -2,7 +2,7 @@
 * The hero: six stats, ten things worn and fifteen carried, and what
 * they all add up to
 ********************************************************************
-MAXLEV  equ     10
+MAXLEV  equ     20
 MAXST   equ     30              a stat can't go higher
 NSLOT   equ     10              worn: see slotty in items.asm
 NGEAR   equ     25              worn and carried
@@ -79,11 +79,16 @@ rc_mod  lda     ,x+
         ldb     smod+3
         mul
         pshs    b
-        lda     level
+        lda     level           each level: 4, or 2 after the tenth
+        cmpa    #10
+        bls     rc_lv
         lsla
+        adda    #36
+        bra     rc_l2
+rc_lv   lsla
         lsla
         adda    #16
-        adda    ,s+
+rc_l2   adda    ,s+
         sta     hpmax
         cmpa    hp
         bhs     rc_hp
@@ -196,7 +201,11 @@ ea_none lda     #1
 ea_not  lda     #2
         rts
 
-* Cap: D is at most 999
+* XCap: D (experience) is at most 9999. Cap: D (gold) at most 999
+XCap    cmpd    #9999
+        bls     cap_x
+        ldd     #9999
+        rts
 Cap     cmpd    #999
         bls     cap_x
         ldd     #999

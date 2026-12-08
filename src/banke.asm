@@ -416,12 +416,15 @@ pn_st   lda     dcol
         lda     level
         cmpa    #MAXLEV
         bhs     pn_top
-        lda     #$2F
-        jsr     PutCh
-        ldx     #xptab-2
-        lda     level
+        ldx     #xptab-2        (if there's room)
         lsla
         ldd     a,x
+        cmpd    #1000
+        bhs     pn_top
+        pshs    d
+        lda     #$2F
+        jsr     PutCh
+        puls    d
         jsr     PutNum
 pn_top  jsr     Gap
         lda     #ROW1+80        HP n/n

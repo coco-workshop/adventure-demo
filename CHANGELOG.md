@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.13.0] - 2026-12-08
+
+### Changed
+- You can go up to level 20, rather than 10.
+
 ## [0.12.1] - 2026-12-08
 
 ### Removed
