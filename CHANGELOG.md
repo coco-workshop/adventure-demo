@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.11.2] - 2026-12-08
+
+### Removed
+- Starting with `DOS` or `RUN"HEXMAP"`, and automatically on a CoCoSDC. `LOADM"HEXMAP"` is all you need.
+
 ## [0.11.1] - 2026-12-08
 
 ### Added

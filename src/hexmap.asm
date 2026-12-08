@@ -107,8 +107,8 @@ OVWAIT  equ     12              frames per step when zoomed out
         include sound.asm
         org     $0F00
 * LOADM starts this by itself: the last thing it loads is a jump to here
-* at PRHOOK, which BASIC calls when it's about to print OK. (EXEC, and the
-* boot track, come straight here)
+* at PRHOOK, which BASIC calls when it's about to print OK. (EXEC comes
+* straight here)
 PRHOOK  equ     $0167
 start   lda     #$39            RTS: print as usual from now on
         sta     PRHOOK
