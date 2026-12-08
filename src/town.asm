@@ -68,6 +68,7 @@ tn_in   ldx     #t_wel          WELCOME TO ...
         jsr     PutStr
         ldx     #t_menu
         jsr     PutList
+        jsr     Ships
         ldx     #t_none
         jsr     Say
         jsr     TnShow
@@ -81,9 +82,37 @@ tn_key  jsr     TnKey
         lbeq    tn_talk
         deca
         beq     tn_x            4 or SPACE: leave
+        cmpa    #1
+        beq     tn_sail
         cmpa    #5
         bne     tn_key
 tn_x    rts
+
+* a ship to another land, from harbours
+Ships   lda     ttype
+        cmpa    #1
+        bne     tn_x
+        ldx     #t_ship
+        jmp     PutList
+tn_sail lda     ttype
+        cmpa    #1
+        bne     tn_key
+        ldx     #t_sail
+        jsr     Say
+        jsr     TnKey
+        tsta
+        bne     ts_no
+        ldd     #FARE
+        jsr     Pay
+        bcs     tn_poor
+        lda     #DEST+1
+        sta     sail
+        ldx     #t_sea
+        jsr     Say
+        rts
+ts_no   ldx     #t_none
+        jsr     Say
+        jmp     tn_key
 
 tn_rest ldd     #P_INN
         jsr     Pay
@@ -96,10 +125,10 @@ tn_rest ldd     #P_INN
         jsr     Morning
         ldx     #t_rest
         jsr     Good
-        bra     tn_key
+        jmp     tn_key
 tn_poor ldx     #t_poor
         jsr     Bad
-        bra     tn_key
+        jmp     tn_key
 
 * the shop: seven things, depending on the sort of town
 tn_shop jsr     Wares
@@ -168,6 +197,7 @@ sh_key  jsr     TnKey
         ldx     #t_menu         back to the street
         ldu     #t_none
         jsr     Menu
+        jsr     Ships
         jmp     tn_key
 sh_1    cmpa    #7
         bne     sh_buy
@@ -478,6 +508,12 @@ t_menu  fcb     MENUY,6,$CC
         fcc     "3  TALK TO THE TOWNSFOLK"
         fcb     0,MENUY+30,6,$CC
         fcc     "4  LEAVE TOWN"
+        fcb     0,255
+t_ship  fcb     MENUY+30,23,$CC
+        fcc     "5  TAKE A SHIP"
+        fcb     0,255
+t_sea   fcb     MSGY,1,$77
+        fcc     "YOU SET SAIL! TWO DAYS LATER..."
         fcb     0,255
 t_back  fcb     MENUY+30,20,$CC
         fcc     "8 SELL THINGS"

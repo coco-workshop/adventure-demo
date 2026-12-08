@@ -79,6 +79,40 @@ def gen(seed):
     for ch in '+++XX':
         p=max(rr.sample(spots,60),key=lambda q:min([math.dist(q,g) for g in got]+[math.dist(q,s)])); got.append(p); m[p[1]][p[0]]=ch
     return m,towns,land
+def desert(seed):
+    """the Burning Sands: sand, dunes and mesas, with oases. @ is the port"""
+    rnd=random.Random(seed); h=[noise(rnd,c) for c in(26,12,6)]; w=[noise(rnd,c) for c in(13,6)]; mt=noise(rnd,15); C=(N-1)/2; m=[]
+    for y in range(N):
+        row=[]
+        for x in range(N):
+            d=max(abs(x-C),abs(y-C))/C; d=.5*d+.5*min(1.2,math.hypot(x-C,y-C)/C)
+            e=.5*h[0](x,y)+.32*h[1](x,y)+.18*h[2](x,y)+.2-.85*d**5; f=.6*w[0](x,y)+.4*w[1](x,y); k=e+.3*(mt(x,y)-.5)
+            row.append('~' if min(x,y,N-1-x,N-1-y)<3 or e<.36 else '-' if e<.41 else 'm' if k>.86 else 'h' if k>.74 else 'f' if f>.71 else '.' if f>.63 else 's')
+        m.append(row)
+    for _ in range(2):
+        n=[r[:] for r in m]
+        for y in range(3,N-3):
+            for x in range(3,N-3):
+                a=[m[j][i] for i,j in around(x,y)]
+                if m[y][x] not in a: n[y][x]=max(sorted(set(a)),key=a.count)
+        m=n
+    near=lambda p,cs,k:sum(m[j][i] in cs for j in range(p[1]-k,p[1]+k+1) for i in range(p[0]-k,p[0]+k+1) if 0<=i<N and 0<=j<N)
+    mid=min(((x,y) for y in range(N) for x in range(N) if m[y][x]=='s'),key=lambda p:math.dist(p,(C,C))); land=reach(m,mid)
+    port=max((p for p in sorted(land) if m[p[1]][p[0]]=='s' and 12<near(p,'~-',4)<40 and near(p,'-',1)),key=lambda p:p[1]-abs(p[0]-C)*.3); towns=[port]
+    o=[p for p in sorted(land) if m[p[1]][p[0]]=='.']+[p for p in sorted(land) if m[p[1]][p[0]]=='s']; g=o[:o.index(next(p for p in o if m[p[1]][p[0]]=='s'))]; b=o[len(g):]; rnd.shuffle(g); rnd.shuffle(b)
+    for p in g+b:
+        if len(towns)<12 and all(math.dist(p,t)>19 for t in towns): towns.append(p)
+    for x,y in towns: m[y][x]='T'
+    m[port[1]][port[0]]='@'; at=[]
+    for ch,ter,lo in(('5','s',35),('6','h',20),('7','m',25)):       # the pyramid, the tomb and the ruins
+        c=[p for p in sorted(land) if m[p[1]][p[0]]==ter and near(p,ter,1)>=6 and math.dist(p,port)>lo and all(math.dist(p,t)>4 for t in towns) and all(math.dist(p,a)>18 for a in at)]
+        p=rnd.choice(c); at.append(p); m[p[1]][p[0]]=ch
+    c=[p for p in sorted(land) if m[p[1]][p[0]] in 'fmhs' and all(math.dist(p,t)>6 for t in towns) and all(math.dist(p,a)>6 for a in at)]; got=[]
+    for ch in '+++XXX':
+        p=max(rnd.sample(c,60),key=lambda q:min([math.dist(q,z) for z in got]+[math.dist(q,port)])); got.append(p); m[p[1]][p[0]]=ch
+    return m,towns,land
 if __name__=='__main__':
-    m,t,land=gen(int(sys.argv[1]) if len(sys.argv)>1 else 1)
-    open(os.path.join(R,'src','map.txt'),'w').write('\n'.join(''.join(r) for r in m)+'\n'); print(len(t),'towns;',len(land),'hexes to walk')
+    # python3 tools/genmap.py [seed], or python3 tools/genmap.py desert [seed]
+    d=sys.argv[1:2]==['desert']; a=sys.argv[2:] if d else sys.argv[1:]
+    m,t,land=(desert if d else gen)(int(a[0]) if a else 1)
+    open(os.path.join(R,'src','desert.txt' if d else 'map.txt'),'w').write('\n'.join(''.join(r) for r in m)+'\n'); print(len(t),'towns;',len(land),'hexes to walk')

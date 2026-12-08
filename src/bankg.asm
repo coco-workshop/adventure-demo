@@ -1,5 +1,5 @@
 ********************************************************************
-* Bank G: magic, shrines and treasure, and help. Like the others, it's a
+* Bank G: magic, shrines and treasure, help, and the disk. Like the others, it's a
 * separate assembly, run at $6000. See CallG
 ********************************************************************
         org     $6000
@@ -9,6 +9,10 @@
         jmp     Find            GFIND
         jmp     Spr             GSPR
         jmp     GSync           GSYNC
+        jmp     GSave           GSAVE
+        jmp     GLoad           GLOAD
+        jmp     GLoad2          GLOAD2
+        jmp     GSail           GSAIL
 
 * --- Help: three pages of it
 Help    jsr     TnPage
@@ -37,6 +41,7 @@ hl_x    rts
 
         include magic.asm
         include finds.asm
+        include disk.asm
 t_hlp1  fcb     4,12,$EE
         fcc     "HELP: YOUR KEYS"
         fcb     0,18,1,$77
@@ -201,7 +206,7 @@ t_hlp4  fcb     4,10,$EE
         fcb     0,67,1,$CC
         fcc     "JUST WALK OUT ONTO THE WATER. THERE"
         fcb     0,77,1,$CC
-        fcc     "ARE ISLANDS TO FIND."
+        fcc     "ARE ISLANDS. SHIPS GO TO OTHER LANDS."
         fcb     0,92,1,$CC
         fcc     "SHRINES MAKE YOU STRONGER, ONCE EACH."
         fcb     0,107,1,$CC
@@ -223,3 +228,21 @@ gmode   rmb     1
 grow    rmb     1
 gnum    rmb     1
 gpick   rmb     8
+derr    rmb     1
+dsec    rmb     1
+dname   rmb     2
+dgran   rmb     1
+dland   rmb     1
+newl    rmb     1
+lsec    rmb     2
+fsec    rmb     2
+lleft   rmb     1
+lnum    rmb     1
+rsec    rmb     2
+rgran   rmb     1
+stg     rmb     1
+cgend   rmb     2
+fatb    rmb     68
+sbuf    rmb     256
+hbuf    rmb     256
+gend    rmb     1

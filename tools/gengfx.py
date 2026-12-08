@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Generate src/blit.asm, src/gfx.asm and src/map.asm (map from src/map.txt)."""
 import os,random
+import lands
 from pack import pack
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));SRC=os.path.join(R,'src')+os.sep
 W,H=32,24
@@ -52,6 +53,20 @@ def tiles():
     t,o=floor(); put(t,9,7,["  kkkkkkkkkk  "," kbbbbbbbbbbk ","kbbbbbbbbbbbbk","kyyyyyyyyyyyyk","kbbbbbkkbbbbbk","kbbbbbyybbbbbk","kbbbbbbbbbbbbk","kyyyyyyyyyyyyk","kkkkkkkkkkkkkk"],{'k':BLK,'b':BRN,'y':YEL}); T.append(('$','chest',1,t,o))
     t,o=floor(); put(t,8,5,["   r      r     ","  rwr    rwr    ","                ","       r      r ","      rwr    rwr","                ","   r      r     ","  rwr    rwr    ","                ","       r      r ","      rwr    rwr"],{'r':RED,'w':WHT}); T.append(('^','trap',1,t,o))
     t,o=base(GRN,DGR); speck(t,5,16,[LGR]); put(t,9,3,["     kkkk     ","    kyyyyk    ","    kywwyk    ","     kkkk     ","  kkkkkkkkkk  "," kwwwwwwwwwwk ","  kkkkkkkkkk  ","  klkwwwwklk  ","  klkwkkwklk  ","  klkwkkwklk  ","  klkwkkwklk  "," kkkkkkkkkkkk ","kwwwwwwwwwwwwk","kllllllllllllk","kkkkkkkkkkkkkk"],{'k':BLK,'y':YEL,'w':WHT,'l':LGY}); T.append(('+','shrine',1,t,o))
+    if lands.LAND==1:       # the desert: palms, dunes, mesas, mud-brick towns and pyramids
+        def sand(): t,o=base(SAND,TAN); speck(t,4,22,[TAN,SKIN]); return t,o
+        new={}
+        t,o=base(GRN,DGR); speck(t,5,12,[LGR])
+        for x,y in((10,2),(3,8),(18,8),(10,13)): put(t,x,y,[" dg gd ","dgdgdgd","d  b  d","   b   ","   b   ","  bb   "],{'d':DGR,'g':LGR,'b':BRN})
+        new['f']=('palms',t,o)
+        t,o=base(SKIN,TAN)
+        for x,y in((5,3),(14,9),(3,15),(16,18)): put(t,x,y,["     ss     ","   sssstt   "," ssssstttttt","ssssstttttbb"],{'s':SAND,'t':TAN,'b':BRN})
+        new['h']=('dunes',t,o)
+        t,o=sand(); put(t,6,5,["   ssssssssssssss   ","  srrrrrrrrrrrrrrb  ","  srrrrrrrrrrrrrbb  ","  rrrrrrrrrrrrrrbb  ","  ssssssssssssssbb  "," srrrrrrrrrrrrrrrbb "," rrrrrrrrrrrrrrrrbb "," ssssssssssssssssbb ","srrrrrrrrrrrrrrrrbbb","rrrrrrrrrrrrrrrrrbbb","rrrrrrrrrrrrrrrrrbbb","bbbbbbbbbbbbbbbbbbbb"],{'s':SKIN,'r':RED,'b':BRN}); new['m']=('mesa',t,o)
+        t,o=sand(); put(t,8,5,["      ww        ","     wwww       ","    wwwwww      ","    tttttt  ww  ","    twwwwt wwww ","    twbwwt tttt ","  ttttttttttwwt ","  twwwwwwwwwtbt ","  twbwwbwwbwtbt ","  twbwwbwwbwttt ","  ttttttttttt   "],{'w':WHT,'t':BRN,'b':BLK}); new['T']=('town',t,o)
+        t,o=sand(); put(t,7,3,["        y         ","       yyb        ","       yybb       ","      yyybb       ","     yyyybbb      ","     yyyybbbb     ","    yyyyybbbb     ","   yyyyyybbbbb    ","   yyyyyybbbbbb   ","  yyyykkyybbbbb   "," yyyykkkkybbbbbb  "," yyyykkkkybbbbbbb ","yyyyykkkkyybbbbbb ","yyyyykkkkyybbbbbbb"],{'y':SKIN,'b':BRN,'k':BLK}); new['C']=('cave',t,o)
+        t,o=sand(); put(t,9,3,["     kkkk     ","    kyyyyk    ","    kywwyk    ","     kkkk     ","  kkkkkkkkkk  "," kwwwwwwwwwwk ","  kkkkkkkkkk  ","  klkwwwwklk  ","  klkwkkwklk  ","  klkwkkwklk  ","  klkwkkwklk  "," kkkkkkkkkkkk ","kwwwwwwwwwwwwk","kllllllllllllk","kkkkkkkkkkkkkk"],{'k':BLK,'y':YEL,'w':WHT,'l':LGY}); new['+']=('shrine',t,o)
+        T=[(ch,new[ch][0],p,new[ch][1],new[ch][2]) if ch in new else (ch,nm,p,t,o) for ch,nm,p,t,o in T]
     for ch,nm,p,t,o in T:
         for x in range(8,24): t[0][x]=o                     # top edge
         for y in range(H):                                  # left edges
@@ -96,8 +111,8 @@ def main():
     g+='T_ROCK  equ     %d\nT_FLOOR equ     %d\nT_CHEST equ     %d\nT_TRAP  equ     %d\nT_SHRINE equ    %d\n'%tuple([t[0] for t in T].index(c) for c in '#,$^+')
     g+='T_GRASS equ     %d\n'%[t[0] for t in T].index('.')
     g+='T_MTN   equ     %d\n'%[t[0] for t in T].index('m')
-    g+='* names, for the status bar\nnametab fdb     '+','.join('name%d'%i for i in range(len(T)))+'\n'+''.join('name%-4dfcc     "%s"\n        fcb     0\n'%(i,t[1].upper()) for i,t in enumerate(T) if t[2] or i<2)+''.join('name%-4dequ     name2\n'%i for i,t in enumerate(T) if not t[2] and i>1)
-    g+='* zoomed-out colours, two pixels each\nminis\n'+fcb([int(MINI[t[0]],16) for t in T])
+    g+='* names, for the status bar\nnametab fdb     '+','.join('name%d'%i for i in range(len(T)))+'\n'+''.join('name%-4dfcc     "%s"\n        fcb     0%s\n'%(i,t[1].upper(),',0'*(8-len(t[1]))) for i,t in enumerate(T) if t[2] or i<2)+''.join('name%-4dequ     name2\n'%i for i,t in enumerate(T) if not t[2] and i>1)
+    g+='* zoomed-out colours, two pixels each\nminis\n'+fcb([int({**MINI,**({'h':'7f','m':'d9'} if lands.LAND==1 else {})}[t[0]],16) for t in T])
     for i,(ch,nm,p,t,o) in enumerate(T):
         B=[rowbytes(r) for r in t]; b=[]
         for y in range(H): b+=B[y][4-K0[y]:4]
@@ -115,17 +130,18 @@ def main():
             b+=rowbytes(m)+rowbytes(d)
     g+='* player: for each 2-byte strip, each row: 2 mask bytes, 2 data\nsprdat\n'+fcb(b)
     open(SRC+'gfx.asm','w').write(g); open(SRC+'blit.asm','w').write(blit())
-    M=open(SRC+'map.txt').read().split(); N=128
+    M=open(SRC+lands.MAPS[lands.LAND]).read().split(); N=128
     ch={t[0]:i for i,t in enumerate(T)}; ch['@']=ch['W']=ch['T']
-    for c in '1234': ch[c]=ch['C']
+    for c in '1234567': ch[c]=ch['C']
     ch['X']=ch['$']
     st=[(l.index('@'),y) for y,l in enumerate(M) if '@' in l]
     assert len(M)==N and all(len(l)==N for l in M) and len(st)==1,'map.txt must be 128x128 with one @'
     edge=M[0]+M[-1]+''.join(l[0]+l[-1] for l in M)
     assert all(c in '~-' for c in edge),'the edge of map.txt must be water'
-    o='* Generated from map.txt by tools/gengfx.py\nSTARTC  equ     %d\nSTARTR  equ     %d\n'%st[0]
-    import zlib; o+='* so that a game saved on another map isn\'t loaded\nMAPID   equ     %d\n'%(zlib.crc32('\n'.join(M).encode())&0xFFFF)
+    o='* Generated from map.txt by tools/gengfx.py\nSTARTC  equ     %d\nSTARTR  equ     %d\nT_BARE  equ     %d               where a treasure was\n'%(*st[0],ch['.s'[lands.LAND]])
+    import zlib; o+='* so that a game saved on another map isn\'t loaded\nMAPID   equ     %d\n'%(zlib.crc32('\n'.join(open(SRC+f).read() for f in lands.MAPS).encode())&0xFFFF)
     open(SRC+'map.asm','w').write(o)
     z=pack([ch[c] for l in M for c in l],N); assert len(z)<=4096,'map.txt is too complicated: it packs to %d bytes, and 4096 is the most'%len(z)
     open(SRC+'mapz.asm','w').write('* Generated from map.txt by tools/gengfx.py: the map, packed (see\n* tools/pack.py). It\'s loaded where the wave tables will go, and unpacked\n* before they are built.\n        org     WAVES\nmapz\n'+fcb(z))
+    return z
 if __name__=='__main__': main()

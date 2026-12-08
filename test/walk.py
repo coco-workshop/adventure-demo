@@ -123,7 +123,7 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
             nbar+=1; return 1
         for c in cands:
             cx,cy=cam(*c)
-            if 24+(cy+24)%1032==v and (cx&255)==h:
+            if 24+(cy+24)%984==v and (cx&255)==h:
                 w=[ms[fr],ms[fr-1],ms[fr-2],ms[fr]&ms[fr-1]]
                 # a monster being moved may be half drawn as the beam passes, for this one frame
                 ch=set()
@@ -139,6 +139,6 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
                     if same(model(*c,k)): hit=1; nmon+=any(abs(2*cx+160-c_*24)<170 and abs(cy+100-r_*24)<110 for c_,r_,k_ in k); break
                 if hit: break
         if not hit: print('MISMATCH seed',seed,'frame',fr,tr[fr],v,h); os.rename(p,'/tmp/bad.raw'); sys.exit(1)
-        good+=1; mid+=c!=(tr[fr][0]*12,tr[fr][1]*24+12*(tr[fr][0]&1)); a=tr[fr]; seen.add(a[:2]); cl|={('L',c[0]<76),('R',c[0]>1448),('T',c[1]<100),('B',c[1]>2960),('seam 1',848<c[1]<1168),('seam 2',1880<c[1]<2200)}
+        good+=1; mid+=c!=(tr[fr][0]*12,tr[fr][1]*24+12*(tr[fr][0]&1)); a=tr[fr]; seen.add(a[:2]); cl|={('L',c[0]<76),('R',c[0]>1448),('T',c[1]<100),('B',c[1]>2960),('seam 1',800<c[1]<1120),('seam 2',1784<c[1]<2104)}
         assert (UM if und else OM)[a[1]][a[0]] not in '~-#'; nund+=und
 print('frames checked',good,'mid-scroll',mid,'zoomed out',nov,'with bar',nbar,'in town',ntown,'fights',nfight,'inventory',ninv,'with monsters in view',nmon,'half drawn',nhalf,'underground',nund,'hexes visited',len(seen),'clamped at',sorted(k for k,b in cl if b))

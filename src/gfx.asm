@@ -16,31 +16,31 @@ T_MTN   equ     6
 * names, for the status bar
 nametab fdb     name0,name1,name2,name3,name4,name5,name6,name7,name8,name9,name10,name11,name12,name13
 name0   fcc     "SEA"
-        fcb     0
+        fcb     0,0,0,0,0,0
 name1   fcc     "SHALLOWS"
         fcb     0
 name2   fcc     "SAND"
-        fcb     0
+        fcb     0,0,0,0,0
 name3   fcc     "GRASS"
-        fcb     0
+        fcb     0,0,0,0
 name4   fcc     "FOREST"
-        fcb     0
+        fcb     0,0,0
 name5   fcc     "HILLS"
-        fcb     0
+        fcb     0,0,0,0
 name6   fcc     "MOUNTAIN"
         fcb     0
 name7   fcc     "TOWN"
-        fcb     0
+        fcb     0,0,0,0,0
 name8   fcc     "CAVE"
-        fcb     0
+        fcb     0,0,0,0,0
 name10  fcc     "DUNGEON"
-        fcb     0
+        fcb     0,0
 name11  fcc     "CHEST"
-        fcb     0
+        fcb     0,0,0,0
 name12  fcc     "TRAP"
-        fcb     0
+        fcb     0,0,0,0,0
 name13  fcc     "SHRINE"
-        fcb     0
+        fcb     0,0,0
 name9   equ     name2
 * zoomed-out colours, two pixels each
 minis

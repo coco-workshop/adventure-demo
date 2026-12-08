@@ -2,7 +2,7 @@
 * Monsters. They act when the player takes a step. A monster's hex
 * has bit 7 set in the map, so it's drawn whenever its hex is.
 ********************************************************************
-NMON    equ     70
+NMON    equ     66
 MSTUN   equ     4               turns one misses if you get away
 
 * a monster: column (255 = dead), row, kind, turns to wait
@@ -388,7 +388,11 @@ gh_1    lda     #STARTC
 GoTown  jsr     BarOff
         ldx     #BTOWN
         jsr     CallB
-        tst     qmark           told where the cave is?
+        lda     sail            off to sea?
+        beq     gt_1
+        clr     sail
+        jmp     GoSail
+gt_1    tst     qmark           told where the cave is?
         beq     Leave
         clr     qmark
         ldd     pcol
@@ -431,17 +435,6 @@ mfirst  rmb     2
 mcur    rmb     2
 mbud    rmb     1
 terr2   rmb     1
-derr    rmb     1
-dsec    rmb     1
-dtrk    rmb     2
-dname   rmb     2
-dgran   rmb     1
-dsn     rmb     1
-dcnt    rmb     8
-dbk     rmb     1
-dpg     rmb     1
-dleft   rmb     1
-fatb    rmb     68
 rvb     rmb     1               (see fog.asm)
 rvr2    rmb     1
 rvrow   rmb     1
@@ -452,6 +445,3 @@ fogr1   rmb     1
 fogr2   rmb     1
 rvnew   rmb     18
 rvtmp   rmb     16
-svn     rmb     1
-fsum    rmb     2
-sbuf    rmb     256

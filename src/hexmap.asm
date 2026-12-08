@@ -12,7 +12,7 @@
 *        sound.asm and sndinit.asm; and, separately, bankb.asm. The rest are generated.
 *
 * Screen memory: the GIME's 256-byte-wide virtual screen, in pages
-* $00-$27: 1280 rows. A map byte column X is at X AND 255, so columns
+* $00-$26: 1248 rows. A map byte column X is at X AND 255, so columns
 * wrap round, and are redrawn as they come into view. Only newly
 * exposed hexes are drawn.
 *
@@ -87,12 +87,17 @@ GBOOK   equ     $6006
 GFIND   equ     $6009
 GSPR    equ     $600C
 GSYNC   equ     $600F
+GSAVE   equ     $6012
+GLOAD   equ     $6015
+GLOAD2  equ     $6018
+GSAIL   equ     $601B
+FARE    equ     50              to sail to another land
 OTHERS  equ     $7D00           monsters on the map we're not on
 UNDPG   equ     BNKB+5          2 pages: the dungeons' map
-RING    equ     43*24           rows before the screen buffer wraps
+RING    equ     41*24           rows before the screen buffer wraps
 RINGO   equ     24              spare rows at the start of it
-RINGS   equ     24              shift: the seams are at hex rows 42 and
-*                               85, well away from the first town
+RINGS   equ     24              shift: the seams are at hex rows 40 and
+*                               81, well away from the first town
 WIN     equ     $8000           16K window on screen memory
 FRAMES  equ     12              video frames a move takes (even)
 HEXES   equ     3               hexes drawn in each of them, or in one
@@ -604,14 +609,15 @@ LoadMap lda     #MAPPG
         ldd     #MAPW
         jmp     Unpack
 
-* LoadUnd: and the dungeons' map, from with the pictures
+* LoadUnd: and the dungeons' map, which has been loaded where the other's
+* going to be
 LoadUnd lda     #UNDPG
         sta     $FFA4
         inca
         sta     $FFA5
-        lda     #BNKB+1
+        lda     #MAPPG
         sta     $FFA3
-        ldu     #UNDZ
+        ldu     #$6000
         ldx     #WIN
         ldd     #MAPW
         jsr     Unpack
@@ -1302,7 +1308,7 @@ stepx   fdb     0,-2,2,-1,2,1,0,2,-2,1,-2,-1
         include sfx.asm
         include gfx.asm
         include map.asm
-        include und.asm
+        include dsk.asm
         include towna.asm
         include hero.asm
         include items.asm
@@ -1376,13 +1382,14 @@ quest   rmb     1               0 at first; 1 told about the warden, 2 has
 rations rmb     1
 hunger  rmb     1               hours since you ate
 stats   rmb     6               STR, DEX, INT, CON, WIS, CHA
-sq      rmb     8               side quests, and chests: see bankf.asm
-opened  rmb     3
-tgone   rmb     3               traps set off or disarmed,
+sq      rmb     12              side quests, and chests: see bankf.asm
+opened  rmb     5
+tgone   rmb     4               traps set off or disarmed,
 doors   rmb     1               and secret doors found
+land    rmb     1               which land we're in
 boat    rmb     1               got a boat?
-shr     rmb     1               shrines visited, and treasures found
-trs     rmb     1
+shr     rmb     2               shrines visited, and treasures found
+trs     rmb     2
 under   rmb     1               in a dungeon?
 mp      rmb     1               magic
 gear    rmb     NGEAR           things worn, then those in the pack
@@ -1405,13 +1412,15 @@ gvid    rmb     1
 gvty    rmb     1
 wclr    rmb     2
 dstep   rmb     1
+sail    rmb     1               where to, and 1
+ldund   rmb     1
 mpmax   rmb     1
 spdmg   rmb     1
 inboat  rmb     1
 light   rmb     1               0 day, 1 dusk or dawn, 2 night
 tune    rmb     1               which tune it is,
 tunebuf rmb     TUNELEN         and the notes
-tknow   rmb     3               traps spotted
+tknow   rmb     4               traps spotted
 lastp   rmb     2               where we were last
 chgn    rmb     1               hexes that need drawing
 chg     rmb     16

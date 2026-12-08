@@ -65,7 +65,8 @@ st_sq   clr     ,x+
         clr     terr
         ldd     #0
         std     tknow
-        sta     tknow+2
+        std     tknow+2
+        clr     sail
         clr     hunger
         clr     barfood
         lda     #3
@@ -125,13 +126,20 @@ st_blk  clr     ,x+
         ldd     $0112           BASIC's timer, to start the random
         orb     #1              numbers off
         std     seed
+        jsr     LoadUnd         the dungeons
         jsr     LoadMap
+        lda     #$27            (FOGS: see disk.asm) no land's been seen
+        sta     $FFA4
+        ldx     #WIN
+        ldd     #0
+st_fog  std     ,x++
+        cmpx    #WIN+8192
+        blo     st_fog
         jsr     OvInit
         jsr     FogInit
         jsr     Reveal
         jsr     MonInit
-        jsr     LoadUnd         the dungeons, and what's in them
-        jsr     Swap
+        jsr     Swap            and what's in the dungeons
         jsr     MonIniU
         jsr     Swap
         ldx     #FSYNC
@@ -164,7 +172,7 @@ ld_fat  lda     ,x+
         decb
         bne     ld_fat
         clr     dsn
-        bsr     NextSec
+        jsr     NextSec
         lbne    ld_x
         ldd     sbuf
         std     dcnt
@@ -174,6 +182,8 @@ ld_fat  lda     ,x+
         std     dcnt+4
         ldd     sbuf+6
         std     dcnt+6
+        lda     sbuf+8
+        sta     dcnt+8
         clr     dbk
 ld_bank ldx     #dcnt
         ldb     dbk
@@ -188,7 +198,7 @@ ld_sec  lda     dpg             a dot now and then
         lda     #$2E
         ldx     CHROUT
         jsr     ,x
-ld_go   bsr     NextSec
+ld_go   jsr     NextSec
         lbne    ld_x
         orcc    #$50            BASIC mustn't notice
         lda     #BNKB
@@ -211,7 +221,7 @@ ld_cp   lda     ,x+
         bne     ld_sec
 ld_nb   inc     dbk
         lda     dbk
-        cmpa    #8
+        cmpa    #9
         blo     ld_bank
         clra
 ld_x    rts
@@ -236,3 +246,14 @@ ns_1    lda     dgran
 s_dat   fcc     "HEXMAP  DAT"
 s_nodat fcc     "CAN'T LOAD HEXMAP.DAT"
         fcb     13,0
+        include findfil.asm
+dsec    fcb     0
+dname   fdb     0
+dgran   fcb     0
+dsn     fcb     0
+dcnt    fcb     0,0,0,0,0,0,0,0,0
+dbk     fcb     0
+dpg     fcb     0
+dleft   fcb     0
+fatb    equ     $5EB0           68 bytes
+sbuf    equ     $5F00           256

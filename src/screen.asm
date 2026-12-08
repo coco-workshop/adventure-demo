@@ -11,7 +11,7 @@ TnPage  clrb
         ldx     vrow
         cmpx    #300
         blo     tn_mid
-        cmpx    #780
+        cmpx    #732
         bls     tn_pg
 tn_mid  ldb     #$12
 tn_pg   stb     tpage

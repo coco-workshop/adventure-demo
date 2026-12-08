@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.14.0] - 2026-12-08
+
+### Added
+- **Another land: the Burning Sands.** Take a ship there from any harbour, for 50 gold, and back again. It has its own map, twelve towns, scenery, monsters (mummies, scorpions, djinn) and music.
+- Three dungeons there: a pyramid, a buried tomb and lost ruins.
+- Four side quests, four magic things, three shrines and three treasures there.
+
+### Changed
+- `HEXMAP.SAV` is bigger, since it holds what you have explored in each land. Games saved by earlier versions can't be loaded, and an old `HEXMAP.SAV` can't be saved to.
+- More monsters in the dungeons (46), and fewer above ground (66).
+
 ## [0.13.1] - 2026-12-08
 
 ### Changed

@@ -19,7 +19,7 @@
         jmp     Tune            FTUNE
         jmp     Light           FLIGHT
 
-NQ      equ     8
+NQ      equ     12
 QLEN    equ     14
 
 * --- Chest: open the one we're on, if we beat what guards it. fres is as
@@ -440,7 +440,10 @@ bits    fcb     1,2,4,8,16,32,64,128
 
 * --- Talk: is there a side quest to do with this town? A = 0 if not;
 *     or else TalkSay says what they say
-Talk    clr     tix             which town's it?
+Talk    lda     land            which town's it? (32 a land)
+        ldb     #32
+        mul
+        stb     tix
         ldx     #tnames
         ldd     pcol
 ta_lp   cmpd    ,x
@@ -577,7 +580,7 @@ jo_lp   stx     qptr
         sta     tclr
         bsr     Status
         lda     jrow
-        adda    #16
+        adda    #12
         sta     jrow
 jo_nx   ldx     qptr
         ldu     sptr
@@ -622,11 +625,24 @@ js_back ldx     #t_back
         jsr     PutStr
         ldx     qptr
         ldb     ,x
+        tfr     b,a
+        lsra
+        lsra
+        lsra
+        lsra
+        lsra
+        cmpa    land            (if it's another land, just say that)
+        bne     js_far
+        andb    #31
         lslb
         lslb
         ldx     #tnames
         abx
         ldx     2,x
+        bra     js_str
+js_far  ldx     #lname
+        lsla
+        ldx     a,x
         bra     js_str
 
 * --- Menu: A = 0 to save, 1 load, 2 help, 3 journal, or something else
@@ -785,7 +801,7 @@ t_done  fcc     "DONE"
         fcb     0
 t_togo  fcc     " TO GO"
         fcb     0
-t_back  fcc     "GO BACK TO "
+t_back  fcc     "BACK TO "
         fcb     0
         include dungf.asm
         include tunes.asm

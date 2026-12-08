@@ -13,9 +13,9 @@ fi_sh   ldd     pcol
 fi_tr   ldd     pcol
         cmpd    ,x
         lbeq    Trez
-        leax    4,x
+        leax    5,x
         inc     gi
-        cmpx    #trez+4*NTREZ
+        cmpx    #trez+5*NTREZ
         blo     fi_tr
         rts
 
@@ -27,20 +27,22 @@ Shrine  ldu     #shrart
         ldx     #t_shr
         jsr     PutStr
         ldb     gi
+        jsr     Mod6
         lslb
         ldx     #shrnam
         abx
         ldx     ,x
         jsr     PutStr
         lda     gi
+        ldx     #shr
         jsr     GBit
-        ldx     #t_quie
-        bita    shr
-        bne     sr_say
-        ora     shr
-        sta     shr
+        bita    ,x
+        bne     sr_old
+        ora     ,x
+        sta     ,x
         ldx     #stats
         ldb     gi
+        jsr     Mod6
         abx
         lda     ,x
         adda    #2
@@ -57,6 +59,7 @@ sr_1    sta     ,x
         ldb     #1
         jsr     GLine
         ldb     gi
+        jsr     Mod6
         lslb
         lslb
         ldx     #stnam
@@ -67,7 +70,8 @@ sr_1    sta     ,x
         ldx     #t_well
         lda     #146
         bra     sr_2
-sr_say  lda     #136
+sr_old  ldx     #t_quie
+        lda     #136
 sr_2    pshs    x
         ldb     #1
         jsr     GLine
@@ -79,6 +83,12 @@ gf_end  ldx     #t_spc
         lda     #FXCHIM
         jsr     Sfx
         jmp     SpcKey
+
+* Mod6: B, less 6 if it can be
+Mod6    cmpb    #6
+        blo     md_x
+        subb    #6
+md_x    rts
 
 * Yell: text at row A, in yellow
 Yell    ldb     #1
@@ -156,14 +166,21 @@ tz_item lda     3,x
         jmp     gf_end
 tz_say  jsr     PutStr
 tz_got  lda     gi
+        ldx     #trs
         bsr     GBit
-        ora     trs
-        sta     trs
+        ora     ,x
+        sta     ,x
         bsr     GSync
         jmp     gf_end
 
-* GBit: A = bit number A
-GBit    ldu     #gbits
+* GBit: X, A = byte and bit for number A of those at X
+GBit    tfr     a,b
+        lsrb
+        lsrb
+        lsrb
+        abx
+        anda    #7
+        ldu     #gbits
         lda     a,u
         rts
 gbits   fcb     1,2,4,8,16,32,64,128
@@ -175,12 +192,16 @@ GSync   lda     ovlcur
         sta     ovlcur
         ldy     #trez
         clr     gnum
-gy_lp   lda     gnum
+gy_lp   lda     4,y             (only this land's)
+        cmpa    land
+        bne     gy_nx
+        lda     gnum
+        ldx     #trs
         bsr     GBit
         ldb     #T_CHEST
-        bita    trs
+        bita    ,x
         beq     gy_1
-        ldb     #T_GRASS
+        ldb     #T_BARE
 gy_1    stb     grow
         ldd     ,y
         jsr     HexAt
@@ -188,9 +209,9 @@ gy_1    stb     grow
         anda    #$80
         ora     grow
         jsr     SetHex
-        leay    4,y
+gy_nx   leay    5,y
         inc     gnum
-        cmpy    #trez+4*NTREZ
+        cmpy    #trez+5*NTREZ
         blo     gy_lp
         puls    a
         sta     ovlcur

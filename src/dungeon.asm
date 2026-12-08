@@ -3,7 +3,7 @@
 * There are two lists of monsters, too: the one that's not in use is
 * kept in bank F
 ********************************************************************
-UNMON   equ     30              monsters underground
+UNMON   equ     46              monsters underground
 
 * Swap: down to the dungeons' map, or back up
 Swap    lda     #BNKF
@@ -50,16 +50,20 @@ gc_go   std     pcol
         jsr     Sfx
 
 * Redraw: draw it all, in the dark
-Redraw  ldx     #$FFB0
-rd_blk  clr     ,x+
-        cmpx    #$FFC0
-        blo     rd_blk
+Redraw  bsr     Black
         lda     #$FF
         sta     oc0
         clr     oc1
         jsr     Recam
         jsr     MapPal
         jmp     KeyUp
+
+* Black: all the colours
+Black   ldx     #$FFB0
+rd_blk  clr     ,x+
+        cmpx    #$FFC0
+        blo     rd_blk
+        rts
 
 * FindD: X = the dungeon whose way in (or out) this is
 FindD   ldx     #dungtab-6

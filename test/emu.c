@@ -15,7 +15,7 @@ static long drawn; static void wr(u16 a,u8 v){ if(a>=0xFF00){ if(a==0xFF02&&!(io
   {int q=tr(a); if((q>=0x3C*8192&&!(a>=0xFEF4&&a<=0xFEF6))||(q>=0x38*8192&&q<0x38*8192+0xD00&&!(a>=0xEA&&a<=0xF0)&&a!=0x986&&!(a>=0x167&&a<=0x169)&&a!=0x71)){printf("BASIC'S MEMORY %06x at %04x pc %04x\n",q,a,PC);exit(1);}}
   if(nofight&&(a==nofight||a==nofight+1))v=0;
   int p=tr(a); if(0){printf("STRAY WRITE %06x pc %04x\n",p,PC);exit(1);} 
-  if((p<0x28*8192&&(a<0x8000||a>=0xFE00))||(p>=0x30*8192&&p<0x32*8192&&!(a>=0x6000&&a<0x8000)&&nfirq)){printf("BAD MAP WRITE %04x pc %04x\n",a,PC);exit(1);} ph[p]=v; }
+  if((p<0x27*8192&&(a<0x8000||a>=0xFE00))||(p>=0x30*8192&&p<0x32*8192&&!(a>=0x6000&&a<0xC000)&&nfirq)){printf("BAD MAP WRITE %04x pc %04x\n",a,PC);exit(1);} ph[p]=v; }
 static u16 rw(u16 a){return rd(a)<<8|rd(a+1);} static void ww(u16 a,u16 v){wr(a,v>>8);wr(a+1,v);}
 static u8 f(){return rd(PC++);} static u16 ff(){u16 v=rw(PC);PC+=2;return v;}
 enum{C=1,V=2,Z=4,N=8};
@@ -72,7 +72,7 @@ u8 dsk[161280]; int dskn, dskro;
 // DSKCON, as the game sees it. It insists that the machine is as Disk BASIC would have it
 static void dskcon(){ int op=ph[tr(0xEA)],t=ph[tr(0xEC)],s=ph[tr(0xED)],b=ph[tr(0xEE)]<<8|ph[tr(0xEF)]; char*e=0;
  if(DP)e="DP"; else if(io[0x93]&0x20)e="timer on"; else if(fast)e="fast"; else if(ph[tr(0xEB)]!=0)e="drive"; else if(op!=2&&op!=3)e="op"; else if(t>34||s<1||s>18)e="sector"; else if(b<0xE00||b>0x7F00)e="buffer";
- for(int i=0;i<8;i++)if(io[0xA0+i]!=0x38+i)e="MMU"; if(e){printf("DSKCON: %s\n",e);exit(1);}
+ for(int i=0;i<8;i++)if(i!=3&&io[0xA0+i]!=0x38+i)e="MMU"; if(e){printf("DSKCON: %s\n",e);exit(1);}
  int o=(t*18+s-1)*256; dskn++; printf("DISK %s %d/%d\n",op==2?"read":"write",t,s); ph[tr(0xF0)]=0;
  if(op==3&&dskro)ph[tr(0xF0)]=0x40; else for(int i=0;i<256;i++)if(op==2)ph[tr(b+i)]=dsk[o+i];else dsk[o+i]=ph[tr(b+i)];
  cyc+=cyc<2000000?500:200000; PC=rw(S);S+=2; CC&=~0x50; }

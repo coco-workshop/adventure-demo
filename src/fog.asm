@@ -10,7 +10,7 @@
 FOGPG   equ     $37             an 8K page, for:
 FOG     equ     $C000           what's been seen,
 FOGSIZ  equ     MAPW*MAPW/8
-FOGLD   equ     FOG+FOGSIZ      room to load that (see save.asm),
+*                               (and room for as much again)
 FOGDR   equ     FOG+2*FOGSIZ    what's been drawn,
 FOGHF   equ     FOG+3*FOGSIZ    and what's been half drawn
 SEEC    equ     6               how far we see: columns,

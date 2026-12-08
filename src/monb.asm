@@ -25,10 +25,16 @@ mtab
         fcb     38,8,40,31,30
         fdb     mname11
         fcb     32,8,50,31,25
+        fdb     mname12
+        fcb     70,14,100,63,70
+        fdb     mname13
+        fcb     50,12,70,31,50
+        fdb     mname14
+        fcb     55,12,80,31,55
 * what each looks like
-mart    fcb     0,1,2,3,4,5,6,7,6,2,4,1
+mart    fcb     0,1,2,3,4,5,6,7,6,2,4,1,2,4,3
 mname0  fcc     "WOLF"
-        fcb     0
+        fcb     0,0,0
 mname1  fcc     "GOBLIN"
         fcb     0
 mname2  fcc     "SKELETON"
@@ -36,11 +42,11 @@ mname2  fcc     "SKELETON"
 mname3  fcc     "TROLL"
         fcb     0
 mname4  fcc     "SPIDER"
-        fcb     0
+        fcb     0,0,0
 mname5  fcc     "BANDIT"
         fcb     0
 mname6  fcc     "OGRE"
-        fcb     0
+        fcb     0,0,0,0,0,0,0
 mname7  fcc     "DRAGON"
         fcb     0
 mname8  fcc     "OGRE CHIEF"
@@ -50,6 +56,12 @@ mname9  fcc     "BONE KING"
 mname10 fcc     "SPIDER QUEEN"
         fcb     0
 mname11 fcc     "GOBLIN KING"
+        fcb     0
+mname12 fcc     "PHARAOH"
+        fcb     0
+mname13 fcc     "SCORPION KING"
+        fcb     0
+mname14 fcc     "DJINN LORD"
         fcb     0
 merart
         fcb     $FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$F0,$00,$00,$FF,$00,$00,$00
