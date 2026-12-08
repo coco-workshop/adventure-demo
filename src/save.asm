@@ -16,7 +16,7 @@ DSKCON  equ     $C004           its address is here
 DEFDRV  equ     $095A           BASIC's default drive
 DRGRAM  equ     $0986           what BASIC last put in...
 DSKREG  equ     $FF40           ...the drive control register
-STATS   equ     43              bytes of stats, from day on
+STATS   equ     45              bytes of stats, from day on
 
 * K: save. L: load
 FileKey lda     #$F7
@@ -27,7 +27,7 @@ FileKey lda     #$F7
         jsr     KeyCol
         anda    #2
         bne     LodGame
-        rts
+        jmp     CampKey
 
 SavGame ldx     #s_asks
         jsr     Ask
@@ -112,7 +112,7 @@ ak_up   jsr     WaitV           wait for the key to be let go
         rts
 
 * --- the saved game: 9 sectors ------------------------------------
-* First HXS4, MAPID, position, stats, monsters, ..., sum of the fog, sum
+* First HXS5, MAPID, position, stats, monsters, ..., sum of the fog, sum
 * of all that. Then 8 sectors of fog
 Gather  jsr     FogSum
         std     fsum
@@ -123,7 +123,7 @@ ga_clr  clr     ,x+
         ldu     #sbuf
         ldd     #$4858
         std     ,u++
-        ldd     #$5334
+        ldd     #$5335
         std     ,u++
         ldd     #MAPID
         std     ,u++
@@ -185,7 +185,7 @@ Check   ldd     sbuf
         cmpd    #$4858
         bne     ck_no
         ldd     sbuf+2
-        cmpd    #$5334
+        cmpd    #$5335
         bne     ck_no
         ldd     sbuf+4
         cmpd    #MAPID

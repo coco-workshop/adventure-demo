@@ -44,7 +44,7 @@ def ov():
             for y in range((3*r+(c&1))//2,(3*r+3+(c&1))//2):
                 for i in range(2): OVH[32+c*2+i,4+y]=(c,r); g[4+y][32+c*2+i]=int(G.MINI[M[r][c].replace('@','T').replace('W','T')][i],16)
     return g
-import gentown; TP=[bytes(b for r in gentown.picture(k) for b in G.rowbytes(r)) for k in range(3)]; ntown=0; nfight=0; ninv=0; nmon=0; nhalf=0
+import gentown; TP=[bytes(b for r in gentown.picture(k) for b in G.rowbytes(r)) for k in range(4)]; ntown=0; nfight=0; ninv=0; nmon=0; nhalf=0
 OV=ov(); nov=0; nbar=0
 img=sys.argv[1] if len(sys.argv)>1 else 'HEXMAP.BIN'; good=mid=0; seen=set(); ext=[999,0,999,0]; cl=set()
 for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
@@ -56,9 +56,9 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
         if rnd.random()<.3:          # fight's keys: attack a lot, then space (and out of any town)
             for x in '1-1-1-1-1-1-_-4-': ev.append((f,x)); f+=9
         if rnd.random()<.12:         # save or load, and say yes or (mostly not) no
-            for x in rnd.choice(['K-','L-'])+rnd.choice(['Y-','Y-','Y-','N-']): ev.append((f,x)); f+=12
+            for x in rnd.choice(['K-','L-','C-'])+rnd.choice(['Y-','Y-','Y-','N-']): ev.append((f,x)); f+=12
             f+=60
-        k=rnd.choice(['W','A','S','D','Q','E','^','v','<','>','<^','<v','>^','>v','-','M','Z','T','T','N','_','_','I','I','I','4','1','1','1','3','3',bias,bias,bias]).replace('><','>'); ev.append((f,k)); f+=rnd.randint(10,150)
+        k=rnd.choice(['W','A','S','D','Q','E','^','v','<','>','<^','<v','>^','>v','-','M','Z','T','T','N','_','_','I','I','I','H','F','4','1','1','1','3','3',bias,bias,bias]).replace('><','>'); ev.append((f,k)); f+=rnd.randint(10,150)
     ev+=[(x,'!') for x in range(135,NF-1,int(os.environ.get("EVERY","11")))]; ev.sort()
     import shutil; shutil.copy(R+'/release/HEXMAP.dsk','/tmp/walk.dsk')
     open('/tmp/w.txt','w').write(''.join('%d %s\n'%e for e in ev))

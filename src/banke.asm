@@ -9,7 +9,7 @@
 
 ROW1    equ     12              pixel row of the first boxes
 PITCH   equ     26              rows from each to the next
-INFOY   equ     155             text: the thing chosen, what it does,
+INFOY   equ     157             text: the thing chosen, what it does,
 HELPY   equ     174             what you can do with it,
 KEYSY   equ     183             other keys,
 QSTY    equ     192             and the quest
@@ -88,7 +88,19 @@ in_act  suba    #4
         lbeq    in_x
         deca
         lbeq    in_pot
+        deca
+        beq     in_eat
         rts                     I: done
+
+in_eat  jsr     Eat
+        ldx     #t_ate
+        tsta
+        lbeq    in_chg
+        ldx     #t_nofd
+        deca
+        lbeq    in_bad
+        ldx     #t_nohg
+        jmp     in_bad
 
 in_r    lda     #1
         bra     in_use
@@ -98,7 +110,7 @@ in_use  sta     right
         ldx     #gear
         abx
         lda     ,x
-        beq     in_lp
+        lbeq    in_lp
         cmpb    #NSLOT
         bhs     in_pack
         ldu     #gear+NSLOT     worn: take it off, if there's room
@@ -396,7 +408,7 @@ pn_st   lda     dcol
         jsr     TextAt
         ldb     level
         jsr     PutB
-        lda     #ROW1+74        XP n/n
+        lda     #ROW1+73        XP n/n
         ldb     #4
         jsr     TextAt
         ldd     xp
@@ -412,7 +424,7 @@ pn_st   lda     dcol
         ldd     a,x
         jsr     PutNum
 pn_top  jsr     Gap
-        lda     #ROW1+84        HP n/n
+        lda     #ROW1+82        HP n/n
         ldb     #4
         jsr     TextAt
         clra
@@ -422,19 +434,24 @@ pn_top  jsr     Gap
         jsr     PutCh
         ldb     hpmax
         jsr     PutB
-        lda     #ROW1+94        GOLD
+        lda     #ROW1+91        GOLD
         ldb     #6
         jsr     TextAt
         ldd     gold
         jsr     PutNum
         jsr     Gap
-        lda     #ROW1+104       POTIONS
+        lda     #ROW1+100       POTIONS
         ldb     #9
         jsr     TextAt
         ldb     potions
         clra
         jsr     PutNum
-        lda     #ROW1+114       HITS n-n
+        lda     #ROW1+109       RATIONS
+        ldb     #9
+        jsr     TextAt
+        ldb     rations
+        jsr     PutB
+        lda     #ROW1+118       HITS n-n
         ldb     #6
         jsr     TextAt
         lda     wmin
@@ -454,13 +471,13 @@ pn_1    tfr     a,b
         lda     #1
 pn_2    tfr     a,b
         jsr     PutB
-        lda     #ROW1+124       DEFENSE, as it counts
+        lda     #ROW1+127       DEFENSE, as it counts
         ldb     #9
         jsr     TextAt
         lda     mthr
         suba    #7
         bsr     PutInt
-        lda     #ROW1+134       ARMOR
+        lda     #ROW1+136       ARMOR
         ldb     #7
         jsr     TextAt
         ldb     parm
@@ -534,7 +551,7 @@ if_2    jsr     PutStr
         ldx     imsg
         beq     if_wht
         pshs    x
-        lda     #INFOY+10
+        lda     #INFOY+9
         ldb     #1
         jsr     TextAt
         lda     #$77
@@ -544,7 +561,7 @@ if_2    jsr     PutStr
 if_wht  lda     iid
         bne     if_3
         rts
-if_3    lda     #INFOY+10       what it does
+if_3    lda     #INFOY+9       what it does
         ldb     #1
         jsr     TextAt
         lda     iid
@@ -737,7 +754,8 @@ keytab  fcb     $F7,8,0         arrows
         fcb     $FB,4,5         R
         fcb     $FE,8,6         X
         fcb     $FE,4,7         P
-        fcb     $FD,2,8         I
+        fcb     $DF,1,8         E
+        fcb     $FD,2,9         I
         fcb     0
 
 t_inv   fcb     1,2,$77
@@ -747,23 +765,25 @@ t_inv   fcb     1,2,$77
         fcb     0,1,33,$77
         fcc     "PACK"
         fcb     0,KEYSY,1,$CC
-        fcc     "ARROWS: LOOK  P: DRINK POTION  I: DONE"
+        fcc     "ARROWS: LOOK P: POTION E: EAT I: DONE"
         fcb     0,255
 t_panl  fcb     ROW1+64,1,$CC
         fcc     "LEVEL"
-        fcb     0,ROW1+74,1,$CC
+        fcb     0,ROW1+73,1,$CC
         fcc     "XP"
-        fcb     0,ROW1+84,1,$CC
+        fcb     0,ROW1+82,1,$CC
         fcc     "HP"
-        fcb     0,ROW1+94,1,$CC
+        fcb     0,ROW1+91,1,$CC
         fcc     "GOLD"
-        fcb     0,ROW1+104,1,$CC
+        fcb     0,ROW1+100,1,$CC
         fcc     "POTIONS"
-        fcb     0,ROW1+114,1,$CC
+        fcb     0,ROW1+109,1,$CC
+        fcc     "RATIONS"
+        fcb     0,ROW1+118,1,$CC
         fcc     "HITS"
-        fcb     0,ROW1+124,1,$CC
+        fcb     0,ROW1+127,1,$CC
         fcc     "DEFENSE"
-        fcb     0,ROW1+134,1,$CC
+        fcb     0,ROW1+136,1,$CC
         fcc     "ARMOR"
         fcb     0,255
 t_slot  fdb     ts_lr,ts_rr,ts_gl,ts_he,ts_lw,ts_rw,ts_ar,ts_bo,ts_ne,ts_cl
@@ -818,6 +838,12 @@ t_sold  fcc     "SOLD!"
 t_npot  fcc     "YOU HAVE NO POTIONS."
         fcb     0
 t_well  fcc     "YOU'RE IN PERFECT HEALTH."
+        fcb     0
+t_ate   fcc     "YOU EAT A MEAL."
+        fcb     0
+t_nofd  fcc     "YOU HAVE NO FOOD."
+        fcb     0
+t_nohg  fcc     "YOU'RE NOT HUNGRY."
         fcb     0
 t_bett  fcc     "YOU FEEL BETTER."
         fcb     0

@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.7.0] - 2026-12-08
+
+### Added
+- **Rations and hunger:** eat (**F**, or **E** in the inventory) at least once a day. Every shop sells food.
+- **Hunting and foraging** (**H**), which depends on the terrain and your WIS.
+- **Camping** (**C**) to rest, with a chance of being attacked in the night.
+
+### Changed
+- In shops, 8 sells things.
+- 78 monsters at a time, rather than 80, to make room in the saved game.
+- Games saved by 0.6.0 can't be loaded.
+
 ## [0.6.0] - 2026-12-08
 
 ### Added

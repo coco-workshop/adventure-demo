@@ -74,7 +74,7 @@ tn_key  jsr     TnKey
         lbeq    tn_talk
         deca
         beq     tn_x            4 or SPACE: leave
-        cmpa    #4
+        cmpa    #5
         bne     tn_key
 tn_x    rts
 
@@ -83,6 +83,7 @@ tn_rest ldd     #P_INN
         bcs     tn_poor
         lda     hpmax
         sta     hp
+        clr     hunger          (with supper)
         jsr     Morning
         ldx     #t_rest
         jsr     Good
@@ -91,7 +92,7 @@ tn_poor ldx     #t_poor
         jsr     Bad
         bra     tn_key
 
-* the shop: six things, depending on the sort of town
+* the shop: seven things, depending on the sort of town
 tn_shop jsr     Wares
         ldx     #t_look
         jsr     Say
@@ -131,9 +132,9 @@ sh_lst  lda     tsrow
         sta     tsrow
         inc     titem
         lda     titem
-        cmpa    #6
+        cmpa    #7
         beq     sh_end
-        cmpa    #3              second column
+        cmpa    #4              second column
         bne     sh_lst
         lda     #20
         sta     tscol
@@ -144,13 +145,13 @@ sh_end  ldx     #t_back
         jmp     PutList
 
 sh_key  jsr     TnKey
-        cmpa    #7
+        cmpa    #8
         bne     sh_1
         ldx     #t_menu         back to the street
         ldu     #t_none
         jsr     Menu
         jmp     tn_key
-sh_1    cmpa    #6
+sh_1    cmpa    #7
         bne     sh_buy
         ldx     #ESELL          sell something
         jsr     CallE
@@ -166,7 +167,21 @@ sh_buy  sta     titem
         bcs     sh_poor
         inc     potions
         bra     sh_ok
-sh_2    bsr     sh_pay
+sh_2    cmpa    #I_RAT
+        bne     sh_4
+        lda     rations
+        cmpa    #MAXRAT
+        bhs     sh_full
+        bsr     sh_pay
+        bcs     sh_poor
+        inc     rations
+        ldx     #t_rats
+        jsr     Good
+        clra
+        ldb     rations
+        jsr     PutNum
+        jmp     sh_key
+sh_4    bsr     sh_pay
         bcs     sh_poor
         lda     tid
         jsr     Give
@@ -183,10 +198,10 @@ sh_3    ldx     #t_pack
         std     gold
 sh_full ldx     #t_full
 sh_no   jsr     Bad
-        bra     sh_key
+        jmp     sh_key
 sh_ok   ldx     #t_sold
 sh_good jsr     Good
-        bra     sh_key
+        jmp     sh_key
 sh_pay  ldd     tprice
         jmp     Pay
 sh_poor ldx     #t_poor
@@ -200,7 +215,7 @@ Goods   lda     ttype
         andb    #1
         pshs    b
         adda    ,s+
-        ldb     #6
+        ldb     #7
         mul
         addb    titem
         ldx     #shops
@@ -406,8 +421,11 @@ t_menu  fcb     MENUY,6,$CC
         fcb     0,MENUY+30,6,$CC
         fcc     "4  LEAVE TOWN"
         fcb     0,255
-t_back  fcb     MENUY+32,0,$CC
-        fcc     "7 SELL THINGS       SPACE: BACK"
+t_back  fcb     MENUY+30,20,$CC
+        fcc     "8 SELL THINGS"
+        fcb     0,255
+t_rats  fcb     MSGY,1,$77
+        fcc     "SOLD! RATIONS YOU HAVE: "
         fcb     0,255
 t_on    fcb     MSGY,1,$77
         fcc     "SOLD! YOU PUT IT ON."
@@ -419,7 +437,7 @@ t_pack  fcb     MSGY,1,$77
         fcb     0,255
 t_none  fcb     255
 t_look  fcb     MSGY,1,$77
-        fcc     "WHAT CAN I GET YOU, TRAVELER?"
+        fcc     "WHAT CAN I GET YOU? SPACE: LEAVE"
         fcb     0,255
 t_rest  fcb     MSGY,1,$77
         fcc     "YOU SLEEP WELL, AND WAKE REFRESHED."

@@ -71,13 +71,13 @@ PutList lda     ,x+
         jmp     PutList
 pl_x    rts
 
-* SpcKey: wait for SPACE 
+* SpcKey: wait for SPACE
 SpcKey  jsr     TnKey
-        cmpa    #7
+        cmpa    #8
         bne     SpcKey
         rts
 
-* TnKey: wait for all keys up, then for 1-7 or SPACE. A = 0-6, or 7
+* TnKey: wait for all keys up, then for 1-8 or SPACE. A = 0-7, or 8
 TnKey   jsr     WaitV
         jsr     TnScan
         bpl     TnKey
@@ -97,9 +97,14 @@ ts_lp   pshs    d
         incb
         cmpb    #7
         blo     ts_lp
-        lda     #$7F
+        lda     #$FE            8's in the next
         jsr     KeyCol
         ldb     #7
+        anda    #$20
+        bne     ts_got
+        lda     #$7F
+        jsr     KeyCol
+        ldb     #8
         anda    #8
         bne     ts_got
         ldb     #255

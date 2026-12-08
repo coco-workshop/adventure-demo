@@ -116,6 +116,24 @@ def picture(kind=0):
         for x in(242,252,262,272): ell(x,74,4,2,LGY); rect(x+4,73,2,3,LGY); dot(x-2,74,BLK)
         door(290,70,16,26); sign(250,28,'SHOP'); rect(252,41,2,3,BRN); rect(286,41,2,3,BRN)
         for x in(214,222): ell(x,92,5,7,BRN); rect(x-5,88,11,1,DGY); rect(x-5,95,11,1,DGY); ell(x,86,5,2,TAN)
+    elif kind==3:
+        # camping, at night
+        rect(0,0,W_,H_,DBL); ell(270,20,11,11,SAND); ell(265,17,10,10,DBL)
+        for _ in range(60): dot(r.randrange(W_),r.randrange(52),r.choice([WHT,LGY,LBL]))
+        for cx,w,h in((40,80,26),(150,90,34),(270,90,28)): poly([(cx-w,64),(cx,64-h),(cx+w,64)],BLK)
+        rect(0,62,W_,H_-62,DGR)
+        for _ in range(200): dot(r.randrange(W_),r.randrange(64,H_),r.choice([BLK,GRN]))
+        for x,y in((6,70),(30,64),(62,66),(252,64),(282,68),(310,72),(228,61)):
+            rect(x-1,y,4,8,BRN)
+            for k in range(3): poly([(x-13+k*3,y+2-k*10),(x+1,y-18-k*10),(x+15-k*3,y+2-k*10)],DGR if k%2 else BLK)
+        # tent
+        poly([(60,98),(98,52),(136,98)],TAN); poly([(98,52),(136,98),(112,98)],BRN); poly([(86,98),(98,66),(108,98)],BLK); rect(97,46,2,8,BRN)
+        # fire, and its light
+        for _ in range(170):
+            x,y=r.gauss(200,26),r.gauss(98,5)
+            if 70<y<H_: dot(round(x),round(y),r.choice([TAN,BRN,LGR]))
+        poly([(184,98),(190,95),(216,101),(212,105)],BRN); poly([(216,97),(211,94),(185,101),(188,105)],BRN)
+        poly([(189,98),(193,80),(198,88),(202,70),(206,87),(210,82),(212,98)],RED); poly([(193,98),(196,87),(199,91),(202,78),(205,92),(208,98)],SKIN); poly([(196,98),(201,86),(206,98)],YEL)
     else:
         # a hill fort
         clouds()
@@ -203,5 +221,5 @@ def main():
     o+=lst('q_hail','ALL HAIL THE DRAGON SLAYER!')
     open(SRC+'townb.asm','w').write(o)
     return dict(zip(nm,zip(t,kinds))),nm[wi],cave,hd,heading(t[wi],cave)
-def pictures(): return [pack([b for r in picture(k) for b in rowbytes(r)],160) for k in range(3)]
+def pictures(): return [pack([b for r in picture(k) for b in rowbytes(r)],160) for k in range(4)]
 if __name__=='__main__': print(main())

@@ -31,6 +31,7 @@
 *        or the right joystick, 8 ways; its button zooms
 *        SPACE     go into a town (then 1-4)
 *        I         inventory
+*        C F H     camp, eat, hunt
 *        K, L      save and load
 *        Z or M    zoom out to the whole map, and back in (you can
 *                  walk while zoomed out)
@@ -56,6 +57,7 @@ BTOWN   equ     $6000           ways into bank B: see bankb.asm
 BBATTLE equ     $6003
 BINTRO  equ     $6006
 BCAVE   equ     $6009
+BCAMP   equ     $600C
 BNKE    equ     BNKB+3          and into bank E: see banke.asm
 EINV    equ     $6000
 ESELL   equ     $6003
@@ -134,6 +136,12 @@ st_gear clr     ,x+             just a knife
         lda     #I_KNIFE
         sta     gear+4
         clr     quest
+        clr     hunger
+        clr     barfood
+        lda     #3
+        sta     rations
+        ldd     #0
+        std     hunted
         clr     qmark
         lda     #1
         sta     level
@@ -1414,6 +1422,8 @@ level   rmb     1
 xp      rmb     2
 quest   rmb     1               0 at first; 1 told about the warden, 2 has
 *                               the key, 3 has the Sunstone, 4 won
+rations rmb     1
+hunger  rmb     1               hours since you ate
 stats   rmb     6               STR, DEX, INT, CON, WIS, CHA
 gear    rmb     NGEAR           things worn, then those in the pack
 statend rmb     1
@@ -1434,6 +1444,9 @@ rcs     rmb     1
 gvid    rmb     1
 gvty    rmb     1
 wclr    rmb     2
+hunted  rmb     2               where we last hunted
+barfood rmb     1               show food on the status bar?
+tmp2    rmb     1
 qmark   rmb     1               cave to be marked on the map?
 ovlcur  rmb     2               MAPPG, and the page at $6000 now
 picbk   rmb     1

@@ -6,6 +6,7 @@ tiletab fdb     tile0,tile1,tile2,tile3,tile4,tile5,tile6,tile7,tile8
 passtab fcb     0,0,2,1,2,3,5,1,5
 T_TOWN  equ     7
 T_CAVE  equ     8
+T_GRASS equ     3
 T_MTN   equ     6
 * names, for the status bar
 nametab fdb     name0,name1,name2,name3,name4,name5,name6,name7,name8

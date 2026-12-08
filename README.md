@@ -7,6 +7,7 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 ![A hill fort](docs/images/fort.png)
 ![The dragon](docs/images/dragon.png)
 ![The inventory](docs/images/inventory.png)
+![Camping](docs/images/camp.png)
 ![The island, partly explored](docs/images/fog.png)
 
 ## What it is
@@ -15,8 +16,8 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 - **The quest:** talk to the folk of Millbrook, where you start, to learn where to go first. The inventory screen reminds you. It ends when the Sunstone is home, but you can play on.
 - **The island:** 128×128 hexes, sea included, of sand, grass, forest, hills, mountains and water. Water can't be crossed. Mountains take 5 hours, hills 3, sand and forest 2, grass and towns 1. In the mountains, 1 time in 4 you slip and lose a point of health.
 - **Fog of war:** the zoomed-out map shows only what you have seen.
-- **Towns:** twenty: villages, harbours and hill forts. Rest at the inn (restores health, and sleeps until 8 AM), shop, or hear which way another town lies. All sell potions; villages have simple gear, harbours cloaks, boots and charms, and forts the best weapons and armor.
-- **Monsters:** 80 at a time. They act when you take a step; those nearby chase you, and dead ones are replaced in time. They keep out of towns.
+- **Towns:** twenty: villages, harbours and hill forts. Rest at the inn (restores health, with supper, and sleeps until 8 AM), shop, or hear which way another town lies. All sell potions; villages have simple gear, harbours cloaks, boots and charms, and forts the best weapons and armor.
+- **Monsters:** 78 at a time. They act when you take a step; those nearby chase you, and dead ones are replaced in time. They keep out of towns.
 
   | Monster | Found in | Health | Hits for | Gold | Experience |
   |---|---|---|---|---|---|
@@ -37,10 +38,13 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
   | DEX | 5% more chance to hit, dodge and run away |
   | INT | 5% more chance of a critical hit, for double damage (5% to begin with) |
   | CON | 3 health |
-  | WIS | 2 more health from a potion (10 to begin with) |
+  | WIS | 2 more health from a potion (10 to begin with), better hunting and safer camping |
   | CHA | 5% off in shops |
 
 - **Gear:** ten slots (a ring on each hand, gloves, helmet, left weapon, right weapon or shield, armor, boots, necklace and cloak) and a pack of fifteen. 24 things to find or buy, listed in [tools/genitems.py](tools/genitems.py). Each point of defense makes monsters 5% less likely to hit, and each of armor takes 1 off a hit. A weapon in the right hand adds half its least damage. Shops buy things at half price.
+- **Food:** carry up to 20 rations, sold everywhere. Eat at least once a day: after 24 hours you're hungry, and camping does you no good; after 48 you're starving, and each step costs a point of health, though never your last. A meal also restores 2 health.
+- **Hunting and foraging:** takes 4 hours, once in each place. Forest is easiest, then grass, sand and hills, with mountains hardest, and WIS helps. Done well, it's two rations. 1 time in 8, something hunts you instead.
+- **Camping:** 8 hours' sleep, anywhere but a town or the cave. With a ration for supper, it restores half your health; without, a quarter. There's a 25% chance of being attacked in the night, or 40% in forest, hills and mountains, less 5% for each point of WIS bonus.
 - **Battles:** with no bonuses you hit 75% of the time and monsters 65%, though never less than 20%. Running away works 60% of the time, but never from the dragon, which is also better at hitting. 1 monster in 5 may have treasure, except wolves. If you lose, you wake in Millbrook next morning with half your gold.
 - **Levels:** ten. You need 10, 25, 45, 75, 115, 165, 225, 300 and 400 experience for levels 2 to 10. Each adds 4 health. Even levels let you raise a stat by 1, and odd ones add 1 to your damage. Monsters met later are tougher as you go up.
 - **Sound:** two-voice music and eight effects, played through the DAC from the GIME's timer interrupt.
@@ -64,9 +68,12 @@ On a CoCoSDC, first type `DRIVE 0,"HEXMAP.DSK"`. RESET quits the game; to play a
 | Q W E / A S D | walk NW, N, NE / SW, S, SE |
 | Arrows | walk: hold two for diagonals; ← or → alone zigzags along a row |
 | Walk into a monster | fight it |
-| 1 to 7 | choose from a menu, in towns and battles |
+| 1 to 8 | choose from a menu, in towns and battles |
 | Space | enter or leave a town, or go into the cave |
-| I | your stats, gear and quest: arrows or WASD to choose, Space to put on or take off, R for the right hand, X to drop, P to drink a potion, I when done |
+| I | your stats, gear and quest: arrows or WASD to choose, Space to put on or take off, R for the right hand, X to drop, P to drink a potion, E to eat, I when done |
+| C | camp (Y to confirm) |
+| F | eat |
+| H | hunt or forage |
 | K / L | save / load (Y to confirm) |
 | Z or M | zoom out to the island map, or back in |
 | N | music on or off |

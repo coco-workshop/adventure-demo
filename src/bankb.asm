@@ -9,8 +9,10 @@
         jmp     Battle          BBATTLE
         jmp     Intro           BINTRO
         jmp     CaveIn          BCAVE
+        jmp     Camp            BCAMP
         include town.asm
         include battle.asm
+        include campb.asm
         include townb.asm
         include monb.asm
         include pictab.asm
@@ -31,3 +33,4 @@ mgold   rmb     1
 fsnd    rmb     1
 newlev  rmb     1
 oldlev  rmb     1
+supper  rmb     1

@@ -86,6 +86,7 @@ def main():
     g+='* hours to cross, 0 if it can\'t be:  '+', '.join(t[1] for t in T)+'\npasstab fcb     '+','.join(str(t[2]) for t in T)+'\n'
     g+='T_TOWN  equ     %d\n'%[t[0] for t in T].index('T')
     g+='T_CAVE  equ     %d\n'%[t[0] for t in T].index('C')
+    g+='T_GRASS equ     %d\n'%[t[0] for t in T].index('.')
     g+='T_MTN   equ     %d\n'%[t[0] for t in T].index('m')
     g+='* names, for the status bar\nnametab fdb     '+','.join('name%d'%i for i in range(len(T)))+'\n'+''.join('name%d   fcc     "%s"\n        fcb     0\n'%(i,t[1].upper()) for i,t in enumerate(T) if t[2])+''.join('name%d   equ     name2\n'%i for i,t in enumerate(T) if not t[2])
     g+='* zoomed-out colours, two pixels each\nminis\n'+fcb([int(MINI[t[0]],16) for t in T])

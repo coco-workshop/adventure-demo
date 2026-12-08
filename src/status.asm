@@ -31,17 +31,31 @@ bn_cl   std     ,x++
         ldx     barmsg
         beq     bn_nomg
         jsr     PutStr
-        jmp     bn_put
+        tst     barfood
+        beq     bn_mg
+        ldx     #s_food
+        jsr     PutStr
+        clra
+        ldb     rations
+        jsr     PutNum
+bn_mg   jmp     bn_put
 bn_nomg ldd     pcol
         jsr     HexAt
         cmpa    #T_TOWN
         lbeq    bn_twn
         cmpa    #T_CAVE
         beq     bn_cav
+        ldx     #s_strv         (the terrain, unless you're hungry)
+        ldb     hunger
+        cmpb    #STARVE
+        bhs     bn_nam
+        ldx     #s_hung
+        cmpb    #HUNGRY
+        bhs     bn_nam
         lsla
         ldx     #nametab
         ldx     a,x
-        jsr     PutStr
+bn_nam  jsr     PutStr
         jsr     PutClock
         bra     bn_wl
 bn_cav  ldx     #s_cave
@@ -86,6 +100,7 @@ bn_row  ldd     ,y
         rts
 
 BarOff  clr     barcnt
+        clr     barfood
         ldx     #0
         stx     barmsg
         tst     baron
@@ -251,6 +266,12 @@ s_ent   fcc     "HIT SPACE"
         fcb     0
 s_pots  fcc     "POTIONS "
         fcb     0
+s_food  fcc     " FOOD "
+        fcb     0
+s_hung  fcc     "HUNGRY"
+        fcb     0
+s_strv  fcc     "STARVING"
+        fcb     0
 s_cave  fcc     "CAVE"
         fcb     0
 * experience needed for level 2, 3...
@@ -270,6 +291,23 @@ s_gold  fcc     "GOLD "
 PassTime lda    terr
         ldx     #passtab
         lda     a,x
+        bsr     AddHrs
+        lda     hunger          starving: each step hurts, though it
+        cmpa    #STARVE         won't kill you
+        blo     pt_r
+        lda     hp
+        cmpa    #2
+        blo     pt_r
+        dec     hp
+pt_r    rts
+
+* AddHrs: A hours go by, up to 24
+AddHrs  pshs    a
+        adda    hunger
+        bcc     pt_h
+        lda     #255
+pt_h    sta     hunger
+        puls    a
         adda    hour
         cmpa    #24
         blo     pt_x

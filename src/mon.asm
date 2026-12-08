@@ -2,7 +2,7 @@
 * Monsters. They act when the player takes a step. A monster's hex
 * has bit 7 set in the map, so it's drawn whenever its hex is.
 ********************************************************************
-NMON    equ     80
+NMON    equ     78
 MSTUN   equ     4               turns one misses if you get away
 
 * a monster: column (255 = dead), row, kind, turns to wait
@@ -51,7 +51,19 @@ sw_1    cmpa    #6
         nega
 sw_2    cmpa    #5
         bls     sw_x
-sw_ok   lda     #10             the better you are, the worse they get
+sw_ok   bsr     PickMon
+        ldx     mcur
+        stb     2,x
+        clr     3,x
+        lda     hcol
+        ldb     hrow
+        std     ,x
+        jsr     MFlag
+sw_x    ldx     mcur
+        rts
+
+* PickMon: B = a kind that lives on terrain terr2
+PickMon lda     #10             the better you are, the worse they get
         jsr     Rnd
         clrb
         cmpa    level
@@ -68,14 +80,6 @@ sw_3    stb     tmp
         adda    ,s+
         ldx     #mhome
         ldb     a,x
-        ldx     mcur
-        stb     2,x
-        clr     3,x
-        lda     hcol
-        ldb     hrow
-        std     ,x
-        jsr     MFlag
-sw_x    ldx     mcur
         rts
 
 * Free: can a monster go to hcol,hrow? Z set if so; terr2 = terrain
@@ -395,6 +399,7 @@ tm_lp   cmpd    ,x
 tm_x    ldx     2,x
         rts
 
+        include camp.asm
         include mondat.asm
 ovlend  rmb     1               (end of what's loaded)
 mons    rmb     4*NMON

@@ -2,6 +2,7 @@
 I_KNIFE equ     1
 I_FLAME equ     4
 I_POT   equ     25
+I_RAT   equ     26
 * name; kind, price, least damage and how many more (or defense, armor),
 * stat it changes (255 for none) and by how much
 items
@@ -55,6 +56,8 @@ items
         fcb     0,120,0,0,3,2
         fdb     inm24
         fcb     9,10,0,0,255,0
+        fdb     inm25
+        fcb     9,3,0,0,255,0
 inm0    fcc     "KNIFE"
         fcb     0
 inm1    fcc     "SWORD"
@@ -104,6 +107,8 @@ inm22   fcc     "RING OF GRACE"
 inm23   fcc     "RING OF LIFE"
         fcb     0
 inm24   fcc     "HEALING POTION"
+        fcb     0
+inm25   fcc     "RATIONS"
         fcb     0
 * the kind that goes in each slot
 slotty  fcb     0,0,1,2,3,4,5,6,7,8

@@ -7,6 +7,9 @@ MAXST   equ     30              a stat can't go higher
 NSLOT   equ     10              worn: see slotty in items.asm
 NGEAR   equ     25              worn and carried
 NPOT    equ     9               most potions
+MAXRAT  equ     20              and rations
+HUNGRY  equ     24              hours since a meal before you're hungry,
+STARVE  equ     48              and before it hurts
 
 * ItemX: X = what there is to know about thing A (1 up)
 ItemX   ldb     #8
@@ -157,6 +160,30 @@ Drink   dec     potions
         bls     dk_1
         lda     hpmax
 dk_1    sta     hp
+        rts
+
+* Eat: a meal, if it's been 8 hours. A = 0, or 1 if there's no food, or
+* 2 if you're not hungry
+Eat     lda     hunger
+        cmpa    #8
+        blo     ea_not
+        lda     rations
+        beq     ea_none
+        dec     rations
+        clr     hunger
+        lda     hp              worth 2 health, too
+        adda    #2
+        cmpa    hpmax
+        bls     ea_1
+        lda     hpmax
+ea_1    sta     hp
+        lda     #FXCHIM
+        jsr     Sfx
+        clra
+        rts
+ea_none lda     #1
+        rts
+ea_not  lda     #2
         rts
 
 * Cap: D is at most 999

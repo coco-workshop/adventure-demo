@@ -444,6 +444,7 @@ ft_dead lda     #2
         std     gold
         lda     hpmax
         sta     hp
+        clr     hunger
         jsr     Morning
         jsr     Clean
         jsr     Line1
