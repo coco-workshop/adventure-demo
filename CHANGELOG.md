@@ -3,6 +3,22 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.5.0] - 2026-12-08
+
+### Added
+- **A quest:** a dragon has stolen the Sunstone. Find out where it is, win it back and bring it home. There is a story at the start and an ending, and you can play on afterwards.
+- **Levels:** battles earn experience, for ten levels of more health and harder hits.
+- **Four new monsters:** spider, bandit, ogre, and the dragon. Tougher ones appear as you go up in level.
+- **New gear:** a battle axe and chain mail.
+- **Harbours and hill forts:** towns by the sea or the hills have their own pictures, and sell different things.
+
+### Changed
+- **I** steps through inventory, experience and the quest.
+- Towns, battles and pictures are now in a second file, `HEXMAP.DAT`, which must be on the disk and takes a few seconds more to load.
+- The messages that end a battle wait for space, so mashing 1 doesn't skip them.
+- 72 monsters at a time, rather than 80, and a smaller screen buffer, to make room.
+- Games saved by 0.4.0 can't be loaded.
+
 ## [0.4.0] - 2026-12-07
 
 ### Added

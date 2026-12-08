@@ -2,7 +2,7 @@
 import sys,os,json,random,subprocess,glob
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));sys.path.insert(0,R+'/tools')
 import gengfx as G
-S=json.load(open(R+'/test/sym.json'));T=G.tiles();ix={t[0]:t for t in T};ix['@']=ix['T']
+S=json.load(open(R+'/test/sym.json'));T=G.tiles();ix={t[0]:t for t in T};ix['@']=ix['W']=ix['T']
 M=open(R+'/src/map.txt').read().split()
 def own(x,y):   # which hex owns map pixel x,y  -> tile pixel
     for c in(x//24,x//24-1):
@@ -42,9 +42,9 @@ def ov():
     for r in range(128):
         for c in range(128):
             for y in range((3*r+(c&1))//2,(3*r+3+(c&1))//2):
-                for i in range(2): OVH[32+c*2+i,4+y]=(c,r); g[4+y][32+c*2+i]=int(G.MINI[M[r][c].replace('@','T')][i],16)
+                for i in range(2): OVH[32+c*2+i,4+y]=(c,r); g[4+y][32+c*2+i]=int(G.MINI[M[r][c].replace('@','T').replace('W','T')][i],16)
     return g
-import gentown; TP=bytes(b for r in gentown.picture() for b in G.rowbytes(r)); ntown=0; nfight=0; nmon=0; nhalf=0
+import gentown; TP=[bytes(b for r in gentown.picture(k) for b in G.rowbytes(r)) for k in range(3)]; ntown=0; nfight=0; nmon=0; nhalf=0
 OV=ov(); nov=0; nbar=0
 img=sys.argv[1] if len(sys.argv)>1 else 'HEXMAP.BIN'; good=mid=0; seen=set(); ext=[999,0,999,0]; cl=set()
 for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
@@ -87,9 +87,9 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
             if bad and any(k=='Y' and 0<fr-q<150 for q,k in ev): continue
             if bad: print('ZOOM MISMATCH',seed,fr,tr[fr],bad[:5]); sys.exit(1)
             nov+=1; continue
-        if d[32000] in(0,0x58) and d[32001]==0 and d[32002]==0:
+        if d[32000] in(0,0x48) and d[32001]==0 and d[32002]==0:
             if d[:64*160]==b'\x33'*0 or (d[:160]==b'\x33'*160 and len(set(d[107*160:108*160]))==1): nfight+=1; continue
-            if d[:108*160]!=TP: print('TOWN PICTURE',seed,fr); sys.exit(1)
+            if not any(d[:108*160]==t for t in TP): print('TOWN PICTURE',seed,fr); sys.exit(1)
             ntown+=1; continue
         cands={tr[q][2:] for q in range(fr-9,fr+1)}
         BR=190*160
@@ -109,7 +109,7 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
             nbar+=1; return 1
         for c in cands:
             cx,cy=cam(*c)
-            if 24+(cy+432)%1272==v and (cx&255)==h:
+            if 24+(cy+336)%1152==v and (cx&255)==h:
                 w=[ms[fr],ms[fr-1],ms[fr-2],ms[fr]&ms[fr-1]]
                 # a monster being moved may be half drawn as the beam passes, for this one frame
                 ch=set()
@@ -125,6 +125,6 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
                     if same(model(*c,k)): hit=1; nmon+=any(abs(2*cx+160-c_*24)<170 and abs(cy+100-r_*24)<110 for c_,r_,k_ in k); break
                 if hit: break
         if not hit: print('MISMATCH seed',seed,'frame',fr,tr[fr],v,h); os.rename(p,'/tmp/bad.raw'); sys.exit(1)
-        good+=1; mid+=c!=(tr[fr][0]*12,tr[fr][1]*24+12*(tr[fr][0]&1)); a=tr[fr]; seen.add(a[:2]); cl|={('L',c[0]<76),('R',c[0]>1448),('T',c[1]<100),('B',c[1]>2960),('seam 1',628<c[1]<948),('seam 2',1900<c[1]<2220)}
+        good+=1; mid+=c!=(tr[fr][0]*12,tr[fr][1]*24+12*(tr[fr][0]&1)); a=tr[fr]; seen.add(a[:2]); cl|={('L',c[0]<76),('R',c[0]>1448),('T',c[1]<100),('B',c[1]>2960),('seam 1',604<c[1]<924),('seam 2',1756<c[1]<2076)}
         assert M[a[1]][a[0]] not in '~-'
 print('frames checked',good,'mid-scroll',mid,'zoomed out',nov,'with bar',nbar,'in town',ntown,'fights',nfight,'with monsters in view',nmon,'half drawn',nhalf,'hexes visited',len(seen),'clamped at',sorted(k for k,b in cl if b))

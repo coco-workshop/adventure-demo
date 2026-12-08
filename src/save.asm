@@ -16,7 +16,7 @@ DSKCON  equ     $C004           its address is here
 DEFDRV  equ     $095A           BASIC's default drive
 DRGRAM  equ     $0986           what BASIC last put in...
 DSKREG  equ     $FF40           ...the drive control register
-STATS   equ     10              bytes of stats, from day on
+STATS   equ     15              bytes of stats, from day on
 
 * K: save. L: load
 FileKey lda     #$F7
@@ -35,7 +35,8 @@ SavGame ldx     #s_asks
         ldx     #s_busy
         jsr     Msg
         jsr     DskOn
-        jsr     FindSav
+        ldx     #s_file
+        jsr     FindFil
         bne     sg_end
         jsr     Gather
         jsr     PutSav
@@ -63,7 +64,8 @@ LodGame ldx     #s_askl
         ldx     #s_busy
         bsr     Msg
         jsr     DskOn
-        jsr     FindSav
+        ldx     #s_file
+        jsr     FindFil
         bne     lg_end
         jsr     GetSav
 lg_end  sta     derr
@@ -110,7 +112,7 @@ ak_up   jsr     WaitV           wait for the key to be let go
         rts
 
 * --- the saved game: 9 sectors ------------------------------------
-* First HXS2, MAPID, position, stats, monsters, ..., sum of the fog, sum
+* First HXS3, MAPID, position, stats, monsters, ..., sum of the fog, sum
 * of all that. Then 8 sectors of fog
 Gather  jsr     FogSum
         std     fsum
@@ -121,7 +123,7 @@ ga_clr  clr     ,x+
         ldu     #sbuf
         ldd     #$4858
         std     ,u++
-        ldd     #$5332
+        ldd     #$5333
         std     ,u++
         ldd     #MAPID
         std     ,u++
@@ -132,24 +134,11 @@ ga_st   lda     ,x+
         sta     ,u+
         cmpx    #day+STATS
         blo     ga_st
-        ldx     #mons           monsters, in 2 bytes each: column and
-ga_mon  ldd     ,x              row, with the kind in their top bits
-        cmpa    #255
-        beq     ga_dead
-        ldb     2,x
-        lsrb
-        bcc     ga_1
-        ora     #$80
-ga_1    pshs    a
-        lda     1,x
-        tstb
-        beq     ga_2
-        ora     #$80
-ga_2    tfr     a,b
-        puls    a
-        bra     ga_put
-ga_dead ldd     #$FFFF
-ga_put  std     ,u++
+        ldx     #mons           monsters: column, row, kind
+ga_mon  ldd     ,x
+        std     ,u++
+        lda     2,x
+        sta     ,u+
         leax    4,x
         cmpx    #monend
         blo     ga_mon
@@ -186,7 +175,7 @@ Check   ldd     sbuf
         cmpd    #$4858
         bne     ck_no
         ldd     sbuf+2
-        cmpd    #$5332
+        cmpd    #$5333
         bne     ck_no
         ldd     sbuf+4
         cmpd    #MAPID
@@ -218,21 +207,11 @@ sc_st   lda     ,u+
         cmpx    #day+STATS
         blo     sc_st
         ldx     #mons
-sc_mon  clr     2,x
-        clr     3,x
-        ldd     ,u++
-        cmpd    #$FFFF
-        beq     sc_put
-        tsta
-        bpl     sc_1
-        inc     2,x
-sc_1    tstb
-        bpl     sc_2
-        inc     2,x
-        inc     2,x
-sc_2    anda    #$7F
-        andb    #$7F
-sc_put  std     ,x
+sc_mon  ldd     ,u++
+        std     ,x
+        lda     ,u+
+        ldb     #0
+        std     2,x
         leax    4,x
         cmpx    #monend
         blo     sc_mon
@@ -373,9 +352,10 @@ sc_cp   lda     ,x+
         sta     $FFA6
         rts
 
-* FindSav: find the file. Z set and dtrk = its track and sector; or A =
+* FindFil: find the file named X. Z set and dtrk = its track and sector; or A =
 * 1 not there, 2 disk error, 3 no disk drive
-FindSav ldd     $C000           Disk BASIC begins with DK
+FindFil stx     dname
+        ldd     $C000           Disk BASIC begins with DK
         cmpd    #$444B
         bne     fs_nod
         lda     #2
@@ -391,7 +371,7 @@ fs_sec  lda     #17
 fs_ent  lda     ,x
         cmpa    #255            (none after this)
         beq     fs_not
-        ldu     #s_file
+        ldu     dname
         clrb
 fs_cmp  lda     b,x
         cmpa    ,u+
@@ -399,17 +379,21 @@ fs_cmp  lda     b,x
         incb
         cmpb    #11
         blo     fs_cmp
-        lda     13,x            found: granule -> track, sector
-        ldb     #1
+        lda     13,x            found
+        sta     dgran
+        bsr     Granule
+        std     dtrk
+        clra
+        rts
+* Granule: track A and sector B of granule A
+Granule ldb     #1
         lsra
         bcc     fs_1
         ldb     #10
 fs_1    cmpa    #17
         blo     fs_2
         inca
-fs_2    std     dtrk
-        clra
-        rts
+fs_2    rts
 fs_nx   leax    32,x
         cmpx    #sbuf+256
         blo     fs_ent
@@ -422,6 +406,87 @@ fs_not  lda     #1
 fs_nod  lda     #3
         rts
 
+* --- LoadDat: load HEXMAP.DAT into the banks from BNKB up. Its first
+*     sector says how many more there are for each. A = 0 if all's well.
+*     This is called by BASIC, before the game has touched anything.
+LoadDat ldx     #s_dat
+        bsr     FindFil
+        bne     ld_x
+        lda     #17             the disk's map of what follows what
+        ldb     #2
+        ldx     #sbuf
+        jsr     Sector
+        bne     ld_x
+        ldx     #sbuf
+        ldu     #fatb
+        ldb     #68
+ld_fat  lda     ,x+
+        sta     ,u+
+        decb
+        bne     ld_fat
+        clr     dsn
+        bsr     NextSec
+        bne     ld_x
+        ldd     sbuf
+        std     dcnt
+        ldd     sbuf+2
+        std     dcnt+2
+        clr     dbk
+ld_bank ldx     #dcnt
+        ldb     dbk
+        abx
+        lda     ,x
+        beq     ld_nb
+        sta     dleft
+        clr     dpg
+ld_sec  bsr     NextSec
+        bne     ld_x
+        orcc    #$50            BASIC mustn't notice
+        lda     #BNKB
+        adda    dbk
+        sta     $FFA4
+        lda     dpg
+        adda    #$80
+        clrb
+        tfr     d,u
+        ldx     #sbuf
+ld_cp   lda     ,x+
+        sta     ,u+
+        decb
+        bne     ld_cp
+        lda     #$3C
+        sta     $FFA4
+        andcc   #$AF
+        inc     dpg
+        dec     dleft
+        bne     ld_sec
+ld_nb   inc     dbk
+        lda     dbk
+        cmpa    #4
+        blo     ld_bank
+        clra
+ld_x    rts
+
+* NextSec: read the next sector of it into sbuf
+NextSec lda     dsn             9 sectors to a granule
+        cmpa    #9
+        blo     ns_1
+        clr     dsn
+        ldx     #fatb
+        ldb     dgran
+        abx
+        lda     ,x
+        sta     dgran
+ns_1    lda     dgran
+        jsr     Granule
+        addb    dsn
+        inc     dsn
+        ldx     #sbuf
+        jmp     Sector
+
+s_dat   fcc     "HEXMAP  DAT"
+s_nodat fcc     "CAN'T LOAD HEXMAP.DAT"
+        fcb     13,0
 s_file  fcc     "HEXMAP  SAV"
 s_asks  fcc     "SAVE YOUR GAME? Y OR N"
         fcb     0

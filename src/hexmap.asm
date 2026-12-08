@@ -8,11 +8,11 @@
 * bytes) apart; odd columns sit 12 rows lower. The map is 128x128,
 * one byte a hex, in pages $30-$31.
 *
-* Files: status.asm (status bar), town.asm, mon.asm (monsters and
-*        battles), fog.asm, save.asm, sound.asm and sndinit.asm. The rest are generated.
+* Files: status.asm (status bar), mon.asm (monsters), fog.asm, save.asm,
+*        sound.asm and sndinit.asm; and, separately, bankb.asm. The rest are generated.
 *
 * Screen memory: the GIME's 256-byte-wide virtual screen, in pages
-* $00-$2F: 1536 rows. A map byte column X is at X AND 255, so columns
+* $00-$2B: 1408 rows. A map byte column X is at X AND 255, so columns
 * wrap round, and are redrawn as they come into view. Only newly
 * exposed hexes are drawn.
 *
@@ -30,7 +30,7 @@
 *
 *        or the right joystick, 8 ways; its button zooms
 *        SPACE     go into a town (then 1-4)
-*        I         inventory (again for the status bar)
+*        I         inventory; again for experience, and the quest
 *        K, L      save and load
 *        Z or M    zoom out to the whole map, and back in (you can
 *                  walk while zoomed out)
@@ -49,11 +49,17 @@ STRIDE  equ     160
 LINES   equ     200             screen height
 MAPW    equ     128             map size in hexes, both ways
 MAPPG   equ     $30             8K pages the map is in
-OVLPG   equ     $3B             the page at $6000 the rest of the time
-RING    equ     53*24           rows before the screen buffer wraps
+OVLPG   equ     $3B             the page at $6000 the rest of the time,
+BNKB    equ     $2C             or this: bank B, loaded from HEXMAP.DAT
+*                               with those after it, which hold pictures
+BTOWN   equ     $6000           ways into bank B: see bankb.asm
+BBATTLE equ     $6003
+BINTRO  equ     $6006
+BCAVE   equ     $6009
+RING    equ     48*24           rows before the screen buffer wraps
 RINGO   equ     24              spare rows at the start of it
-RINGS   equ     18*24           shift: the seams are at hex rows 35 and
-*                               88, well away from the first town
+RINGS   equ     14*24           shift: the seams are at hex rows 34 and
+*                               82, well away from the first town
 WIN     equ     $8000           16K window on screen memory
 FRAMES  equ     12              video frames a move takes (even)
 HEXES   equ     3               hexes drawn in each of them, or in one
@@ -76,7 +82,12 @@ OVWAIT  equ     12              frames per step when zoomed out
         org     $0E00
         include sound.asm
         org     $0F00
-start   orcc    #$50            no interrupts: we own the machine
+start   jsr     LoadDat         the rest of the program, from disk,
+        tsta                    while BASIC's still here to help
+        beq     st_go
+        ldx     #s_nodat-1      (or say what's wrong, and go back to it)
+        jmp     $B99C
+st_go   orcc    #$50            no interrupts: we own the machine
         lds     #$0E00
         sta     $FFDF           all RAM
         lda     #$0E            direct page: the music player's
@@ -118,6 +129,15 @@ start   orcc    #$50            no interrupts: we own the machine
         clr     potions
         clr     sword
         clr     shield
+        clr     mail
+        clr     quest
+        clr     qmark
+        lda     #1
+        sta     level
+        ldd     #0
+        std     xp
+        ldd     #MAPPG*256+OVLPG
+        std     ovlcur
         clr     jwake
         lda     #$FF            start with coarse scrolling ($00 for
         sta     coarse          smooth)
@@ -177,6 +197,9 @@ st_pal  lda     ,x+
         blo     st_pal
 
         jsr     SndInit
+        ldx     #BINTRO         the story so far
+        jsr     CallB
+        jsr     Leave
 
 * --- main loop ----------------------------------------------------
 main    ldx     fight           a monster?
@@ -215,8 +238,9 @@ mn_dr3  lda     #$FD            I: inventory, on the status bar
         jsr     KeyCol
         anda    #2
         beq     mn_dr5
-        ldb     barinv
-        comb
+        ldb     barinv          pages 1-3, then back to usual
+        incb
+        andb    #3
         pshs    b
         jsr     BarOff
         puls    b
@@ -234,10 +258,13 @@ mn_dr5  jsr     FileKey         K, L: save, load
         beq     mn_dr4
         ldd     pcol
         jsr     HexAt
+        cmpa    #T_CAVE
+        beq     mn_cave
         cmpa    #T_TOWN
         bne     mn_dr4
-        jsr     BarOff
-        jsr     TownIn
+        jsr     GoTown
+        jmp     mn_idle
+mn_cave jsr     GoCave
         jmp     mn_idle
 mn_dr4  jsr     GetDir          A = direction 0-5, or $FF for none
         tsta
@@ -604,7 +631,7 @@ HexAt   pshs    a
         lda     #MAPW
         mul
         orb     ,s+
-        ldx     #MAPPG*256+OVLPG
+        ldx     ovlcur          (its high byte is MAPPG)
         bita    #$20
         beq     ha_1
         leax    256,x
@@ -628,7 +655,7 @@ MFlag   lda     hcol
         ldb     mappg
         stb     $FFA3
         sta     ,x
-        ldb     #OVLPG
+        ldb     ovlcur+1
         stb     $FFA3
         rts
 
@@ -640,6 +667,31 @@ LoadMap lda     #MAPPG
         ldu     #mapz
         ldx     #WIN
         ldd     #MAPW
+        bra     Unpack
+
+* CallB: call X in bank B
+CallB   lda     #BNKB
+        sta     ovlcur+1
+        sta     $FFA3
+        jsr     ,x
+        lda     #OVLPG
+        sta     ovlcur+1
+        sta     $FFA3
+        rts
+
+* BankUnp: unpack a picture U, in bank picbk, to X. BankBig: draw one
+* big, likewise
+BankUnp ldb     picbk
+        stb     $FFA3
+        ldd     #STRIDE
+        jsr     Unpack
+        bra     bk_back
+BankBig ldb     picbk
+        stb     $FFA3
+        jsr     Big
+bk_back ldb     ovlcur+1
+        stb     $FFA3
+        rts
 
 * Unpack: packed data U to X, rows of D bytes. See tools/pack.py
 Unpack  std     tmp
@@ -945,6 +997,62 @@ dh_lp   ldd     tmp
         jmp     DrawMon         and any monster
 dh_x    rts
 
+* Big: picture U at X, each pixel 4 x 4
+Big     lda     #4
+        sta     cnt
+bg_col  pshs    x
+        lda     #20
+        sta     cnt2
+bg_row  jsr     bg_two
+        jsr     bg_two
+        leau    2,u
+        leax    4*STRIDE-8,x
+        dec     cnt2
+        bne     bg_row
+        puls    x
+        leax    8,x
+        dec     cnt
+        bne     bg_col
+        rts
+bg_two  lda     2,u             two pixels: the left,
+        lsra
+        lsra
+        lsra
+        lsra
+        ldb     ,u
+        bitb    #$F0
+        jsr     bg_px
+        lda     2,u             and the right
+        anda    #15
+        ldb     ,u+
+        bitb    #$0F
+bg_px   bne     bg_x            (see-through)
+        ldb     #17
+        mul
+        tfr     b,a
+        std     ,x
+        std     STRIDE,x
+        std     2*STRIDE,x
+        std     3*STRIDE,x
+bg_x    leax    2,x
+        rts
+
+* Rand: A, B = two random bytes. Rnd: A = 0 to A-1
+Rand    lda     seed+1
+        ldb     #249
+        mul
+        addb    seed
+        bcc     ra_1
+        inca
+ra_1    std     seed
+        eora    seed+1
+        rts
+Rnd     pshs    a
+        jsr     Rand
+        puls    b
+        mul
+        rts
+
 * --- player sprite: 4 strips, 2 bytes x SPRH rows -----------------
 Sprite  ldd     py
         addd    #SPRY
@@ -1238,7 +1346,6 @@ stepx   fdb     0,-2,2,-1,2,1,0,2,-2,1,-2,-1
         include sfx.asm
         include gfx.asm
         include map.asm
-        include towndat.asm
 
 * --- variables ----------------------------------------------------
 pcol    rmb     1               player's hex (keep these two together)
@@ -1302,8 +1409,18 @@ hpmax   rmb     1
 gold    rmb     2
 potions rmb     1
 sword   rmb     1
-shield  rmb     1
+shield  rmb     1               (mail must follow it)
+mail    rmb     1
+level   rmb     1
+xp      rmb     2
+quest   rmb     1               0 at first; 1 told about the warden, 2 has
+*                               the key, 3 has the Sunstone, 4 won
 statend rmb     1
+qmark   rmb     1               cave to be marked on the map?
+ovlcur  rmb     2               MAPPG, and the page at $6000 now
+picbk   rmb     1
+mkind   rmb     1               see battle.asm
+fres    rmb     1
 tbase   rmb     2               text: screen address of its row,
 tclr    rmb     1               colour (twice)
 tpage   rmb     1
@@ -1332,7 +1449,7 @@ spry    rmb     2
 spra    rmb     2
 sprbuf  rmb     SPRH*8
 ramend  rmb     1
-        include town.asm
+        org     $6000
         include fog.asm
         include save.asm
         include mon.asm

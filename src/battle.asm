@@ -1,0 +1,409 @@
+********************************************************************
+* Battles. mkind = what we're fighting; on the way out, fres = 0 if we
+* got away, 1 if we won, 2 if we lost
+********************************************************************
+DRAGON  equ     7
+MAXLEV  equ     10
+LEVHP   equ     4               health gained each level
+
+Battle  ldb     mkind           its numbers
+        lda     #7
+        mul
+        addd    #mtab
+        std     mdef
+        tfr     d,y
+        lda     2,y
+        sta     mhp
+        jsr     TnPage
+        lda     mkind
+        cmpa    #DRAGON
+        bne     bt_out
+        jsr     Dark
+        bra     bt_mon
+bt_out  ldd     #$3333          sky
+        std     wclr
+        clra
+        ldb     #64
+        jsr     Fill
+        ldd     pcol            ground
+        jsr     HexAt
+        ldx     #mground
+        lda     a,x
+        sta     wclr
+        sta     wclr+1
+        lda     #64
+        ldb     #TOWNH
+        jsr     Fill
+        lda     #TOWNH
+        ldb     #LINES
+        jsr     Wipe
+        ldu     #sprdat
+        ldx     #TSCR+18*STRIDE+32
+        jsr     Big
+bt_mon  ldb     mkind           the monster: kind * 320
+        lda     #160
+        mul
+        lslb
+        rola
+        addd    #bigart
+        tfr     d,u
+        lda     #ARTBK
+        sta     picbk
+        ldx     #TSCR+18*STRIDE+96
+        jsr     BankBig
+        ldx     #t_fmen
+        jsr     PutList
+        jsr     Clean
+        jsr     Line1
+        ldx     #f_face
+        lda     mkind
+        cmpa    #DRAGON
+        bne     bt_face
+        ldx     #f_facd
+bt_face jsr     PutStr
+        jsr     MName
+        ldx     #f_bang
+        jsr     PutStr
+        jsr     TnShow
+        lda     #FXTHUD
+        jsr     Sfx
+
+ft_key  jsr     TnKey
+        tsta
+        beq     ft_att
+        deca
+        lbeq    ft_pot
+        deca
+        lbeq    ft_run
+        bra     ft_key
+
+Line1   lda     #MSGY           start message line 1, or 2
+        bra     ln_go
+Line2   lda     #MSGY+10
+ln_go   jsr     TextY
+        lda     #1
+        sta     tcol
+        lda     #$77
+        sta     tclr
+        rts
+MName   ldx     mdef            print its name
+        ldx     ,x
+        jmp     PutStr
+* Clean: clear the messages, show both sides' health
+Clean   ldx     #t_none
+        jsr     Say
+        lda     #TITLEY
+        ldb     #TITLEY+8
+        jsr     Wipe
+        lda     #TITLEY
+        jsr     ln_go
+        lda     #9
+        sta     tcol
+        lda     #$EE
+        sta     tclr
+        jsr     MName
+        ldx     #f_hp
+        jsr     PutStr
+        clra
+        ldb     mhp
+        jmp     PutNum
+
+ft_att  clr     pdmg            you: 3 in 4 to hit
+        lda     #FXGRAS
+        sta     fsnd
+        ldx     #f_miss
+        stx     fmsg
+        lda     #4
+        jsr     Rnd
+        tsta
+        beq     ft_mon
+        ldx     #weapon         by weapon: 1-4, 3-8 or 5-12
+        lda     sword
+        lsla
+        leax    a,x
+        lda     ,x
+        pshs    x
+        jsr     Rnd
+        puls    x
+        adda    1,x
+        sta     tmp
+        lda     level           and 1 more every second level
+        deca
+        lsra
+        adda    tmp
+ft_hit  sta     pdmg
+        lda     #FXSTON
+        sta     fsnd
+        ldx     #f_hit
+        stx     fmsg
+        lda     mhp
+        suba    pdmg
+        lbls    ft_win
+        sta     mhp
+        bra     ft_mon
+
+ft_pot  lda     potions
+        bne     ft_p1
+        jsr     Clean
+        jsr     Line1
+        ldx     #f_none
+        jsr     PutStr
+        jmp     ft_key
+ft_p1   dec     potions
+        lda     hp
+        adda    #10
+        cmpa    hpmax
+        bls     ft_p2
+        lda     hpmax
+ft_p2   sta     hp
+        clr     pdmg
+        lda     #FXCHIM
+        sta     fsnd
+        ldx     #f_pot
+        stx     fmsg
+
+ft_mon  clr     mdmg            it: hits on 7-19 of 0-19, or 11-19 if
+        lda     #20             you have a shield
+        jsr     Rnd
+        ldb     #7
+        tst     shield
+        beq     ft_m1
+        ldb     #11
+ft_m1   stb     tmp
+        cmpa    tmp
+        blo     ft_say
+        ldy     mdef
+        lda     3,y
+        jsr     Rnd
+        inca
+        ldb     mail            chain mail takes 2 off, down to 1
+        beq     ft_m3
+        suba    #2
+        bgt     ft_m3
+        lda     #1
+ft_m3   sta     mdmg
+        lda     #FXTHUD
+        sta     fsnd
+        lda     hp
+        suba    mdmg
+        bhi     ft_m2
+        clr     hp
+        jmp     ft_dead
+ft_m2   sta     hp
+ft_say  jsr     Turn            say what happened
+        jmp     ft_key
+
+* Turn: the two lines for a turn, and its sound
+Turn    lda     fsnd
+        jsr     Sfx
+        jsr     Clean
+        jsr     Line1
+        ldx     fmsg
+        jsr     PutStr
+        ldb     pdmg
+        beq     tu_1
+        clra
+        jsr     PutNum
+        ldx     #f_dot
+        jsr     PutStr
+tu_1    jsr     Line2
+        ldx     #f_the
+        jsr     PutStr
+        jsr     MName
+        ldx     #f_mmis
+        ldb     mdmg
+        beq     tu_2
+        ldx     #f_mhit
+        jsr     PutStr
+        clra
+        ldb     mdmg
+        jsr     PutNum
+        ldx     #f_dot
+tu_2    jmp     PutStr
+
+ft_run  ldx     #f_stuk
+        lda     mkind           you can't run from a dragon
+        cmpa    #DRAGON
+        beq     ft_caut
+        lda     #10             run: 6 in 10
+        jsr     Rnd
+        cmpa    #6
+        blo     ft_away
+ft_caut clr     pdmg
+        lda     #FXGRAS
+        sta     fsnd
+        ldx     #f_stuk
+        stx     fmsg
+        jmp     ft_mon
+ft_away lda     #FXWHOO
+        jsr     Sfx
+        jsr     Clean
+        jsr     Line1
+        ldx     #f_away
+        jsr     PutStr
+        clr     fres
+        jmp     ft_wait
+
+ft_win  clr     mhp
+        lda     #1
+        sta     fres
+        lda     #FXCHIM
+        jsr     Sfx
+        ldy     mdef
+        jsr     Rand
+        anda    5,y
+        adda    4,y
+        sta     mgold
+        tfr     a,b
+        clra
+        addd    gold
+        jsr     Cap
+        std     gold
+        ldb     6,y             experience
+        clra
+        addd    xp
+        jsr     Cap
+        std     xp
+        clr     newlev
+fw_lev  lda     level           enough for a new level, or more?
+        cmpa    #MAXLEV
+        bhs     fw_say
+        ldx     #xptab-2
+        lsla
+        leax    a,x
+        ldd     xp
+        cmpd    ,x
+        blo     fw_say
+        inc     level
+        inc     newlev
+        lda     hpmax
+        adda    #LEVHP
+        sta     hpmax
+        lda     hp
+        adda    #LEVHP
+        sta     hp
+        bra     fw_lev
+fw_say  jsr     Clean
+        jsr     Line1
+        ldx     #f_win
+        jsr     PutStr
+        jsr     MName
+        ldx     #f_bang
+        jsr     PutStr
+        jsr     Line2
+        ldx     #f_find
+        jsr     PutStr
+        clra
+        ldb     mgold
+        jsr     PutNum
+        ldx     #f_gold
+        jsr     PutStr
+        jsr     ft_wait
+        tst     newlev
+        beq     fw_x
+        lda     #FXCHIM
+        jsr     Sfx
+        jsr     Clean
+        jsr     Line1
+        ldx     #f_lev
+        jsr     PutStr
+        clra
+        ldb     level
+        jsr     PutNum
+        ldx     #f_lev2
+        jsr     PutStr
+        jmp     ft_wait
+fw_x    rts
+
+Cap     cmpd    #999
+        bls     cap_x
+        ldd     #999
+cap_x   rts
+
+ft_wait lda     #MENUY          "press space" in place of the menu
+        ldb     #MSGY-2
+        jsr     Wipe
+        ldx     #t_fgo
+        jsr     PutList
+        jmp     SpcKey
+
+ft_dead lda     #2
+        sta     fres
+        jsr     Turn
+        jsr     ft_wait
+        ldd     gold            you lose half your gold, and wake at
+        lsra                    home next morning
+        rorb
+        std     gold
+        lda     hpmax
+        sta     hp
+        jsr     Morning
+        jsr     Clean
+        jsr     Line1
+        ldx     #f_dead
+        jsr     PutStr
+        jsr     Line2
+        ldx     #f_wake
+        jsr     PutStr
+        ldx     towntab+2
+        jsr     PutStr
+        ldx     #f_half
+        jsr     PutStr
+        bra     ft_wait
+
+t_fmen  fcb     MENUY,6,$CC
+        fcc     "1  ATTACK"
+        fcb     0,MENUY+10,6,$CC
+        fcc     "2  DRINK A POTION"
+        fcb     0,MENUY+20,6,$CC
+        fcc     "3  RUN AWAY"
+        fcb     0,255
+t_fgo   fcb     MENUY,6,$CC
+        fcc     "PRESS SPACE"
+        fcb     0,255
+f_facd  fcc     "YOU FACE THE "
+        fcb     0
+f_lev   fcc     "YOU ARE NOW LEVEL "
+        fcb     0
+f_lev2  fcc     "! YOU FEEL STRONGER."
+        fcb     0
+f_face  fcc     "YOU FACE A "
+        fcb     0
+f_bang  fcc     "!"
+        fcb     0
+f_hp    fcc     " HP "
+        fcb     0
+f_miss  fcc     "YOU MISS."
+        fcb     0
+f_hit   fcc     "YOU HIT FOR "
+        fcb     0
+f_dot   fcc     "."
+        fcb     0
+f_pot   fcc     "YOU DRINK A POTION."
+        fcb     0
+f_none  fcc     "YOU HAVE NO POTIONS."
+        fcb     0
+f_the   fcc     "THE "
+        fcb     0
+f_mmis  fcc     " MISSES YOU."
+        fcb     0
+f_mhit  fcc     " HITS YOU FOR "
+        fcb     0
+f_stuk  fcc     "YOU CAN'T GET AWAY!"
+        fcb     0
+f_away  fcc     "YOU GET AWAY!"
+        fcb     0
+f_win   fcc     "YOU DEFEAT THE "
+        fcb     0
+f_find  fcc     "YOU FIND "
+        fcb     0
+f_gold  fcc     " GOLD."
+        fcb     0
+f_dead  fcc     "YOU ARE CARRIED FROM THE FIELD."
+        fcb     0
+f_wake  fcc     "YOU WAKE IN "
+        fcb     0
+f_half  fcc     ", POORER."
+        fcb     0
+
+weapon  fcb     4,1,6,3,8,5

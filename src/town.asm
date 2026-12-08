@@ -1,28 +1,19 @@
 ********************************************************************
-* Towns. This and the monsters are loaded at $6000, in 8K page $3B.
-* The town screen is drawn
-* at $8000-$FCFF, on four pages of the map's screen memory that are
-* nowhere near the view: they get redrawn if we ever walk there.
+* Towns, the cave, and the beginning and end of the quest
 ********************************************************************
-        org     $6000
 TSCR    equ     $8000
 TITLEY  equ     112             text rows: town's name,
 MENUY   equ     126             menu (4 lines, 10 apart),
 MSGY    equ     171             message (2 lines),
 STATY   equ     192             stats
-
-* prices
-P_INN   equ     5
-P_POT   equ     10
-P_SWD   equ     40
-P_SHD   equ     30
+P_INN   equ     5               price of a night at the inn
 
 * TownFind: X = towntab entry for the player's hex
 TownFind ldx    #towntab
         ldd     pcol
 tf_lp   cmpd    ,x
         beq     tf_x
-        leax    6,x
+        leax    7,x
         bra     tf_lp
 tf_x    rts
 
@@ -33,9 +24,9 @@ TnPage  clrb
         ldx     vrow
         cmpx    #300
         blo     tn_mid
-        cmpx    #1000
+        cmpx    #900
         bls     tn_pg
-tn_mid  ldb     #$16
+tn_mid  ldb     #$12
 tn_pg   stb     tpage
         ldx     #$FFA4
 tn_map  stb     ,x+
@@ -44,7 +35,7 @@ tn_map  stb     ,x+
         blo     tn_map
         rts
 
-* TnShow: show that screen. TnLeave: back to the map
+* TnShow: show that screen
 TnShow  jsr     WaitV
         lda     tpage
         lsla
@@ -53,13 +44,20 @@ TnShow  jsr     WaitV
         std     $FF9D
         clr     $FF9F
         rts
-TnLeave lda     #$3F
-        sta     $FFA7
-        jsr     Show
-tn_up   jsr     WaitV           (let go of the key first, or SPACE
-        jsr     TnScan          would bring us straight back)
-        bpl     tn_up
-        rts
+
+* DrawPic: picture A, and black below it
+DrawPic ldb     #3
+        mul
+        addd    #pictab
+        tfr     d,x
+        lda     ,x
+        sta     picbk
+        ldu     1,x
+        ldx     #TSCR
+        jsr     BankUnp
+        lda     #TOWNH
+        ldb     #LINES
+        jmp     Wipe
 
 * Morning: on to 8 AM
 Morning lda     hour
@@ -72,15 +70,20 @@ mn_8    lda     #8
         sta     hour
         rts
 
+* --- a town -------------------------------------------------------
 TownIn  jsr     TnPage
-        ldu     #townpic        unpack the picture
-        ldx     #TSCR
-        ldd     #STRIDE
-        jsr     Unpack
-        lda     #TOWNH          black below it
-        ldb     #LINES
-        jsr     Wipe
-        ldx     #t_wel          WELCOME TO ...
+        jsr     TownFind
+        lda     6,x             what sort it is
+        sta     ttype
+        jsr     DrawPic
+        jsr     TownFind
+        cmpx    #towntab        home, with the Sunstone?
+        bne     tn_in
+        lda     quest
+        cmpa    #3
+        bne     tn_in
+        jsr     Ending
+tn_in   ldx     #t_wel          WELCOME TO ...
         jsr     PutList
         jsr     TownFind
         ldx     2,x
@@ -91,15 +94,14 @@ TownIn  jsr     TnPage
         jsr     Say
         jsr     TnShow
 
-* --- the town's menu ----------------------------------------------
 tn_key  jsr     TnKey
         tsta
         beq     tn_rest
         deca
         beq     tn_shop
         deca
-        beq     tn_talk
-        jmp     TnLeave
+        lbeq    tn_talk
+        rts
 
 tn_rest ldd     #P_INN
         jsr     Pay
@@ -108,64 +110,256 @@ tn_rest ldd     #P_INN
         sta     hp
         jsr     Morning
         ldx     #t_rest
-        bra     tn_good
-tn_talk ldx     #t_talk
-        jsr     Say
-        jsr     TownFind
-        ldx     4,x
-        jsr     PutStr
-        jmp     tn_key
+        jsr     Good
+        bra     tn_key
 tn_poor ldx     #t_poor
         jsr     Bad
-        jmp     tn_key
-tn_good bsr     Good
-        jmp     tn_key
+        bra     tn_key
 
-tn_shop ldx     #t_shop
-        ldu     #t_look
-        jsr     Menu
+* the shop: three things, depending on the sort of town
+tn_shop jsr     WaitV
+        lda     #MENUY
+        ldb     #MSGY-2
+        jsr     Wipe
+        clr     titem
+sh_lst  lda     titem
+        ldb     #10
+        mul
+        addb    #MENUY
+        tfr     b,a
+        jsr     TextY
+        lda     #6
+        sta     tcol
+        lda     #$CC
+        sta     tclr
+        lda     titem
+        adda    #$31
+        jsr     PutCh
+        lda     #9
+        sta     tcol
+        jsr     Item
+        ldx     ,y
+        jsr     PutStr
+        ldx     #t_com
+        jsr     PutStr
+        ldd     tprice
+        jsr     PutNum
+        ldx     #t_gld
+        jsr     PutStr
+        inc     titem
+        lda     titem
+        cmpa    #3
+        blo     sh_lst
+        ldx     #t_back
+        jsr     PutList
+        ldx     #t_look
+        jsr     Say
 sh_key  jsr     TnKey
-        tsta
-        beq     sh_pot
-        deca
-        beq     sh_swd
-        deca
-        beq     sh_shd
+        cmpa    #3
+        bne     sh_buy
         ldx     #t_menu         back to the street
         ldu     #t_none
         jsr     Menu
         jmp     tn_key
-sh_pot  lda     potions
+sh_buy  sta     titem
+        jsr     Item
+        lda     tid
+        bne     sh_1
+        lda     potions         a potion
         cmpa    #9
         bhs     sh_full
-        ldd     #P_POT
-        jsr     Pay
+        bsr     sh_pay
         bcs     sh_poor
         inc     potions
         bra     sh_ok
-sh_swd  lda     sword
-        bne     sh_have
-        ldd     #P_SWD
-        jsr     Pay
+sh_1    cmpa    #3
+        bhs     sh_3
+        ldx     #sword          1 sword, 2 axe
+        bra     sh_2
+sh_3    ldx     #shield         3 shield, 4 mail
+        suba    #3
+        leax    a,x
+        lda     #1
+sh_2    cmpa    ,x              got one, or better?
+        bls     sh_have
+        pshs    a,x
+        bsr     sh_pay
+        puls    a,x             (carry survives)
         bcs     sh_poor
-        inc     sword
-        bra     sh_ok
-sh_shd  lda     shield
-        bne     sh_have
-        ldd     #P_SHD
-        jsr     Pay
-        bcs     sh_poor
-        inc     shield
+        sta     ,x
 sh_ok   ldx     #t_sold
         jsr     Good
         bra     sh_key
 sh_full ldx     #t_full
         bra     sh_no
 sh_have ldx     #t_have
-        bra     sh_no
-sh_poor ldx     #t_poor
-sh_no   bsr     Bad
+sh_no   jsr     Bad
         bra     sh_key
+sh_pay  ldd     tprice
+        jmp     Pay
+sh_poor ldx     #t_poor
+        bra     sh_no
+
+* Item: Y = the shop's item titem; tid = which it is; tprice
+Item    lda     ttype
+        ldb     #3
+        mul
+        addb    titem
+        ldx     #shops
+        abx
+        lda     ,x
+        sta     tid
+        ldb     #4
+        mul
+        addd    #itab
+        tfr     d,y
+        ldx     2,y
+        stx     tprice
+        rts
+shops   fcb     0,1,3           village: potion, sword, shield
+        fcb     0,2,3           harbour: potion, axe, shield
+        fcb     0,2,4           hill fort: potion, axe, mail
+itab    fdb     i_pot,10
+        fdb     i_swd,40
+        fdb     i_axe,120
+        fdb     i_shd,30
+        fdb     i_mail,100
+i_pot   fcc     "HEALING POTION"
+        fcb     0
+i_swd   fcc     "SWORD"
+        fcb     0
+i_axe   fcc     "BATTLE AXE"
+        fcb     0
+i_shd   fcc     "SHIELD"
+        fcb     0
+i_mail  fcc     "CHAIN MAIL"
+        fcb     0
+
+* talking. Home and the warden's town have to do with the quest
+tn_talk jsr     TownFind
+        cmpx    #towntab
+        beq     tk_home
+        cmpx    #towntab+7*WARDEN
+        beq     tk_ward
+tk_rum  ldx     #t_talk
+        jsr     Say
+        jsr     TownFind
+        ldx     4,x
+        jsr     PutStr
+        jmp     tn_key
+tk_home ldx     #q_hail
+        lda     quest
+        cmpa    #4
+        beq     tk_say
+        ldx     #q_hcav
+        cmpa    #2
+        beq     tk_say
+        lda     #1
+        sta     quest
+        ldx     #q_home
+        bra     tk_say
+tk_ward lda     quest
+        cmpa    #3
+        bhs     tk_rum
+        ldx     #q_wcav
+        cmpa    #2
+        beq     tk_say
+        lda     #2              the key! and the cave is put on the map
+        sta     quest
+        sta     qmark
+        ldx     #q_key
+        jsr     Good
+        jmp     tn_key
+tk_say  jsr     Say
+        jmp     tn_key
+
+* --- the beginning, the cave and the end --------------------------
+Intro   jsr     TnPage
+        clra
+        jsr     DrawPic
+        ldx     #t_intr
+        jsr     PutList
+        jsr     TnShow
+        jmp     SpcKey
+
+Ending  lda     #4
+        sta     quest
+        ldx     #t_end
+        jsr     PutList
+        lda     #156
+        jsr     TextY
+        lda     #1
+        sta     tcol
+        ldx     #t_end2         YOU DID IT IN n DAYS, AT LEVEL n
+        jsr     PutStr
+        ldd     day
+        jsr     PutNum
+        ldx     #t_end3
+        jsr     PutStr
+        clra
+        ldb     level
+        jsr     PutNum
+        ldx     #t_end4
+        jsr     PutStr
+        jsr     TnShow
+        lda     #FXCHIM
+        jsr     Sfx
+        jsr     SpcKey
+        lda     #TOWNH
+        ldb     #LINES
+        jmp     Wipe
+
+CaveIn  jsr     TnPage
+        clr     fres
+        jsr     Dark
+        ldx     #t_lock
+        lda     quest
+        cmpa    #2
+        blo     cv_say
+        beq     cv_figh
+        ldx     #t_mt
+        bra     cv_say
+cv_figh ldx     #t_wake
+        bsr     cv_say
+        lda     #7              the dragon
+        sta     mkind
+        jsr     Battle
+        lda     fres
+        cmpa    #1
+        bne     cv_x
+        lda     #3              it's dead
+        sta     quest
+        jsr     Dark
+        lda     #FXCHIM
+        jsr     Sfx
+        ldx     #t_sun
+cv_say  pshs    x
+        jsr     Say0
+        puls    x
+        jsr     PutList
+        jsr     TnShow
+        jmp     SpcKey
+cv_x    rts
+
+* Dark: the inside of the cave
+Dark    ldd     #0
+        std     wclr
+        clra
+        ldb     #64
+        jsr     Fill
+        ldd     #$AAAA
+        std     wclr
+        lda     #64
+        ldb     #TOWNH
+        jsr     Fill
+        lda     #TOWNH
+        ldb     #LINES
+        jsr     Wipe
+        ldu     #sprdat
+        ldx     #TSCR+18*STRIDE+32
+        jmp     Big
+Say0    ldx     #t_none
+        jmp     Say
 
 * Good, Bad: message X with a chime or a thud. Say: just the message.
 Good    lda     #FXCHIM
@@ -185,7 +379,7 @@ Say     pshs    x
         sta     tclr
         lda     #1
         sta     tcol
-        ldx     #t_pots
+        ldx     #s_pots
         jsr     PutStr
         clra
         ldb     potions
@@ -253,6 +447,12 @@ PutList lda     ,x+
         jmp     PutList
 pl_x    rts
 
+* SpcKey: wait for SPACE (4 will do)
+SpcKey  jsr     TnKey
+        cmpa    #3
+        bne     SpcKey
+        rts
+
 * TnKey: wait for all keys up, then for 1-4 or SPACE. A = 0-3; SPACE is 3
 TnKey   jsr     WaitV
         jsr     TnScan
@@ -294,15 +494,13 @@ t_menu  fcb     MENUY,6,$CC
         fcb     0,MENUY+30,6,$CC
         fcc     "4  LEAVE TOWN"
         fcb     0,255
-t_shop  fcb     MENUY,6,$CC
-        fcc     "1  HEALING POTION, 10 GOLD"
-        fcb     0,MENUY+10,6,$CC
-        fcc     "2  SWORD, 40 GOLD"
-        fcb     0,MENUY+20,6,$CC
-        fcc     "3  SHIELD, 30 GOLD"
-        fcb     0,MENUY+30,6,$CC
+t_back  fcb     MENUY+30,6,$CC
         fcc     "4  BACK TO THE STREET"
         fcb     0,255
+t_com   fcc     ", "
+        fcb     0
+t_gld   fcc     " GOLD"
+        fcb     0
 t_none  fcb     255
 t_look  fcb     MSGY,1,$77
         fcc     "WHAT CAN I GET YOU, TRAVELER?"
@@ -325,6 +523,59 @@ t_full  fcb     MSGY,1,$77
 t_have  fcb     MSGY,1,$77
         fcc     "YOU ALREADY HAVE ONE."
         fcb     0,255
-t_pots  fcc     "POTIONS "
+t_intr  fcb     112,14,$EE
+        fcc     "THE SUNSTONE"
+        fcb     0,126,1,$CC
+        fcc     "FOR A HUNDRED YEARS THE SUNSTONE KEPT"
+        fcb     0,136,1,$CC
+        fcc     "THIS ISLAND SAFE. NOW A DRAGON HAS"
+        fcb     0,146,1,$CC
+        fcc     "STOLEN IT, AND MONSTERS ROAM THE LAND."
+        fcb     0,161,1,$CC
+        fcc     "THE FOLK OF MILLBROOK NEED A HERO."
+        fcb     0,181,1,$77
+        fcc     "PRESS SPACE TO BEGIN."
+        fcb     0,255
+t_end   fcb     112,10,$EE
+        fcc     "THE SUNSTONE IS HOME!"
+        fcb     0,126,1,$CC
+        fcc     "BELLS RING OUT ACROSS THE ISLAND. THE"
+        fcb     0,136,1,$CC
+        fcc     "MONSTERS SLINK AWAY INTO THE DARK, AND"
+        fcb     0,146,1,$CC
+        fcc     "YOUR NAME WILL BE SUNG FOREVER."
+        fcb     0,181,1,$77
+        fcc     "THE END. PRESS SPACE TO PLAY ON."
+        fcb     0,255
+t_end2  fcc     "YOU DID IT IN "
         fcb     0
-
+t_end3  fcc     " DAYS, AT LEVEL "
+        fcb     0
+t_end4  fcc     "."
+        fcb     0
+t_lock  fcb     MSGY-30,1,$77
+        fcc     "AN IRON DOOR BARS THE CAVE."
+        fcb     0,MSGY-20,1,$77
+        fcc     "IT'S LOCKED. SOMEONE MUST HAVE A KEY."
+        fcb     0,MSGY,1,$CC
+        fcc     "PRESS SPACE"
+        fcb     0,255
+t_mt    fcb     MSGY-30,1,$77
+        fcc     "THE CAVE IS EMPTY NOW."
+        fcb     0,MSGY,1,$CC
+        fcc     "PRESS SPACE"
+        fcb     0,255
+t_wake  fcb     MSGY-30,1,$77
+        fcc     "THE IRON KEY TURNS. IN THE DARKNESS,"
+        fcb     0,MSGY-20,1,$77
+        fcc     "A DRAGON OPENS ITS EYES..."
+        fcb     0,MSGY,1,$CC
+        fcc     "PRESS SPACE"
+        fcb     0,255
+t_sun   fcb     MSGY-30,1,$77
+        fcc     "IT FALLS. THE SUNSTONE IS YOURS!"
+        fcb     0,MSGY-20,1,$77
+        fcc     "TAKE IT HOME TO MILLBROOK."
+        fcb     0,MSGY,1,$CC
+        fcc     "PRESS SPACE"
+        fcb     0,255
