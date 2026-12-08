@@ -1,0 +1,92 @@
+* --- SndInit: build the wave tables, install the FIRQ, start -------
+SndInit ldx     #wave1
+        ldu     #WAVES
+        jsr     si_v
+        ldx     #wave2
+        jsr     si_v
+        lda     #$7E            JMP Firq where the ROM's vector goes
+        sta     $FEF4
+        ldx     #Firq
+        stx     $FEF5
+        lda     #$3C            sound on, from the DAC
+        sta     $FF23
+        lda     #$5C            let the GIME send FIRQs, and take them
+        sta     $FF90
+        andcc   #$BF
+* --- MusOn, MusOff. With the music off, the timer only runs while an
+*     effect is playing, so there's no cost the rest of the time ----
+MusOn   lda     #1
+        sta     muson
+SndRun  lda     #$20            start the timer, running at 3.58 MHz
+        sta     $FF91
+        lda     #SNDPER-SNDPER/256*256
+        sta     $FF95
+        lda     #SNDPER/256
+        sta     $FF94           (this starts it)
+        lda     #$20            FIRQs from it
+        sta     $FF93
+        sta     sndrun
+        rts
+MusOff  pshs    cc
+        orcc    #$50
+        clr     muson
+        lda     #WAVES/256      both voices silent
+        sta     spg1
+        sta     sf1+1
+        adda    #8
+        sta     spg2
+        sta     sf2+1
+        lda     sfxlen          (an effect stops the timer when it ends)
+        bne     mo_x
+        sta     sndrun
+        sta     $FF93
+mo_x    puls    cc
+        rts
+
+* --- Sfx: play effect A (FX...), in place of any that's playing ----
+Sfx     deca
+        ldb     #3
+        mul
+        addd    #sfxlst
+        tfr     d,x
+        ldb     2,x
+        ldx     ,x
+        lda     #$21
+        pshs    cc
+        orcc    #$50            (the player is held off very briefly)
+        stx     sfxp+1
+        stb     sfxlen
+        sta     sgate
+        puls    cc
+        tst     sndrun
+        beq     SndRun
+        rts
+
+* one voice: wave at X -> 8 tables of 256 at U, volume 0 to 7, all
+* centred on 63
+si_v    clr     tmp             volume * 36
+si_vol  clr     cnt
+si_lp   ldb     cnt
+        lsrb
+        lsrb
+        lda     b,x
+        sta     tmp+1
+        bpl     si_pos
+        nega
+si_pos  ldb     tmp
+        mul                     A = size at this volume
+        tst     tmp+1
+        bpl     si_add
+        nega
+si_add  adda    #63
+        sta     ,u+
+        inc     cnt
+        bne     si_lp
+        lda     tmp
+        adda    #36
+        sta     tmp
+        cmpu    #WAVES+$800
+        beq     si_x
+        cmpu    #WAVES+$1000
+        bne     si_vol
+si_x    rts
