@@ -54,14 +54,15 @@ def picture(kind=0):
             poly([(cx-w*8//h,70-h),(cx,62-h),(cx+w*8//h,70-h),(cx+2,68-h),(cx-3,71-h)],WHT)
         for cx,rx,ry in((40,90,10),(170,80,8),(290,90,11)): ell(cx,64,rx,ry,DGR)
         rect(0,62,W_,H_-62,GRN)
-        for _ in range(260): dot(r.randrange(W_),r.randrange(66,H_),r.choice([LGR,DGR]))
+        for _ in range(260): dot(r.randrange(W_),r.randrange(66,H_),DGR)
         # road
         poly([(156,62),(168,62),(214,108),(112,108)],TAN)
         for _ in range(90):
             y=r.randrange(66,H_); t=(y-62)/46; dot(round(r.uniform(158-44*t,166+46*t)),y,r.choice([BRN,SAND]))
         # cottage in the distance
-        rect(184,52,26,14,SAND); poly([(181,53),(197,42),(213,53)],RED); rect(194,57,5,9,BRN); rect(187,56,4,4,DBL); rect(203,56,4,4,DBL)
+        rect(184,52,26,14,SAND); poly([(181,53),(197,42),(213,53)],RED); rect(194,57,5,9,BRN); rect(187,56,4,4,BLK); rect(203,56,4,4,BLK)
         # the inn
+        for k,(x,y,n) in enumerate(((93,9,3),(97,5,3),(102,2,4))): ell(x,y,n,n-1,(DBL,BLU,LGR)[k])      # smoke
         rect(88,14,8,16,DGY); rect(87,13,10,2,LGY)
         rect(14,46,100,48,SAND)
         for x in(14,46,79,111): rect(x,46,3,48,BRN)
@@ -81,18 +82,18 @@ def picture(kind=0):
         poly([(206,49),(224,24),(298,24),(316,49)],BRN)
         for y in range(29,48,5):
             k=(y-24)/25*18; rect(round(224-k)+2,y,round(74+2*k)-4,1,BLK)
-        rect(222,58,44,22,BLK); rect(223,59,42,20,DBL); rect(223,72,42,7,BRN)
+        rect(222,58,44,22,BLK); rect(223,59,42,20,BLK); rect(223,72,42,7,BRN)
         for x,c in((227,RED),(235,YEL),(243,GRN),(251,RED),(258,SAND)): ell(x,71,3,3,c)
         for i in range(6): poly([(220+i*8,54),(228+i*8,54),(228+i*8,64),(220+i*8,64)],RED if i%2==0 else WHT)
         rect(276,66,20,28,BLK); rect(277,67,18,27,BRN); dot(292,81,YEL); dot(292,82,YEL)
         rect(240,32,42,13,BLK); rect(241,33,40,11,SAND); text(249,35,'SHOP',BLK)
         # well, barrels
         for x in(204,216): ell(x,92,5,7,BRN); rect(x-5,88,11,1,DGY); rect(x-5,95,11,1,DGY); ell(x,86,5,2,TAN)
-        ell(128,100,13,6,DGY); rect(115,92,27,8,LGY); ell(128,92,13,4,DGY); ell(128,92,10,3,DBL); rect(115,74,2,20,BRN); rect(139,74,2,20,BRN); poly([(111,76),(128,66),(145,76)],RED)
+        ell(128,100,13,6,DGY); rect(115,92,27,8,LGY); ell(128,92,13,4,DGY); ell(128,92,10,3,BLK); rect(115,74,2,20,BRN); rect(139,74,2,20,BRN); poly([(111,76),(128,66),(145,76)],RED)
     elif kind==1:
         # a harbour
         clouds(); ell(40,20,9,9,YEL); rect(0,46,W_,30,BLU)
-        for _ in range(90): x,y=r.randrange(W_),r.randrange(50,76); rect(x,y,r.choice([3,4,6]),1,r.choice([LBL,DBL]))
+        for _ in range(130): x,y=r.randrange(W_),r.randrange(50,76); rect(x,y,r.choice([3,4,6]),1,(GRN,LGR,DBL)[(x//5+y//3)%3])
         poly([(236,48),(290,34),(330,48)],DGR); stone(272,12,14,30,WHT,LGY); rect(272,20,14,5,RED); rect(272,32,14,5,RED); rect(270,9,18,4,DGY); rect(274,3,10,6,YEL); poly([(271,3),(279,-3),(287,3)],RED)
         # a ship
         poly([(128,56),(206,56),(196,70),(138,70)],BRN); rect(128,56,78,2,TAN); rect(165,12,3,45,BRN); poly([(168,14),(168,50),(202,50)],WHT); poly([(164,18),(164,50),(134,50)],SAND); rect(166,6,10,5,RED)
@@ -104,7 +105,7 @@ def picture(kind=0):
         for x in(128,206): rect(x,68,6,14,BRN); rect(x,68,6,2,BLK)
         # inn
         rect(8,44,104,52,WHT); poly([(0,45),(18,20),(102,20),(120,45)],BLU); rect(8,66,104,2,LGY); rect(8,94,104,2,DGY)
-        for y in range(25,44,5): k=(y-20)/25*18; rect(round(18-k)+2,y,round(84+2*k)-4,1,DBL)
+        for y in range(25,44,5): k=(y-20)/25*18; rect(round(18-k)+2,y,round(84+2*k)-4,1,BLK)
         for x in(16,50,84): window(x,50)
         for x in(16,84): window(x,74)
         door(50,74); sign(43,28,'INN')
@@ -119,10 +120,10 @@ def picture(kind=0):
     elif kind==3:
         # camping, at night
         rect(0,0,W_,H_,DBL); ell(270,20,11,11,SAND); ell(265,17,10,10,DBL)
-        for _ in range(60): dot(r.randrange(W_),r.randrange(52),r.choice([WHT,LGY,LBL]))
+        for _ in range(80): dot(r.randrange(W_),r.randrange(52),r.choice([LGY,DGY,GRN]))
         for cx,w,h in((40,80,26),(150,90,34),(270,90,28)): poly([(cx-w,64),(cx,64-h),(cx+w,64)],BLK)
         rect(0,62,W_,H_-62,DGR)
-        for _ in range(200): dot(r.randrange(W_),r.randrange(64,H_),r.choice([BLK,GRN]))
+        for _ in range(200): dot(r.randrange(W_),r.randrange(64,H_),r.choice([BLK,BRN]))
         for x,y in((6,70),(30,64),(62,66),(252,64),(282,68),(310,72),(228,61)):
             rect(x-1,y,4,8,BRN)
             for k in range(3): poly([(x-13+k*3,y+2-k*10),(x+1,y-18-k*10),(x+15-k*3,y+2-k*10)],DGR if k%2 else BLK)
@@ -131,16 +132,19 @@ def picture(kind=0):
         # fire, and its light
         for _ in range(170):
             x,y=r.gauss(200,26),r.gauss(98,5)
-            if 70<y<H_: dot(round(x),round(y),r.choice([TAN,BRN,LGR]))
+            if 70<y<H_: dot(round(x),round(y),r.choice([TAN,BRN]))
         poly([(184,98),(190,95),(216,101),(212,105)],BRN); poly([(216,97),(211,94),(185,101),(188,105)],BRN)
-        poly([(189,98),(193,80),(198,88),(202,70),(206,87),(210,82),(212,98)],RED); poly([(193,98),(196,87),(199,91),(202,78),(205,92),(208,98)],SKIN); poly([(196,98),(201,86),(206,98)],YEL)
+        poly([(189,98),(193,80),(198,88),(202,70),(206,87),(210,82),(212,98)],RED); poly([(192,98),(195,84),(199,90),(202,74),(205,90),(208,86),(209,98)],LBL)
+        for y in range(70,99):
+            for x in range(185,215):
+                if p[y][x]==LBL: p[y][x]=(LBL,BLU,LGR)[(y//3+abs(x-201)//2)%3]
     else:
         # a hill fort
         clouds()
         for cx,w,h in((30,70,44),(110,60,52),(190,80,58),(290,70,50)):
             poly([(cx-w,66),(cx,66-h),(cx+w,66)],DGY); poly([(cx-w,66),(cx,66-h),(cx-8,66)],LGY); poly([(cx-w*14//h,80-h),(cx,66-h),(cx+w*14//h,80-h),(cx+4,76-h),(cx-4,82-h)],WHT)
         rect(0,64,W_,H_-64,TAN); ell(60,66,120,6,DGR); ell(270,66,110,6,DGR); rect(0,66,W_,H_-66,TAN)
-        for _ in range(240): dot(r.randrange(W_),r.randrange(68,H_),r.choice([BRN,LGR,DGY]))
+        for _ in range(240): dot(r.randrange(W_),r.randrange(68,H_),r.choice([BRN,DGY]))
         # keep
         stone(126,34,68,50); stone(114,18,24,66); stone(182,18,24,66)
         for x in range(112,140,8): rect(x,12,5,7,LGY); rect(x+5,16,1,3,DGY)
@@ -157,13 +161,13 @@ def picture(kind=0):
         stone(6,50,94,46,LGY); poly([(0,51),(16,28),(90,28),(106,51)],DGY)
         for y in range(33,50,5): k=(y-28)/23*16; rect(round(16-k)+2,y,round(74+2*k)-4,1,BLK)
         for x in(14,76): window(x,64)
-        door(44,72,18,24); sign(37,36,'INN'); rect(84,18,8,14,DGY)
+        door(44,72,18,24); sign(37,36,'INN'); rect(84,18,8,14,DGY); ell(88,13,4,3,LGR); ell(93,8,3,2,LGR)
         # the smith's shop
         rect(222,50,90,46,BRN)
         for y in range(54,96,6): rect(222,y,90,1,BLK)
         poly([(214,51),(230,28),(304,28),(320,51)],RED)
         for y in range(33,50,5): k=(y-28)/23*16; rect(round(230-k)+2,y,round(74+2*k)-4,1,BRN)
-        rect(230,60,40,36,BLK); ell(250,82,10,8,RED); ell(250,84,7,6,YEL); rect(238,90,26,6,DGY)
+        rect(230,60,40,36,BLK); ell(250,82,10,8,RED); ell(250,83,9,7,BLU); ell(250,84,6,5,DBL); ell(250,85,3,3,GRN); rect(238,90,26,6,DGY)
         door(282,70,18,26); sign(246,36,'SHOP')
         for x in(274,278): rect(x,62,1,16,LGY); rect(x-1,74,3,1,YEL)
     # and you
@@ -171,6 +175,10 @@ def picture(kind=0):
         for i,ch in enumerate(l):
             if ch!='.': dot(156+i,82+j,HKEY[ch])
     return p
+# colours that change. For each picture, two sets of three: the numbers of the colours, and what they take turns at being.
+# (Nothing else in the picture can use them, nor text, which uses SAND, WHT and YEL; nor you)
+FIRE=(RED,SKIN,YEL); NO=((BLK,)*3,(BLK,)*3)
+ANIM=[((DBL,BLU,LGR),(LGY,LBL,LBL)),NO],[((GRN,LGR,DBL),(BLU,LBL,LBL)),NO],[((BLU,DBL,GRN),FIRE),((LGR,)*3,(LGY,LBL,LBL))],[((LBL,BLU,LGR),FIRE),((LGY,DGY,GRN),(WHT,LGY,DBL))]
 def towns(M):
     t=[(x,y) for y,l in enumerate(M) for x,c in enumerate(l) if c in 'T@W']; t.sort(key=lambda p:M[p[1]][p[0]]!='@')
     return t
@@ -207,6 +215,8 @@ def main():
     for i,n in enumerate(nm): o+=fc('tn%d'%i,n)
     o+='qtab    fdb     qt0,qt1,qt2,qt3,qt4\n'
     for i,x in enumerate(['TALK TO THE FOLK OF %s.'%nm[0],'FIND THE WARDEN OF %s.'%nm[wi],'FIND THE CAVE, AND SLAY THE DRAGON.','TAKE THE SUNSTONE TO %s.'%nm[0],'YOU SAVED THE ISLAND!']): assert len(x)<=38; o+=fc('qt%d'%i,x)
+    o+='* colours that change: see ANIM in gentown.py\nanims\n'
+    for a in ANIM: o+='        fcb     '+','.join(str(v) for i,c in a for v in (*i,*(gime(PAL[x]) for x in c)))+'\n'
     open(SRC+'towna.asm','w').write(o)
     # for bank B
     o='* Generated by tools/gentown.py\nTOWNH   equ     %d             rows in the pictures\nWARDEN  equ     %d\n* column, row, name, rumour, sort\ntowntab\n'%(H_,wi)

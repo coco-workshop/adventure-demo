@@ -17,7 +17,8 @@ tf_lp   cmpd    ,x
 tf_x    rts
 
 * DrawPic: picture A, and black below it
-DrawPic ldb     #3
+DrawPic pshs    a
+        ldb     #3
         mul
         addd    #pictab
         tfr     d,x
@@ -28,7 +29,10 @@ DrawPic ldb     #3
         jsr     BankUnp
         lda     #TOWNH
         ldb     #LINES
-        jmp     Wipe
+        jsr     Wipe
+        puls    a
+        sta     anpic
+        rts
 
 * Morning: on to 8 AM
 Morning lda     hour
@@ -242,7 +246,16 @@ tn_talk jsr     TownFind
         beq     tk_home
         cmpx    #towntab+7*WARDEN
         beq     tk_ward
-tk_rum  ldx     #t_talk
+tk_rum  ldx     #FTALK          a side quest, perhaps
+        jsr     CallF
+        tsta
+        beq     tk_old
+        ldx     #t_none
+        jsr     Say
+        ldx     #FSAY
+        jsr     CallF
+        jmp     tn_key
+tk_old  ldx     #t_talk
         jsr     Say
         jsr     TownFind
         ldx     4,x
@@ -497,7 +510,7 @@ t_mt    fcb     MSGY-30,1,$77
         fcc     "PRESS SPACE"
         fcb     0,255
 t_wake  fcb     MSGY-30,1,$77
-        fcc     "THE IRON KEY TURNS. IN THE DARKNESS,"
+        fcc     "THERE, ON A HEAP OF GOLD, IN THE DARK,"
         fcb     0,MSGY-20,1,$77
         fcc     "A DRAGON OPENS ITS EYES..."
         fcb     0,MSGY,1,$CC

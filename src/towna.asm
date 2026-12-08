@@ -93,3 +93,9 @@ qt3     fcc     "TAKE THE SUNSTONE TO MILLBROOK."
         fcb     0
 qt4     fcc     "YOU SAVED THE ISLAND!"
         fcb     0
+* colours that change: see ANIM in gentown.py
+anims
+        fcb     1,2,6,56,11,11,0,0,0,0,0,0
+        fcb     5,6,1,8,11,11,0,0,0,0,0,0
+        fcb     2,1,5,32,53,54,6,6,6,56,11,11
+        fcb     3,2,6,32,53,54,11,10,5,63,56,1

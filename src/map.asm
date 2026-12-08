@@ -2,4 +2,4 @@
 STARTC  equ     57
 STARTR  equ     64
 * so that a game saved on another map isn't loaded
-MAPID   equ     14093
+MAPID   equ     26930

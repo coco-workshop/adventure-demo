@@ -11,10 +11,13 @@ TnPage  clrb
         ldx     vrow
         cmpx    #300
         blo     tn_mid
-        cmpx    #900
+        cmpx    #780
         bls     tn_pg
 tn_mid  ldb     #$12
 tn_pg   stb     tpage
+        lda     #255            (no changing colours, unless DrawPic's
+        sta     anpic           called)
+        jsr     Pal
         ldx     #$FFA4
 tn_map  stb     ,x+
         incb
@@ -30,7 +33,78 @@ TnShow  jsr     WaitV
         clrb
         std     $FF9D
         clr     $FF9F
+        bsr     Pal
+        bsr     an_pic          with its changing colours
+        lbmi    an_x
+        lda     anoff
+        bsr     an_set
+        leax    6,x
+        lda     anoff2
+        bra     an_set
+
+* Pal: the usual colours
+Pal     ldx     #palette
+        ldu     #$FFB0
+pa_lp   lda     ,x+
+        sta     ,u+
+        cmpu    #$FFC0
+        blo     pa_lp
         rts
+
+* an_pic: X = colours for picture anpic; N set if there's none
+an_pic  ldb     anpic
+        lda     #12
+        mul
+        ldx     #anims
+        abx
+        tst     anpic
+        rts
+
+* Anim: change the colours in picture anpic, if it's time. Each frame
+Anim    bsr     an_pic
+        lbmi    an_x
+        inc     antick
+        lda     antick
+        anda    #7
+        bne     an_x
+        lda     anoff
+        inca
+        cmpa    #3
+        blo     an_1
+        clra
+an_1    sta     anoff
+        bsr     an_set
+        leax    6,x             the second set's slower
+        lda     antick
+        bita    #8
+        bne     an_x
+        lda     anoff2
+        inca
+        cmpa    #3
+        blo     an_2
+        clra
+an_2    sta     anoff2
+an_set  adda    #3              A = which is first
+        pshs    a
+        clrb
+an_lp   ldu     #$FFB0
+        lda     b,x
+        leau    a,u
+        pshs    b
+        lda     1,s
+        ldb     a,x
+        stb     ,u
+        inca
+        cmpa    #6
+        blo     an_3
+        lda     #3
+an_3    sta     1,s
+        puls    b
+        incb
+        cmpb    #3
+        blo     an_lp
+        puls    a
+an_x    rts
 
 * Wipe: black from pixel row A up to row B. Fill: colour wclr
 Wipe    clr     wclr
@@ -79,10 +153,12 @@ SpcKey  jsr     TnKey
 
 * TnKey: wait for all keys up, then for 1-8 or SPACE. A = 0-7, or 8
 TnKey   jsr     WaitV
+        jsr     Anim
         jsr     TnScan
         bpl     TnKey
 tk_dn   jsr     Rand            (so that luck depends on your timing)
         jsr     WaitV
+        jsr     Anim
         jsr     TnScan
         bmi     tk_dn
         rts

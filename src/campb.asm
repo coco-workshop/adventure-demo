@@ -5,9 +5,13 @@
 CAMPHRS equ     8
 
 Camp    jsr     TnPage
-        lda     #3
+        tst     under
+        beq     cp_out
+        jsr     Dark
+        bra     cp_in
+cp_out  lda     #3
         jsr     DrawPic
-        ldx     #c_camp
+cp_in   ldx     #c_camp
         jsr     PutList
         ldx     #c_hung         supper, if there is any
         clr     supper

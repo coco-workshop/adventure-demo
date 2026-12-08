@@ -12,7 +12,7 @@
 *        sound.asm and sndinit.asm; and, separately, bankb.asm. The rest are generated.
 *
 * Screen memory: the GIME's 256-byte-wide virtual screen, in pages
-* $00-$2B: 1408 rows. A map byte column X is at X AND 255, so columns
+* $00-$27: 1280 rows. A map byte column X is at X AND 255, so columns
 * wrap round, and are redrawn as they come into view. Only newly
 * exposed hexes are drawn.
 *
@@ -32,7 +32,10 @@
 *        SPACE     go into a town (then 1-4)
 *        I         inventory
 *        C F H     camp, eat, hunt
-*        ? or F1   help
+*        J         journal
+*        X         search
+*        F1, ENTER a menu: save, load and so on
+*        ?         help
 *        K, L      save and load
 *        Z or M    zoom out to the whole map, and back in (you can
 *                  walk while zoomed out)
@@ -52,7 +55,7 @@ LINES   equ     200             screen height
 MAPW    equ     128             map size in hexes, both ways
 MAPPG   equ     $30             8K pages the map is in
 OVLPG   equ     $3B             the page at $6000 the rest of the time,
-BNKB    equ     $2C             or this: bank B, loaded from HEXMAP.DAT
+BNKB    equ     $28             or this: bank B, loaded from HEXMAP.DAT
 *                               with those after it, which hold pictures
 BTOWN   equ     $6000           ways into bank B: see bankb.asm
 BBATTLE equ     $6003
@@ -64,10 +67,22 @@ EINV    equ     $6000
 ESELL   equ     $6003
 EHERO   equ     $6006
 EHELP   equ     $6009
-RING    equ     48*24           rows before the screen buffer wraps
+BNKF    equ     BNKB+4          and into bank F: see bankf.asm
+FCHEST  equ     $6000
+FTALK   equ     $6003
+FSAY    equ     $6006
+FKILL   equ     $6009
+FJOUR   equ     $600C
+FSYNC   equ     $600F
+FMENU   equ     $6012
+FSTEP   equ     $6015
+FLOOK   equ     $6018
+OTHERS  equ     $7D00           monsters on the map we're not on
+UNDPG   equ     BNKB+5          2 pages: the dungeons' map
+RING    equ     43*24           rows before the screen buffer wraps
 RINGO   equ     24              spare rows at the start of it
-RINGS   equ     14*24           shift: the seams are at hex rows 34 and
-*                               82, well away from the first town
+RINGS   equ     24              shift: the seams are at hex rows 42 and
+*                               85, well away from the first town
 WIN     equ     $8000           16K window on screen memory
 FRAMES  equ     12              video frames a move takes (even)
 HEXES   equ     3               hexes drawn in each of them, or in one
@@ -138,6 +153,14 @@ st_gear clr     ,x+             just a knife
         lda     #I_KNIFE
         sta     gear+4
         clr     quest
+        ldx     #sq             (and opened, under)
+st_sq   clr     ,x+
+        cmpx    #under
+        bls     st_sq
+        clr     terr
+        ldd     #0
+        std     tknow
+        sta     tknow+2
         clr     hunger
         clr     barfood
         lda     #3
@@ -199,15 +222,19 @@ st_blk  clr     ,x+
         jsr     FogInit
         jsr     Reveal
         jsr     MonInit
+        jsr     LoadUnd         the dungeons, and what's in them
+        jsr     Swap
+        jsr     MonIniU
+        jsr     Swap
+        ldx     #FSYNC
+        jsr     CallF
         jsr     CalcCam
         jsr     DrawNew
         jsr     Show
-        ldx     #palette
-        ldu     #$FFB0
-st_pal  lda     ,x+
-        sta     ,u+
-        cmpu    #$FFC0
-        blo     st_pal
+        jsr     Pal
+        clr     antick
+        clr     anoff
+        clr     anoff2
 
         jsr     SndInit
         ldx     #BINTRO         the story so far
@@ -221,9 +248,25 @@ main    ldx     fight           a monster?
         beq     mn_peac
         jsr     Fight
         jmp     mn_idle
-mn_peac jsr     ZKey
+mn_peac tst     under           a new place in a dungeon?
+        beq     mn_up
+        ldd     pcol
+        cmpd    lastp
+        beq     mn_up
+        std     lastp
+        jsr     GoStep
+mn_up   lda     terr            stepped on a chest?
+        cmpa    #T_CHEST
+        bne     mn_nch
+        jsr     GoChest
+        jmp     mn_idle
+mn_nch  jsr     ZKey
         beq     mn_dir
-        jsr     Zoom
+        tst     under
+        beq     mn_zm
+        jsr     GoDark
+        jmp     mn_idle
+mn_zm   jsr     Zoom
         jmp     mn_idle
 mn_dir  lda     #$EF            T: change the scrolling
         jsr     KeyCol
@@ -656,7 +699,8 @@ MFlag   lda     hcol
         jsr     HexAt
         lda     hraw
         eora    #$80
-        ldb     mappg
+* SetHex: the hex HexAt just found is now A
+SetHex  ldb     mappg
         stb     $FFA3
         sta     ,x
         ldb     ovlcur+1
@@ -671,9 +715,24 @@ LoadMap lda     #MAPPG
         ldu     #mapz
         ldx     #WIN
         ldd     #MAPW
-        bra     Unpack
+        jmp     Unpack
 
-* CallB, CallE: call X in bank B or E
+* LoadUnd: and the dungeons' map, from with the pictures
+LoadUnd lda     #UNDPG
+        sta     $FFA4
+        inca
+        sta     $FFA5
+        lda     #BNKB+1
+        sta     $FFA3
+        ldu     #UNDZ
+        ldx     #WIN
+        ldd     #MAPW
+        jsr     Unpack
+        jmp     bk_back
+
+* CallB, CallE, CallF: call X in bank B, E or F. (A comes back)
+CallF   ldb     #BNKF
+        bra     cl_go
 CallE   ldb     #BNKE
         bra     cl_go
 CallB   ldb     #BNKB
@@ -682,9 +741,9 @@ cl_go   lda     ovlcur+1
         stb     ovlcur+1
         stb     $FFA3
         jsr     ,x
-        puls    a
-        sta     ovlcur+1
-        sta     $FFA3
+        puls    b
+        stb     ovlcur+1
+        stb     $FFA3
         rts
 
 * BankUnp: unpack a picture U, in bank picbk, to X. BankBig: draw one
@@ -1354,6 +1413,7 @@ stepx   fdb     0,-2,2,-1,2,1,0,2,-2,1,-2,-1
         include sfx.asm
         include gfx.asm
         include map.asm
+        include und.asm
         include towna.asm
         include hero.asm
         include items.asm
@@ -1427,6 +1487,11 @@ quest   rmb     1               0 at first; 1 told about the warden, 2 has
 rations rmb     1
 hunger  rmb     1               hours since you ate
 stats   rmb     6               STR, DEX, INT, CON, WIS, CHA
+sq      rmb     8               side quests, and chests: see bankf.asm
+opened  rmb     3
+tgone   rmb     3               traps set off or disarmed,
+doors   rmb     1               and secret doors found
+under   rmb     1               in a dungeon?
 gear    rmb     NGEAR           things worn, then those in the pack
 statend rmb     1
 estat   rmb     6               stats, with what's worn
@@ -1446,6 +1511,15 @@ rcs     rmb     1
 gvid    rmb     1
 gvty    rmb     1
 wclr    rmb     2
+dstep   rmb     1
+tknow   rmb     3               traps spotted
+lastp   rmb     2               where we were last in a dungeon
+chgn    rmb     1               hexes that need drawing
+chg     rmb     16
+anpic   rmb     1               picture whose colours change, or 255
+antick  rmb     1
+anoff   rmb     1
+anoff2  rmb     1
 hunted  rmb     2               where we last hunted
 barfood rmb     1               show food on the status bar?
 tmp2    rmb     1

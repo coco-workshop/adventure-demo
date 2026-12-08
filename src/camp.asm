@@ -3,14 +3,22 @@
 ********************************************************************
 HUNTHRS equ     4               hours it takes
 
-CampKey lda     #$7F            ?
+CampKey lda     #$FE            X
+        jsr     KeyCol
+        anda    #8
+        lbne    GoLook
+        lda     #$FB            J
+        jsr     KeyCol
+        anda    #2
+        lbne    GoJour
+        lda     #$7F            ?
         jsr     KeyCol
         anda    #$20
         lbne    GoHelp
-        lda     #$DF            F1
+        lda     #$DE            F1 or ENTER
         jsr     KeyCol
         anda    #$40
-        lbne    GoHelp
+        bne     GoMenu
         lda     #$FE            H
         jsr     KeyCol
         anda    #2
@@ -28,6 +36,22 @@ CampKey lda     #$7F            ?
         anda    #1
         bne     CampGo
 ck_x    rts
+
+GoMenu  jsr     BarOff
+        ldx     #FMENU
+        jsr     CallF
+        pshs    a
+        jsr     Leave
+        puls    a
+        tsta
+        lbeq    SavGame
+        deca
+        lbeq    LodGame
+        deca
+        lbeq    GoHelp
+        deca
+        lbeq    GoJour
+        rts
 
 EatKey  jsr     Eat
         ldx     #s_ate
@@ -86,6 +110,8 @@ Wild    ldd     pcol
 Hunt    bsr     Wild
         ldx     #s_not
         bcs     MsgUp
+        incb
+        beq     MsgUp
         ldx     #s_over
         ldd     pcol
         cmpd    hunted
@@ -139,8 +165,9 @@ hu_wt   jsr     WaitV
 
 * on each terrain: what you need of 20, and what you find. The order's
 * the tiles' (see gengfx.py): water, shallows, sand, grass, forest,
-* hills, mountains, town, cave
-finds   fcb     0,0,10,9,6,10,15,0,0
+* hills, mountains, town, cave; rock, dungeon and chest. (You can camp
+* where it's 255, but not hunt)
+finds   fcb     0,0,10,9,6,10,15,0,0,0,255,255,255
 findtab fdb     0,0,s_clam,s_rab,s_nuts,s_goat,s_bird,0,0
 s_clam  fcc     "YOU DIG UP SOME CLAMS."
         fcb     0

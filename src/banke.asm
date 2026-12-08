@@ -906,51 +906,63 @@ t_roll  fcb     12,13,$EE
         fcb     0,255
 t_hlp1  fcb     4,12,$EE
         fcc     "HELP: YOUR KEYS"
-        fcb     0,22,1,$77
+        fcb     0,20,1,$77
         fcc     "QWE ASD"
-        fcb     0,22,11,$CC
+        fcb     0,20,11,$CC
         fcc     "WALK. ARROWS WORK TOO"
-        fcb     0,35,1,$77
+        fcb     0,31,1,$77
         fcc     "SPACE"
-        fcb     0,35,11,$CC
-        fcc     "ENTER A TOWN OR CAVE"
-        fcb     0,48,1,$77
+        fcb     0,31,11,$CC
+        fcc     "ENTER A TOWN, CAVE OR DUNGEON"
+        fcb     0,42,1,$77
         fcc     "I"
-        fcb     0,48,11,$CC
+        fcb     0,42,11,$CC
         fcc     "INVENTORY AND STATS"
-        fcb     0,61,1,$77
+        fcb     0,53,1,$77
+        fcc     "J"
+        fcb     0,53,11,$CC
+        fcc     "JOURNAL OF YOUR QUESTS"
+        fcb     0,64,1,$77
         fcc     "H"
-        fcb     0,61,11,$CC
+        fcb     0,64,11,$CC
         fcc     "HUNT OR FORAGE FOR FOOD"
-        fcb     0,74,1,$77
+        fcb     0,75,1,$77
         fcc     "F"
-        fcb     0,74,11,$CC
+        fcb     0,75,11,$CC
         fcc     "EAT A RATION"
-        fcb     0,87,1,$77
+        fcb     0,86,1,$77
         fcc     "C"
-        fcb     0,87,11,$CC
+        fcb     0,86,11,$CC
         fcc     "CAMP AND REST"
-        fcb     0,100,1,$77
+        fcb     0,97,1,$77
         fcc     "M OR Z"
-        fcb     0,100,11,$CC
+        fcb     0,97,11,$CC
         fcc     "SEE THE WHOLE MAP"
-        fcb     0,113,1,$77
-        fcc     "K, L"
-        fcb     0,113,11,$CC
-        fcc     "SAVE, LOAD YOUR GAME"
-        fcb     0,126,1,$77
+        fcb     0,108,1,$77
+        fcc     "K"
+        fcb     0,108,11,$CC
+        fcc     "SAVE YOUR GAME"
+        fcb     0,119,1,$77
+        fcc     "L"
+        fcb     0,119,11,$CC
+        fcc     "LOAD YOUR SAVED GAME"
+        fcb     0,130,1,$77
         fcc     "N"
-        fcb     0,126,11,$CC
+        fcb     0,130,11,$CC
         fcc     "MUSIC ON OR OFF"
-        fcb     0,139,1,$77
+        fcb     0,141,1,$77
         fcc     "T"
-        fcb     0,139,11,$CC
+        fcb     0,141,11,$CC
         fcc     "SMOOTH SCROLLING ON OR OFF"
         fcb     0,152,1,$77
-        fcc     "? OR F1"
+        fcc     "F1"
         fcb     0,152,11,$CC
-        fcc     "THIS HELP"
-        fcb     0,168,1,$CC
+        fcc     "MENU, OR ENTER. ?: THIS HELP"
+        fcb     0,163,1,$77
+        fcc     "X"
+        fcb     0,163,11,$CC
+        fcc     "SEARCH, IN A DUNGEON"
+        fcb     0,177,1,$CC
         fcc     "TO FIGHT, WALK INTO A MONSTER."
         fcb     0,188,1,$77
         fcc     "SPACE: MORE     I: DONE"

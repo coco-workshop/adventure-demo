@@ -17,6 +17,16 @@ mtab
         fcb     28,9,30,15,16
         fdb     mname7
         fcb     120,22,200,63,100
+        fdb     mname8
+        fcb     45,10,60,31,40
+        fdb     mname9
+        fcb     40,9,50,31,35
+        fdb     mname10
+        fcb     38,8,40,31,30
+        fdb     mname11
+        fcb     32,8,50,31,25
+* what each looks like
+mart    fcb     0,1,2,3,4,5,6,7,6,2,4,1
 mname0  fcc     "WOLF"
         fcb     0
 mname1  fcc     "GOBLIN"
@@ -33,4 +43,12 @@ mname6  fcc     "OGRE"
         fcb     0
 mname7  fcc     "DRAGON"
         fcb     0
-mground fcb     $22,$22,$77,$55,$44,$66,$88,$55,$88
+mname8  fcc     "OGRE CHIEF"
+        fcb     0
+mname9  fcc     "BONE KING"
+        fcb     0
+mname10 fcc     "SPIDER QUEEN"
+        fcb     0
+mname11 fcc     "GOBLIN KING"
+        fcb     0
+mground fcb     $22,$22,$77,$55,$44,$66,$88,$55,$88,$AA,$AA,$AA,$AA

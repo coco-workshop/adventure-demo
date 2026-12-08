@@ -14,9 +14,8 @@ Battle  ldb     mkind           its numbers
         lda     2,y
         sta     mhp
         jsr     TnPage
-        lda     mkind
-        cmpa    #DRAGON
-        bne     bt_out
+        tst     under
+        beq     bt_out
         jsr     Dark
         bra     bt_mon
 bt_out  ldd     #$3333          sky
@@ -39,7 +38,9 @@ bt_out  ldd     #$3333          sky
         ldu     #sprdat
         ldx     #TSCR+18*STRIDE+32
         jsr     Big
-bt_mon  ldb     mkind           the monster: kind * 320
+bt_mon  ldb     mkind           the monster: what it looks like * 320
+        ldx     #mart
+        ldb     b,x
         lda     #160
         mul
         lslb
@@ -234,6 +235,8 @@ ft_away lda     #FXWHOO
         jmp     ft_wait
 
 ft_win  clr     mhp
+        ldx     #FKILL
+        jsr     CallF
         lda     #1
         sta     fres
         lda     #FXCHIM
@@ -386,6 +389,7 @@ rs_key  jsr     TnKey
 Loot    lda     mkind
         cmpa    #DRAGON
         beq     lo_1
+        bhi     lo_x
         lda     #5
         jsr     Rnd
         tsta

@@ -15,7 +15,7 @@ static long drawn; static void wr(u16 a,u8 v){ if(a>=0xFF00){ if(a==0xFF02&&!(io
   {int q=tr(a); if((q>=0x3C*8192&&!(a>=0xFEF4&&a<=0xFEF6))||(q>=0x38*8192&&q<0x38*8192+0xD00&&!(a>=0xEA&&a<=0xF0)&&a!=0x986)){printf("BASIC'S MEMORY %06x at %04x pc %04x\n",q,a,PC);exit(1);}}
   if(nofight&&(a==nofight||a==nofight+1))v=0;
   int p=tr(a); if(0){printf("STRAY WRITE %06x pc %04x\n",p,PC);exit(1);} 
-  if((p<0x2C*8192&&(a<0x8000||a>=0xFE00))||(p>=0x30*8192&&p<0x32*8192&&!(a>=0x6000&&a<0x8000)&&nfirq)){printf("BAD MAP WRITE %04x pc %04x\n",a,PC);exit(1);} ph[p]=v; }
+  if((p<0x28*8192&&(a<0x8000||a>=0xFE00))||(p>=0x30*8192&&p<0x32*8192&&!(a>=0x6000&&a<0x8000)&&nfirq)){printf("BAD MAP WRITE %04x pc %04x\n",a,PC);exit(1);} ph[p]=v; }
 static u16 rw(u16 a){return rd(a)<<8|rd(a+1);} static void ww(u16 a,u16 v){wr(a,v>>8);wr(a+1,v);}
 static u8 f(){return rd(PC++);} static u16 ff(){u16 v=rw(PC);PC+=2;return v;}
 enum{C=1,V=2,Z=4,N=8};
@@ -83,13 +83,14 @@ int main(int c,char**v){ u8*b=malloc(99999);FILE*q=fopen(v[1],"rb");int n=fread(
  else{int i=0;while(b[i]==0){int l=b[i+1]<<8|b[i+2],a=b[i+3]<<8|b[i+4];for(int k=0;k<l;k++)ph[tr(a+k)]=b[i+5+k];i+=5+l;}PC=b[i+3]<<8|b[i+4];S=0x7F00;}
  if(getenv("NOFIGHT"))sscanf(getenv("NOFIGHT"),"%x",&nofight); {char dn[300];strcpy(dn,v[1]);strcpy(strrchr(dn,'.'),".dsk");FILE*k=fopen(getenv("DSK")?getenv("DSK"):dn,"rb");fread(dsk,1,sizeof dsk,k);fclose(k);ph[0x3E*8192]='D';ph[0x3E*8192+1]='K';ph[0x3E*8192+4]=0xD7;ph[0x3E*8192+5]=0x5F;} dskro=getenv("DSKRO")!=0; ph[0x38*8192+0x95A]=0; int frames=atoi(v[2]); if(getenv("WAV"))wav=fopen(getenv("WAV"),"wb"); FILE*s=fopen(v[3],"r"); int ef=-1;char ek[32]=""; if(fscanf(s,"%d %31s",&ef,ek)!=2)ef=-1;
  int pc_=c>5?strtol(v[5],0,16):0; 
+ char*pk=getenv("POKE");static int pf[9999],pa[9999],pv[9999];int pn=0;if(pk)for(char*t=strtok(strdup(pk),",");t;t=strtok(0,",")){sscanf(t,"%d:%d:%d",pf+pn,pa+pn,pv+pn);pn++;} // POKE: frame:address in 512K:value,...
  // the first 150 frames aren't counted; and space is pressed twice, to get past the story and the dice, unless INTRO's set
- for(int fr=-150;fr<frames;fr++){ int dump=0; if(!getenv("INTRO")){if(fr==5||fr==55)rows[7]|=8;if(fr==11||fr==61)rows[7]=0;} while(ef==fr){ if(*ek=='!')dump=1; else if(*ek=='j')sscanf(ek,"j%d,%d,%d",&jx,&jy,&jb); else{memset(rows,0,8);for(char*k=ek;*k;k++){ if(*k=='-')continue; if(strchr("^v<>",*k)){int col=3+(strchr("^v<>",*k)-"^v<>");rows[col]|=8;}else if(*k=='_')rows[7]|=8; else if(*k>='0'&&*k<='7')rows[*k-'0']|=16; else if(*k=='/')rows[7]|=32; else if(*k=='8'||*k=='9')rows[*k-'8']|=32; else{int o=*k-'@';rows[o&7]|=1<<(o>>3);} }} if(fscanf(s,"%d %31s",&ef,ek)!=2)ef=-1;}
-  long t0=(long)((fr+150)*262*113.75); vs=1; unsigned st=0;
+ for(int fr=-150;fr<frames;fr++){ int dump=0; if(!getenv("INTRO")){if(fr==5||fr==55)rows[7]|=8;if(fr==11||fr==61)rows[7]=0;} while(ef==fr){ if(*ek=='!')dump=1; else if(*ek=='j')sscanf(ek,"j%d,%d,%d",&jx,&jy,&jb); else{memset(rows,0,8);for(char*k=ek;*k;k++){ if(*k=='-')continue; if(strchr("^v<>",*k)){int col=3+(strchr("^v<>",*k)-"^v<>");rows[col]|=8;}else if(*k=='_')rows[7]|=8; else if(*k>='0'&&*k<='7')rows[*k-'0']|=16; else if(*k=='/')rows[7]|=32; else if(*k=='=')rows[0]|=64; else if(*k=='8'||*k=='9')rows[*k-'8']|=32; else{int o=*k-'@';rows[o&7]|=1<<(o>>3);} }} if(fscanf(s,"%d %31s",&ef,ek)!=2)ef=-1;}
+  for(int i=0;i<pn;i++)if(pf[i]==fr)ph[pa[i]]=pv[i]; long t0=(long)((fr+150)*262*113.75); vs=1; unsigned st=0;
   for(int l=0;l<262;l++){ long te=t0+(long)(l*113.75); while(cyc<te){if(PC==0xD75F&&io[0xA6]==0x3E)dskcon();if(PC==0xB99C){PC=rw(S);S+=2;}step();}
    int y=l-40; if(y==0)st=((io[0x9D]<<8)|io[0x9E])*8; // 40 lines of blanking and border, then 200 active
    if(y>=0&&y<200){ if(st&255){} int hv=io[0x9F]&0x80; unsigned base=st+y*(hv?256:160); for(int x=0;x<160;x++) img[y][x]=ph[!hv?(base+x)&0x7FFFF:((base&~255u)+(((base&255)+(hv?(io[0x9F]&127)*2:0)+x)&255))&0x7FFFF]; }
   }
-  if(pc_&&c>5&&fr>=0){ printf("%d",fr); for(int k=0;k<8;k++)printf(" %d",ph[tr(pc_+k)]); if(getenv("MON")){int a,n;sscanf(getenv("MON"),"%x,%d",&a,&n);printf(" |");for(int k=0;k<n;k++)printf(" %d",ph[a+k>=0x6000&&a+k<0x8000?0x3B*8192+a+k-0x6000:tr(a+k)]);} printf("\n"); }
+  if(pc_&&c>5&&fr>=0){ printf("%d",fr); for(int k=0;k<8;k++)printf(" %d",ph[tr(pc_+k)]); if(getenv("MON")){int a,n;sscanf(getenv("MON"),"%x,%d",&a,&n);printf(" | %d",getenv("UND")?ph[atoi(getenv("UND"))]:0);for(int k=0;k<n;k++)printf(" %d",ph[a+k>=0x6000&&a+k<0x8000?0x3B*8192+a+k-0x6000:tr(a+k)]);} printf("\n"); }
   if(dump){char nm[99];sprintf(nm,"%s%05d.raw",v[4],fr);FILE*o=fopen(nm,"wb");fwrite(img,1,sizeof img,o);fwrite(io+0x9D,1,3,o);fwrite(io+0xB0,1,16,o);fwrite(ph+0x37*8192,1,2048,o);fclose(o);}
  } if(getenv("DSK")){FILE*k=fopen(getenv("DSK"),"wb");fwrite(dsk,1,sizeof dsk,k);fclose(k);} printf("ok pc %04x\n",PC); }

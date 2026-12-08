@@ -3,6 +3,21 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.9.0] - 2026-12-08
+
+### Added
+- **Dungeons:** four to explore, each with chests and a boss, and the dragon's lair is now one too.
+- **Traps and secret doors** in them. You may spot them, or search with **X**.
+- **Side quests:** eight, from townsfolk, and a journal (**J**).
+- **Six new magic items**, found only in dungeons.
+- **A game menu** (**F1** or **Enter**): save, load, help, journal, music and scrolling.
+- **Pictures that move:** firelight and twinkling stars at camp, smoke, waves and a forge in towns.
+
+### Changed
+- Help is on **?**, and lists saving and loading separately.
+- The map's screen memory is smaller, to make room. 72 monsters at a time, rather than 78.
+- Games saved by 0.8.0 can't be loaded.
+
 ## [0.8.0] - 2026-12-08
 
 ### Added

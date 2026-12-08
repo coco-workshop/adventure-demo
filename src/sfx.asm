@@ -8,7 +8,7 @@ FXTHUD   equ     6
 FXSPLA   equ     7
 FXWHOO   equ     8
 * effect for stepping on (or bumping into) each terrain
-sfxter  fcb     7,7,2,1,3,4,4,5,4
+sfxter  fcb     7,7,2,1,3,4,4,5,4,6,4,5,4
 * where each is, and its length in ticks
 sfxlst
         fdb     fx_gras

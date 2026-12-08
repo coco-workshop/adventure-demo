@@ -56,6 +56,11 @@ def gen(seed):
     w=max((t for t in towns[1:] if near(t,'hm',6)>=8),key=lambda t:math.dist(t,s)); m[w[1]][w[0]]='W'
     mts=[(x,y) for y in range(N) for x in range(N) if m[y][x]=='m' and near((x,y),'m',3)>=24]
     c=max(mts,key=lambda p:min(math.dist(p,s),math.dist(p,w))); m[c[1]][c[0]]='C'
+    # dungeons: an old mine and a goblin warren in the hills, a crypt on the grass, a den in the forest
+    rr=random.Random(seed+99); at=[c]
+    for ch,ter,lo,hi in(('3','f',10,20),('2','.',16,32),('4','h',20,60),('1','h',20,60)):
+        o=[(x,y) for (x,y) in sorted(land) if m[y][x]==ter and near((x,y),ter,1)>=6 and lo<=math.dist((x,y),s)<=hi and all(math.dist((x,y),t)>4 for t in towns) and all(math.dist((x,y),a)>18 for a in at)]
+        p=rr.choice(o); at.append(p); m[p[1]][p[0]]=ch
     return m,towns,land
 if __name__=='__main__':
     m,t,land=gen(int(sys.argv[1]) if len(sys.argv)>1 else 1)

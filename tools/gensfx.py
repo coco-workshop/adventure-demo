@@ -36,7 +36,7 @@ def whoosh(n): return fin(mix(k(.8,mul(sweep(n,300,1100),[math.sin(math.pi*i/n) 
 #     name, generator, length in ticks (1/60 s)
 FX=[('grass',grass,5),('sand',sand,5),('forest',forest,6),('stone',stone,4),('chime',chime,14),('thud',thud,7),('splash',splash,10),('whoosh',whoosh,8)]
 #     terrain -> effect, in the order of the tiles in gengfx.py
-TERR=['splash','splash','sand','grass','forest','stone','stone','chime','stone']
+TERR=['splash','splash','sand','grass','forest','stone','stone','chime','stone','thud','stone','chime','stone']
 def main():
     assert PEAK+2*g.VOLUME<=126
     num={f[0]:i+1 for i,f in enumerate(FX)}; tot=0

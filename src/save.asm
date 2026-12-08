@@ -16,7 +16,7 @@ DSKCON  equ     $C004           its address is here
 DEFDRV  equ     $095A           BASIC's default drive
 DRGRAM  equ     $0986           what BASIC last put in...
 DSKREG  equ     $FF40           ...the drive control register
-STATS   equ     45              bytes of stats, from day on
+STATS   equ     61              bytes of stats, from day on
 
 * K: save. L: load
 FileKey lda     #$F7
@@ -112,7 +112,7 @@ ak_up   jsr     WaitV           wait for the key to be let go
         rts
 
 * --- the saved game: 9 sectors ------------------------------------
-* First HXS5, MAPID, position, stats, monsters, ..., sum of the fog, sum
+* First HXS7, MAPID, position, stats, monsters, ..., sum of the fog, sum
 * of all that. Then 8 sectors of fog
 Gather  jsr     FogSum
         std     fsum
@@ -123,7 +123,7 @@ ga_clr  clr     ,x+
         ldu     #sbuf
         ldd     #$4858
         std     ,u++
-        ldd     #$5335
+        ldd     #$5337
         std     ,u++
         ldd     #MAPID
         std     ,u++
@@ -185,7 +185,7 @@ Check   ldd     sbuf
         cmpd    #$4858
         bne     ck_no
         ldd     sbuf+2
-        cmpd    #$5335
+        cmpd    #$5337
         bne     ck_no
         ldd     sbuf+4
         cmpd    #MAPID
@@ -207,7 +207,11 @@ Scatter jsr     WaitV           show the zoomed-out map meanwhile
         ldd     #OVV
         std     $FF9D
         clr     $FF9F
-        bsr     MFlags          take the monsters off the map
+        lda     sbuf+8+under-day in a dungeon?
+        cmpa    under
+        beq     sc_1
+        jsr     Swap
+sc_1    jsr     MFlags          take the monsters off the map
         ldu     #sbuf+6
         ldd     ,u++
         std     pcol
@@ -245,6 +249,9 @@ sc_fog  ldd     ,x++
         jsr     FogAll
         bsr     MFlags          and put the others on
         jsr     Recalc
+        clr     terr
+        ldx     #FSYNC
+        jsr     CallF
         ldx     #0
         stx     fight
         lda     #$FF            nothing that's drawn is right
@@ -431,12 +438,12 @@ fs_nod  lda     #3
 *     This is called by BASIC, before the game has touched anything.
 LoadDat ldx     #s_dat
         bsr     FindFil
-        bne     ld_x
+        lbne    ld_x
         lda     #17             the disk's map of what follows what
         ldb     #2
         ldx     #sbuf
         jsr     Sector
-        bne     ld_x
+        lbne    ld_x
         ldx     #sbuf
         ldu     #fatb
         ldb     #68
@@ -446,11 +453,15 @@ ld_fat  lda     ,x+
         bne     ld_fat
         clr     dsn
         bsr     NextSec
-        bne     ld_x
+        lbne    ld_x
         ldd     sbuf
         std     dcnt
         ldd     sbuf+2
         std     dcnt+2
+        ldd     sbuf+4
+        std     dcnt+4
+        ldd     sbuf+6
+        std     dcnt+6
         clr     dbk
 ld_bank ldx     #dcnt
         ldb     dbk
@@ -460,7 +471,7 @@ ld_bank ldx     #dcnt
         sta     dleft
         clr     dpg
 ld_sec  bsr     NextSec
-        bne     ld_x
+        lbne    ld_x
         orcc    #$50            BASIC mustn't notice
         lda     #BNKB
         adda    dbk
@@ -482,7 +493,7 @@ ld_cp   lda     ,x+
         bne     ld_sec
 ld_nb   inc     dbk
         lda     dbk
-        cmpa    #4
+        cmpa    #8
         blo     ld_bank
         clra
 ld_x    rts

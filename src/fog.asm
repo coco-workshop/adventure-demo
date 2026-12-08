@@ -37,7 +37,10 @@ fi_lp   std     ,x++
         rts
 
 * Reveal: note what can be seen from here
-Reveal  lda     #FOGPG
+rv_no   rts
+Reveal  tst     under           (not in dungeons)
+        bne     rv_no
+        lda     #FOGPG
         sta     $FFA6
         lda     pcol            first column
         suba    #SEEC

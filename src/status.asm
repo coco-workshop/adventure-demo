@@ -31,9 +31,18 @@ bn_cl   std     ,x++
         ldx     barmsg
         beq     bn_nomg
         jsr     PutStr
-        tst     barfood
+        lda     barfood
         beq     bn_mg
-        ldx     #s_food
+        deca
+        beq     bn_fd
+        inc     tcol            (or health)
+        ldx     #s_hp
+        jsr     PutStr
+        clra
+        ldb     hp
+        jsr     PutNum
+        bra     bn_mg
+bn_fd   ldx     #s_food
         jsr     PutStr
         clra
         ldb     rations
@@ -58,7 +67,7 @@ bn_nomg ldd     pcol
 bn_nam  jsr     PutStr
         jsr     PutClock
         bra     bn_wl
-bn_cav  ldx     #s_cave
+bn_cav  jsr     DungNam
         bra     bn_in
 bn_twn  jsr     TownNam         a town: its name, and how to go in
 bn_in   jsr     PutStr
@@ -272,8 +281,6 @@ s_hung  fcc     "HUNGRY"
         fcb     0
 s_strv  fcc     "STARVING"
         fcb     0
-s_cave  fcc     "CAVE"
-        fcb     0
 * experience needed for level 2, 3...
 xptab   fdb     10,25,45,75,115,165,225,300,400
 s_day   fcc     "DAY "
@@ -288,7 +295,13 @@ s_gold  fcc     "GOLD "
         fcb     0
 
 * PassTime: time taken to cross the terrain just stepped onto
-PassTime lda    terr
+PassTime lda    under           in dungeons, an hour every 4 steps
+        beq     pt_up
+        inc     dstep
+        lda     dstep
+        anda    #3
+        bne     pt_r
+pt_up   lda     terr
         ldx     #passtab
         lda     a,x
         bsr     AddHrs

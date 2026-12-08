@@ -2,13 +2,17 @@
 * Monsters. They act when the player takes a step. A monster's hex
 * has bit 7 set in the map, so it's drawn whenever its hex is.
 ********************************************************************
-NMON    equ     78
+NMON    equ     72
 MSTUN   equ     4               turns one misses if you get away
 
 * a monster: column (255 = dead), row, kind, turns to wait
 
 * MonInit: place all the monsters
-MonInit ldx     #0
+MonIniU ldx     #mons+4*UNMON
+        bra     mi_go
+MonInit ldx     #monend
+mi_go   stx     monlim
+        ldx     #0
         stx     fight
         ldx     #mons
 mi_dead lda     #255
@@ -23,7 +27,7 @@ mi_put  jsr     Spawn
         cmpa    #255
         beq     mi_put
         leax    4,x
-        cmpx    #monend
+        cmpx    monlim
         blo     mi_put
         rts
 
@@ -97,6 +101,8 @@ Free    lda     hcol
         beq     fr_no
         cmpa    #T_CAVE
         beq     fr_no
+        cmpa    #T_CHEST
+        beq     fr_no
         ldx     #passtab
         lda     a,x
         beq     fr_no
@@ -134,6 +140,8 @@ MonTurn jsr     Reveal
 mt_1    stx     mfirst
         lda     ,x
         cmpa    #255
+        bne     mt_lp
+        tst     under           (but not in dungeons)
         bne     mt_lp
         jsr     Spawn
         ldx     mfirst
@@ -341,6 +349,7 @@ fi_away lda     #MSTUN
 
 * Leave: back to the map from another screen
 Leave   jsr     Show
+        jsr     Pal
 KeyUp   jsr     WaitV           wait until no key's down
         clr     $FF02
         lda     $FF00
@@ -350,7 +359,10 @@ KeyUp   jsr     WaitV           wait until no key's down
         rts
 
 * GoHome: carried back to the first town
-GoHome  lda     #STARTC
+GoHome  tst     under
+        beq     gh_1
+        jsr     Swap
+gh_1    lda     #STARTC
         ldb     #STARTR
         std     pcol
         jsr     Reveal
@@ -362,7 +374,7 @@ GoHome  lda     #STARTC
         jsr     Recam
         bra     KeyUp
 
-* GoTown, GoCave: into one
+* GoTown: into one
 GoTown  jsr     BarOff
         ldx     #BTOWN
         jsr     CallB
@@ -385,14 +397,6 @@ gi_go   pshs    x
         puls    x
         jsr     CallE
         bra     Leave
-GoCave  jsr     BarOff
-        ldx     #BCAVE
-        jsr     CallB
-        lda     fres
-        cmpa    #2
-        beq     GoHome
-        bra     Leave
-
 * TownNam: X = name of the town we're in
 TownNam ldx     #tnames
         ldd     pcol
@@ -404,10 +408,12 @@ tm_x    ldx     2,x
         rts
 
         include camp.asm
+        include dungeon.asm
         include mondat.asm
 ovlend  rmb     1               (end of what's loaded)
 mons    rmb     4*NMON
 monend  rmb     1
+monlim  rmb     2
 mfirst  rmb     2
 mcur    rmb     2
 mbud    rmb     1
@@ -418,7 +424,7 @@ dtrk    rmb     2
 dname   rmb     2
 dgran   rmb     1
 dsn     rmb     1
-dcnt    rmb     4
+dcnt    rmb     8
 dbk     rmb     1
 dpg     rmb     1
 dleft   rmb     1
