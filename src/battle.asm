@@ -9,9 +9,16 @@ Battle  ldb     mkind           its numbers
         lda     #7
         mul
         addd    #mtab
-        std     mdef
-        tfr     d,y
-        lda     2,y
+        tfr     d,x
+        ldu     #mrow
+        stu     mdef
+        ldb     #7
+bt_cp   lda     ,x+
+        sta     ,u+
+        decb
+        bne     bt_cp
+        bsr     Harder
+        lda     mrow+2
         sta     mhp
         clr     frozen
         clr     poison
@@ -22,7 +29,7 @@ Battle  ldb     mkind           its numbers
         beq     bt_out
         jsr     Dark
         bra     bt_mon
-bt_out  bsr     Outdoor
+bt_out  jsr     Outdoor
 bt_mon  lda     #LINES          (a row more, for when it shakes)
         ldb     #LINES+1
         jsr     Wipe
@@ -56,7 +63,49 @@ bt_face jsr     PutStr
         lda     #FXTHUD
         jsr     Sfx
 
-        bra     ft_key
+        jmp     ft_key
+
+* Harder: monsters grow with you, from level 3 to 14. Each level's worth a
+* quarter more health, damage and experience, and every third, 5% more
+* chance to hit. Those that guard dungeons grow half as fast; the dragon,
+* only if you're past level 10
+Harder  lda     level
+        ldb     mkind
+        cmpb    #DRAGON
+        bne     hd_1
+        suba    #10
+        bra     hd_2
+hd_1    suba    #2
+hd_2    bcc     hd_3
+        clra
+hd_3    cmpa    #12
+        bls     hd_4
+        lda     #12
+hd_4    cmpb    #DRAGON
+        blo     hd_5
+        lsra
+hd_5    sta     mgrow
+        ldb     #86             a third
+        mul
+        sta     macc
+        ldx     #mrow+2
+        bsr     Grow
+        ldx     #mrow+3
+        bsr     Grow
+        ldx     #mrow+6
+Grow    lda     mgrow
+        adda    #4
+        ldb     ,x
+        mul
+        lsra
+        rorb
+        lsra
+        rorb
+        tsta
+        beq     gw_1
+        ldb     #250
+gw_1    stb     ,x
+        rts
 
 * Outdoor: sky, ground and you
 Outdoor ldd     #$3333
@@ -232,7 +281,8 @@ ft_mn2  ldx     #f_mmis
         cmpb    #DRAGON
         bne     ft_m1
         adda    #DRAGSK
-ft_m1   cmpa    mthr
+ft_m1   adda    macc
+        cmpa    mthr
         lblo    ft_say
         ldy     mdef
         lda     3,y

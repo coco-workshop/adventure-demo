@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.13.1] - 2026-12-08
+
+### Changed
+- Monsters get tougher as you go up in level, and are worth more experience.
+
 ## [0.13.0] - 2026-12-08
 
 ### Changed
