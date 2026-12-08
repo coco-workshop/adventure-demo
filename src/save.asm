@@ -38,8 +38,7 @@ SavGame ldx     #s_asks
         jsr     FindSav
         bne     sg_end
         jsr     Gather
-        lda     #3
-        jsr     TwoSec
+        jsr     PutSav
 sg_end  sta     derr
         jsr     DskOff
         ldx     #s_saved
@@ -66,8 +65,7 @@ LodGame ldx     #s_askl
         jsr     DskOn
         jsr     FindSav
         bne     lg_end
-        lda     #2
-        jsr     TwoSec
+        jsr     GetSav
 lg_end  sta     derr
         jsr     DskOff
         lda     derr
@@ -111,16 +109,19 @@ ak_up   jsr     WaitV           wait for the key to be let go
         tsta
         rts
 
-* --- the saved game: 512 bytes ------------------------------------
-* HXS1, MAPID, position, stats, monsters, ..., sum of it all
-Gather  ldx     #sbuf
+* --- the saved game: 9 sectors ------------------------------------
+* First HXS2, MAPID, position, stats, monsters, ..., sum of the fog, sum
+* of all that. Then 8 sectors of fog
+Gather  jsr     FogSum
+        std     fsum
+        ldx     #sbuf
 ga_clr  clr     ,x+
-        cmpx    #sbuf+512
+        cmpx    #sbuf+256
         blo     ga_clr
         ldu     #sbuf
         ldd     #$4858
         std     ,u++
-        ldd     #$5331
+        ldd     #$5332
         std     ,u++
         ldd     #MAPID
         std     ,u++
@@ -131,23 +132,53 @@ ga_st   lda     ,x+
         sta     ,u+
         cmpx    #day+STATS
         blo     ga_st
-        ldx     #mons
-ga_mon  ldd     ,x++
-        std     ,u++
+        ldx     #mons           monsters, in 2 bytes each: column and
+ga_mon  ldd     ,x              row, with the kind in their top bits
+        cmpa    #255
+        beq     ga_dead
+        ldb     2,x
+        lsrb
+        bcc     ga_1
+        ora     #$80
+ga_1    pshs    a
+        lda     1,x
+        tstb
+        beq     ga_2
+        ora     #$80
+ga_2    tfr     a,b
+        puls    a
+        bra     ga_put
+ga_dead ldd     #$FFFF
+ga_put  std     ,u++
+        leax    4,x
         cmpx    #monend
         blo     ga_mon
-        bsr     Sum
-        std     sbuf+510
+        ldd     fsum
+        std     sbuf+252
+        jsr     Sum
+        std     sbuf+254
         rts
 
-* Sum: D = sum of the first 510 bytes
+* Sum: D = sum of the first 254 bytes. FogSum: of the fog (or, at X,
+* of some just loaded)
 Sum     ldx     #sbuf
+        ldy     #sbuf+254
+        bra     su_go
+FogSum  ldx     #FOG
+FogSumX lda     #FOGPG
+        sta     $FFA6
+        leay    FOGSIZ,x
+su_go   sty     tmp
         ldd     #0
 su_lp   addb    ,x+
         bcc     su_1
         inca
-su_1    cmpx    #sbuf+510
+su_1    cmpx    tmp
         blo     su_lp
+        pshs    d               (put BASIC back)
+        lda     #$3E
+        sta     $FFA6
+        puls    d
         rts
 
 * Check: carry set if it's not a game saved on this map
@@ -155,13 +186,17 @@ Check   ldd     sbuf
         cmpd    #$4858
         bne     ck_no
         ldd     sbuf+2
-        cmpd    #$5331
+        cmpd    #$5332
         bne     ck_no
         ldd     sbuf+4
         cmpd    #MAPID
         bne     ck_no
-        bsr     Sum
-        cmpd    sbuf+510
+        jsr     Sum
+        cmpd    sbuf+254
+        bne     ck_no
+        ldx     #FOGLD          the fog's been put past the real one
+        jsr     FogSumX
+        cmpd    sbuf+252
         bne     ck_no
         andcc   #$FE
         rts
@@ -183,10 +218,33 @@ sc_st   lda     ,u+
         cmpx    #day+STATS
         blo     sc_st
         ldx     #mons
-sc_mon  ldd     ,u++
-        std     ,x++
+sc_mon  clr     2,x
+        clr     3,x
+        ldd     ,u++
+        cmpd    #$FFFF
+        beq     sc_put
+        tsta
+        bpl     sc_1
+        inc     2,x
+sc_1    tstb
+        bpl     sc_2
+        inc     2,x
+        inc     2,x
+sc_2    anda    #$7F
+        andb    #$7F
+sc_put  std     ,x
+        leax    4,x
         cmpx    #monend
         blo     sc_mon
+        lda     #FOGPG          and the fog
+        sta     $FFA6
+        ldx     #FOGLD
+        ldu     #FOG
+sc_fog  ldd     ,x++
+        std     ,u++
+        cmpu    #FOG+FOGSIZ
+        blo     sc_fog
+        jsr     FogAll
         bsr     MFlags          and put the others on
         ldx     #0
         stx     fight
@@ -251,16 +309,69 @@ Sector  std     DCTRK
         lda     #2
 se_x    rts
 
-* TwoSec: read (A = 2) or write (3) the saved game
-TwoSec  sta     DCOPC
+* PutSav, GetSav: write or read the saved game, all 9 sectors. The fog
+* goes by way of sbuf, as DSKCON can't have its page in
+PutSav  lda     #3
+        sta     DCOPC
         ldd     dtrk
         ldx     #sbuf
-        bsr     Sector
-        bne     se_x
+        jsr     Sector
+        lbne    se_x
+        clr     svn
+ps_lp   ldx     #FOG
+        ldu     #sbuf
+        jsr     sv_copy
+        bsr     sv_sec
+        lbne    se_x
+        inc     svn
+        lda     svn
+        cmpa    #FOGSIZ/256
+        blo     ps_lp
+        clra
+        rts
+
+GetSav  lda     #2
+        sta     DCOPC
+        clr     svn             the fog first, so that sbuf is left
+gs_lp   bsr     sv_sec          with the rest
+        lbne    se_x
+        ldx     #sbuf
+        ldu     #FOGLD
+        jsr     sv_copy
+        inc     svn
+        lda     svn
+        cmpa    #FOGSIZ/256
+        blo     gs_lp
         ldd     dtrk
+        ldx     #sbuf
+        jmp     Sector
+
+* fog sector svn, to or from sbuf
+sv_sec  ldd     dtrk
         incb
-        ldx     #sbuf+256
-        bra     Sector
+        addb    svn
+        ldx     #sbuf
+        jmp     Sector
+* copy 256 bytes from X to U, with sector svn of whichever is fog
+sv_copy lda     #FOGPG
+        sta     $FFA6
+        cmpx    #sbuf
+        beq     sc_to
+        lda     svn
+        clrb
+        leax    d,x
+        bra     sc_go
+sc_to   lda     svn
+        clrb
+        leau    d,u
+sc_go   clrb
+sc_cp   lda     ,x+
+        sta     ,u+
+        decb
+        bne     sc_cp
+        lda     #$3E
+        sta     $FFA6
+        rts
 
 * FindSav: find the file. Z set and dtrk = its track and sector; or A =
 * 1 not there, 2 disk error, 3 no disk drive
@@ -274,8 +385,8 @@ FindSav ldd     $C000           Disk BASIC begins with DK
 fs_sec  lda     #17
         ldb     dsec
         ldx     #sbuf
-        bsr     Sector
-        bne     se_x
+        jsr     Sector
+        lbne    se_x
         ldx     #sbuf
 fs_ent  lda     ,x
         cmpa    #255            (none after this)

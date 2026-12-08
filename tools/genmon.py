@@ -16,7 +16,7 @@ KEYS={'.':KEYC,'k':BLK,'d':DGY,'l':LGY,'w':WHT,'y':YEL,'g':LGR,'r':RED,'b':BRN,'
 #      health, most damage, least gold, extra gold (0 to this; a power of 2 less 1)
 STATS={'WOLF':(6,3,2,3),'GOBLIN':(8,4,4,7),'SKELETON':(12,5,8,7),'TROLL':(20,7,20,15)}
 #      which two live on each terrain (same order as the tiles in gengfx.py)
-HOMES=[0,0,('GOBLIN','SKELETON'),('WOLF','GOBLIN'),('WOLF','GOBLIN'),('SKELETON','TROLL'),0,0]
+HOMES=[0,0,('GOBLIN','SKELETON'),('WOLF','GOBLIN'),('WOLF','GOBLIN'),('SKELETON','TROLL'),('TROLL','TROLL'),0]
 NAMES=list(ART)
 #      colour of the ground in a battle on each terrain
 GROUND=[2,2,7,5,4,6,8,5]

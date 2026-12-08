@@ -3,8 +3,9 @@ palette
         fcb     $00,$01,$08,$0B,$02,$10,$14,$3E,$31,$06,$07,$38,$3F,$20,$36,$35
 tiletab fdb     tile0,tile1,tile2,tile3,tile4,tile5,tile6,tile7
 * hours to cross, 0 if it can't be:  deep water, shallows, sand, grass, forest, hills, mountain, town
-passtab fcb     0,0,2,1,2,3,0,1
+passtab fcb     0,0,2,1,2,3,5,1
 T_TOWN  equ     7
+T_MTN   equ     6
 * names, for the status bar
 nametab fdb     name0,name1,name2,name3,name4,name5,name6,name7
 name2   fcc     "SAND"
@@ -15,11 +16,12 @@ name4   fcc     "FOREST"
         fcb     0
 name5   fcc     "HILLS"
         fcb     0
+name6   fcc     "MOUNTAIN"
+        fcb     0
 name7   fcc     "TOWN"
         fcb     0
 name0   equ     name2
 name1   equ     name2
-name6   equ     name2
 * zoomed-out colours, two pixels each
 minis
         fcb     $22,$33,$77,$55,$44,$68,$BA,$CC

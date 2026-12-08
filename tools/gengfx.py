@@ -42,7 +42,7 @@ def tiles():
     t,o=base(LGR,DGR); speck(t,8,10,[GRN])
     for x,y in((10,4),(4,10),(17,9),(11,16)): put(t,x,y,hill,{'t':TAN,'h':SAND,'b':BRN})
     T.append(('h','hills',3,t,o))
-    t,o=base(TAN,BRN); speck(t,9,14,[BRN]); put(t,7,7,mtn,{'w':WHT,'l':LGY,'g':DGY}); T.append(('m','mountain',0,t,o))
+    t,o=base(TAN,BRN); speck(t,9,14,[BRN]); put(t,7,7,mtn,{'w':WHT,'l':LGY,'g':DGY}); T.append(('m','mountain',5,t,o))
     t,o=base(GRN,DGR); speck(t,5,16,[LGR]); put(t,9,6,town,{'r':RED,'w':WHT,'b':BRN,'y':YEL}); T.append(('T','town',1,t,o))
     for ch,nm,p,t,o in T:
         for x in range(8,24): t[0][x]=o                     # top edge
@@ -84,6 +84,7 @@ def main():
     g+='tiletab fdb     '+','.join('tile%d'%i for i in range(len(T)))+'\n'
     g+='* hours to cross, 0 if it can\'t be:  '+', '.join(t[1] for t in T)+'\npasstab fcb     '+','.join(str(t[2]) for t in T)+'\n'
     g+='T_TOWN  equ     %d\n'%[t[0] for t in T].index('T')
+    g+='T_MTN   equ     %d\n'%[t[0] for t in T].index('m')
     g+='* names, for the status bar\nnametab fdb     '+','.join('name%d'%i for i in range(len(T)))+'\n'+''.join('name%d   fcc     "%s"\n        fcb     0\n'%(i,t[1].upper()) for i,t in enumerate(T) if t[2])+''.join('name%d   equ     name2\n'%i for i,t in enumerate(T) if not t[2])
     g+='* zoomed-out colours, two pixels each\nminis\n'+fcb([int(MINI[t[0]],16) for t in T])
     for i,(ch,nm,p,t,o) in enumerate(T):
@@ -108,7 +109,7 @@ def main():
     st=[(l.index('@'),y) for y,l in enumerate(M) if '@' in l]
     assert len(M)==N and all(len(l)==N for l in M) and len(st)==1,'map.txt must be 128x128 with one @'
     edge=M[0]+M[-1]+''.join(l[0]+l[-1] for l in M)
-    assert all(c in '~-m' for c in edge),'the edge of map.txt must be water or mountain'
+    assert all(c in '~-' for c in edge),'the edge of map.txt must be water'
     o='* Generated from map.txt by tools/gengfx.py\nSTARTC  equ     %d\nSTARTR  equ     %d\n'%st[0]
     import zlib; o+='* so that a game saved on another map isn\'t loaded\nMAPID   equ     %d\n'%(zlib.crc32('\n'.join(M).encode())&0xFFFF)
     open(SRC+'map.asm','w').write(o)

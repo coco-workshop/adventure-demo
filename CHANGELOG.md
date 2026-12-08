@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.4.0] - 2026-12-07
+
+### Added
+- **Fog of war:** the zoomed-out map starts dark, and shows only what has been on the close-up screen, with a fuzzy edge. It is saved with your game.
+
+### Changed
+- **Mountains can be crossed.** Each takes 5 hours, 1 time in 4 you slip and lose a point of health (never your last), and trolls live there.
+- Games saved by 0.3.0 can't be loaded, as they have no fog.
+
 ## [0.3.0] - 2026-12-07
 
 ### Added

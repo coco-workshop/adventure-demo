@@ -18,7 +18,7 @@ mname2  fcc     "SKELETON"
 mname3  fcc     "TROLL"
         fcb     0
 * the two kinds that live on each terrain
-mhome   fcb     0,0,0,0,1,2,0,1,0,1,2,3,0,0,0,0
+mhome   fcb     0,0,0,0,1,2,0,1,0,1,2,3,3,3,0,0
 mground fcb     $22,$22,$77,$55,$44,$66,$88,$55
 * pictures, laid out like the player (sprdat)
 monart

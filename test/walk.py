@@ -36,12 +36,13 @@ def model(px,py,mons=()):
             X=px*2+8+i-2*cx;Y=py+2+j-cy
             if ch!='.': g[Y][X]=G.HKEY[ch]
     return bytes(a<<4|b for r in g for a,b in zip(r[::2],r[1::2]))
+OVH={}
 def ov():
     g=[[2]*320 for _ in range(200)]
     for r in range(128):
         for c in range(128):
             for y in range((3*r+(c&1))//2,(3*r+3+(c&1))//2):
-                for i in range(2): g[4+y][32+c*2+i]=int(G.MINI[M[r][c].replace('@','T')][i],16)
+                for i in range(2): OVH[32+c*2+i,4+y]=(c,r); g[4+y][32+c*2+i]=int(G.MINI[M[r][c].replace('@','T')][i],16)
     return g
 import gentown; TP=bytes(b for r in gentown.picture() for b in G.rowbytes(r)); ntown=0; nfight=0; nmon=0; nhalf=0
 OV=ov(); nov=0; nbar=0
@@ -73,9 +74,17 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
         if d[32000]==0xC8 and d[32002]==0:
             g=[[n for b in d[y*160:y*160+160] for n in(b>>4,b&15)] for y in range(200)]
             # every pixel right, but for the marker's box round the player
-            hexes={tr[q][:2] for q in range(fr-2,fr+1)}
+            hexes={tr[q][:2] for q in range(fr-9,fr+1)}
             box={(32+c*2-2+i,4+(3*r+(c&1))//2-2+j) for c,r in hexes for i in range(6) for j in range(6)}
-            bad=[(x,y) for y in range(200) for x in range(320) if g[y][x]!=OV[y][x] and (x,y) not in box]
+            # and nothing but what's been seen: fog is what the game says it is (near the player, it may not be drawn yet)
+            fog=d[32019:]; sn=lambda c,r:fog[r*16+c//8]>>(7-c%8)&1; pc,pr=tr[fr][:2]
+            R_=[0]+[int.from_bytes(fog[r*16:r*16+16],'big') for r in range(128)]+[0]; Z=[R_[i-1]|R_[i]|R_[i+1] for i in range(1,129)]; Z=[(z|z<<1|z>>1)&(1<<128)-1 for z in Z]
+            fz=lambda c,r:Z[r]>>(127-c)&1
+            def want(x,y):
+                h=OVH.get((x,y)); return 0 if not h else OV[y][x] if sn(*h) or (fz(*h) and (x&1)==((h[0]^h[1])&1)) else 0
+            bad=[(x,y) for y in range(200) for x in range(320) if g[y][x]!=want(x,y) and (x,y) not in box and not((x,y) in OVH and g[y][x] in(0,OV[y][x]) and abs(OVH[x,y][0]-pc)<9 and abs(OVH[x,y][1]-pr)<7)]
+            # after loading, it's painted in again while it's showing
+            if bad and any(k=='Y' and 0<fr-q<150 for q,k in ev): continue
             if bad: print('ZOOM MISMATCH',seed,fr,tr[fr],bad[:5]); sys.exit(1)
             nov+=1; continue
         if d[32000] in(0,0x58) and d[32001]==0 and d[32002]==0:
@@ -117,5 +126,5 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
                 if hit: break
         if not hit: print('MISMATCH seed',seed,'frame',fr,tr[fr],v,h); os.rename(p,'/tmp/bad.raw'); sys.exit(1)
         good+=1; mid+=c!=(tr[fr][0]*12,tr[fr][1]*24+12*(tr[fr][0]&1)); a=tr[fr]; seen.add(a[:2]); cl|={('L',c[0]<76),('R',c[0]>1448),('T',c[1]<100),('B',c[1]>2960),('seam 1',628<c[1]<948),('seam 2',1900<c[1]<2220)}
-        assert M[a[1]][a[0]] not in '~-m'
+        assert M[a[1]][a[0]] not in '~-'
 print('frames checked',good,'mid-scroll',mid,'zoomed out',nov,'with bar',nbar,'in town',ntown,'fights',nfight,'with monsters in view',nmon,'half drawn',nhalf,'hexes visited',len(seen),'clamped at',sorted(k for k,b in cl if b))

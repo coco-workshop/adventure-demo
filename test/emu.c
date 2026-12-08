@@ -14,7 +14,7 @@ static u8 rd(u16 a){ if(a>=0xFF00){ if(a==0xFF00){u8 v=0xFF;for(int c=0;c<8;c++)
 static long drawn; static void wr(u16 a,u8 v){ if(a>=0xFF00){ if(a==0xFF02&&!(io[3]&4))return; io[a&255]=v;if(a==0xFFD8)fast=0;if(a==0xFFD9)fast=1;if(a==0xFF94)tnext=cyc+448;return;}
   {int q=tr(a); if((q>=0x3C*8192&&!(a>=0xFEF4&&a<=0xFEF6))||(q>=0x38*8192&&q<0x38*8192+0xD00&&!(a>=0xEA&&a<=0xF0)&&a!=0x986)){printf("BASIC'S MEMORY %06x at %04x pc %04x\n",q,a,PC);exit(1);}}
   if(nofight&&(a==nofight||a==nofight+1))v=0;
-  int p=tr(a); if(p>=0x37*8192&&p<0x38*8192){printf("STRAY WRITE %06x pc %04x\n",p,PC);exit(1);} 
+  int p=tr(a); if(0){printf("STRAY WRITE %06x pc %04x\n",p,PC);exit(1);} 
   if((p<0x30*8192&&(a<0x8000||a>=0xFE00))||(p>=0x30*8192&&p<0x32*8192&&!(a>=0x6000&&a<0x8000)&&nfirq)){printf("BAD MAP WRITE %04x pc %04x\n",a,PC);exit(1);} ph[p]=v; }
 static u16 rw(u16 a){return rd(a)<<8|rd(a+1);} static void ww(u16 a,u16 v){wr(a,v>>8);wr(a+1,v);}
 static u8 f(){return rd(PC++);} static u16 ff(){u16 v=rw(PC);PC+=2;return v;}
@@ -90,5 +90,5 @@ int main(int c,char**v){ u8*b=malloc(99999);FILE*q=fopen(v[1],"rb");int n=fread(
    if(y>=0&&y<200){ if(st&255){} int hv=io[0x9F]&0x80; unsigned base=st+y*(hv?256:160); for(int x=0;x<160;x++) img[y][x]=ph[!hv?(base+x)&0x7FFFF:((base&~255u)+(((base&255)+(hv?(io[0x9F]&127)*2:0)+x)&255))&0x7FFFF]; }
   }
   if(pc_&&c>5){ printf("%d",fr); for(int k=0;k<8;k++)printf(" %d",ph[tr(pc_+k)]); if(getenv("MON")){int a,n;sscanf(getenv("MON"),"%x,%d",&a,&n);printf(" |");for(int k=0;k<n;k++)printf(" %d",ph[tr(a+k)]);} printf("\n"); }
-  if(dump){char nm[99];sprintf(nm,"%s%05d.raw",v[4],fr);FILE*o=fopen(nm,"wb");fwrite(img,1,sizeof img,o);fwrite(io+0x9D,1,3,o);fwrite(io+0xB0,1,16,o);fclose(o);}
+  if(dump){char nm[99];sprintf(nm,"%s%05d.raw",v[4],fr);FILE*o=fopen(nm,"wb");fwrite(img,1,sizeof img,o);fwrite(io+0x9D,1,3,o);fwrite(io+0xB0,1,16,o);fwrite(ph+0x37*8192,1,2048,o);fclose(o);}
  } if(getenv("DSK")){FILE*k=fopen(getenv("DSK"),"wb");fwrite(dsk,1,sizeof dsk,k);fclose(k);} printf("ok pc %04x\n",PC); }

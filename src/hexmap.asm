@@ -9,7 +9,7 @@
 * one byte a hex, in pages $30-$31.
 *
 * Files: status.asm (status bar), town.asm, mon.asm (monsters and
-*        battles), save.asm, sound.asm and sndinit.asm. The rest are generated.
+*        battles), fog.asm, save.asm, sound.asm and sndinit.asm. The rest are generated.
 *
 * Screen memory: the GIME's 256-byte-wide virtual screen, in pages
 * $00-$2F: 1536 rows. A map byte column X is at X AND 255, so columns
@@ -35,8 +35,8 @@
 *        Z or M    zoom out to the whole map, and back in (you can
 *                  walk while zoomed out)
 *
-* The zoomed-out map is a second screen in pages $32-$35, drawn once
-* at the start: each hex is 2 pixels wide and 1 1/2 tall.
+* The zoomed-out map is a second screen in pages $32-$35, filled in
+* as we explore: each hex is 2 pixels wide and 1 1/2 tall.
 *
 *        N         music on / off
 *        T         compare scrolling: smooth (up and down every video
@@ -163,6 +163,8 @@ st_blk  clr     ,x+
         std     seed
         jsr     LoadMap
         jsr     OvInit
+        jsr     FogInit
+        jsr     Reveal
         jsr     MonInit
         jsr     CalcCam
         jsr     DrawNew
@@ -300,7 +302,11 @@ mv_mon  ldx     #passtab
         clr     bumped
         jsr     TerSfx          footstep
         jsr     PassTime
-        clra
+        lda     terr
+        cmpa    #T_MTN
+        bne     mv_ok
+        jsr     Slip
+mv_ok   clra
         rts
 mv_blk  tst     bumped          blocked: splash or thud, once for each
         bne     mv_no           press
@@ -384,7 +390,7 @@ mv_x    rts
 
 * --- Zoom: the whole map, until Z or M is pressed again -----------
 Zoom    jsr     BarOff
-        jsr     OvMap
+        jsr     OvSync
         lda     #$CC            white marker
         jsr     OvMark
         jsr     WaitV
@@ -423,6 +429,7 @@ zm_key  jsr     ZKey
         sta     oc0             since the monsters move too
         clr     oc1
         jsr     MonTurn
+        jsr     OvSync
         jsr     WaitV
         ldd     zold            move the marker
         jsr     OvErase
@@ -446,7 +453,8 @@ ZRel    jsr     WaitV           wait for the zoom key to be let go
         rts
 
 * Recam: move the close-up to the player's hex
-Recam   jsr     Unsprite        (before drawing: if we walked, its
+Recam   jsr     Reveal
+        jsr     Unsprite        (before drawing: if we walked, its
         clr     spron           memory may be used for other hexes)
         ldd     pcol
         jsr     HexPos
@@ -480,63 +488,19 @@ om_lp   sta     ,x+
         blo     om_lp
         rts
 
-* OvInit: draw the zoomed-out map
+* OvInit: clear the zoomed-out map
 OvInit  jsr     OvMap
         ldx     #OVS
-        ldd     #$2222          open sea all round
+        ldd     #0              (all hidden: see fog.asm)
 oi_clr  std     ,x++
         cmpx    #OVS+LINES*STRIDE
         blo     oi_clr
-* Two map rows make three screen rows: all the first; its odd columns
-* and the second's even ones; and all the second.
-        ldu     #OVH
-        ldy     #minis
-        lda     #MAPPG
-oi_pg   sta     mappg
-        sta     $FFA3
-        ldx     #$6000
-oi_rows jsr     oi_top
-        jsr     oi_bot
-        leau    3*STRIDE,u
-        cmpx    #$8000
-        blo     oi_rows
-        lda     mappg
-        inca
-        cmpa    #MAPPG+2
-        blo     oi_pg
-        lda     #OVLPG
-        sta     $FFA3
-        rts
-oi_top  pshs    u
-        lda     #MAPW/2
-        sta     cnt
-oi_t1   ldb     ,x+
-        lda     b,y
-        ldb     ,x+
-        ldb     b,y
-        stb     STRIDE+1,u
-        std     ,u++
-        dec     cnt
-        bne     oi_t1
-        puls    u
-        rts
-oi_bot  pshs    u
-        lda     #MAPW/2
-        sta     cnt
-oi_b1   ldb     ,x+
-        lda     b,y
-        ldb     ,x+
-        ldb     b,y
-        sta     STRIDE,u
-        std     2*STRIDE,u
-        leau    2,u
-        dec     cnt
-        bne     oi_b1
-        puls    u
         rts
 
 * OvErase: redraw column A, row B and those round it, under the marker
-OvErase deca
+OvErase ldx     #$FF00          (all of each hex)
+        stx     ovmask
+        deca
         sta     ecol
         subb    #3
         stb     hrow
@@ -584,6 +548,7 @@ OvHex   pshs    d
         jsr     HexAt
         ldx     #minis
         lda     a,x
+        anda    ovmask
         sta     mcol2
         ldd     ,s
         bsr     OvAddr
@@ -1361,11 +1326,14 @@ zold    rmb     2
 ecol    rmb     1
 mcol    rmb     1
 mcol2   rmb     1
+ovmask  rmb     1               (see fog.asm)
+ovhalf  rmb     1
 spry    rmb     2
 spra    rmb     2
 sprbuf  rmb     SPRH*8
 ramend  rmb     1
         include town.asm
+        include fog.asm
         include save.asm
         include mon.asm
         include mapz.asm

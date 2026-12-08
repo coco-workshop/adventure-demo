@@ -124,7 +124,8 @@ Rnd     pshs    a
 *     moved each turn, to keep the drawing down. They take it in
 *     turns to go first. The one whose turn it is to go first, if it's
 *     dead, is replaced. --------------------------------------------
-MonTurn lda     #1
+MonTurn jsr     Reveal
+        lda     #1
         sta     mbud
         ldx     mfirst
         leax    4,x
@@ -607,6 +608,8 @@ ft_dead jsr     Turn
         lda     #STARTC
         ldb     #STARTR
         std     pcol
+        jsr     Reveal
+        jsr     OvSync
         jsr     WaitV           show the zoomed-out map while the
         ldd     #OVV            close-up is drawn
         std     $FF9D
@@ -721,4 +724,16 @@ wclr    rmb     2
 derr    rmb     1
 dsec    rmb     1
 dtrk    rmb     2
-sbuf    rmb     512
+rvb     rmb     1               (see fog.asm)
+rvr2    rmb     1
+rvrow   rmb     1
+rvcol   rmb     1
+rvn     rmb     1
+rvbit   rmb     1
+fogr1   rmb     1
+fogr2   rmb     1
+rvnew   rmb     18
+rvtmp   rmb     16
+svn     rmb     1
+fsum    rmb     2
+sbuf    rmb     256

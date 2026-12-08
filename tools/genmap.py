@@ -15,7 +15,7 @@ def reach(m,s):
     seen={s};q=[s]
     for p in q:
         for x,y in around(*p):
-            if 0<=x<N and 0<=y<N and (x,y) not in seen and m[y][x] in 's.fhT@': seen.add((x,y)); q.append((x,y))
+            if 0<=x<N and 0<=y<N and (x,y) not in seen and m[y][x] in 's.fhmT@': seen.add((x,y)); q.append((x,y))
     return seen
 def gen(seed):
     rnd=random.Random(seed)
