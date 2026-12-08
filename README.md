@@ -10,9 +10,9 @@ Explore an island of hexes, visit its towns and fight what you meet on the way. 
 ## What it is
 
 - **Graphics:** 320×200, 16 colours. The hardware does the scrolling, so walking uses about half the CPU with music playing.
-- **The island:** 64×64 hexes of sand, grass, forest, hills, mountains and water. Water and mountains can't be crossed. Hills take 3 hours, sand and forest 2, grass and towns 1.
-- **Towns:** nine. Rest at the inn (restores health, and sleeps until 8 AM), buy a potion, sword or shield, or hear which way another town lies.
-- **Monsters:** 24 at a time. They act when you take a step; those nearby chase you, and dead ones are replaced in time. They keep out of towns.
+- **The island:** 128×128 hexes, sea included, of sand, grass, forest, hills, mountains and water. Water and mountains can't be crossed. Hills take 3 hours, sand and forest 2, grass and towns 1.
+- **Towns:** twenty. Rest at the inn (restores health, and sleeps until 8 AM), buy a potion, sword or shield, or hear which way another town lies.
+- **Monsters:** 80 at a time. They act when you take a step; those nearby chase you, and dead ones are replaced in time. They keep out of towns.
 
   | Monster | Found in | Health | Hits for | Gold |
   |---|---|---|---|---|
@@ -35,7 +35,7 @@ The game needs a **CoCo 3 with 512K** and a disk drive, CoCoSDC or emulator. An 
 | [release/HEXMAP.dsk](release/HEXMAP.dsk) | RS-DOS disk. Type `LOADM"HEXMAP":EXEC`. |
 | [release/HEXMAP.BIN](release/HEXMAP.BIN) | The same program as a plain DECB binary. |
 
-On a CoCoSDC, first type `DRIVE 0,"HEXMAP.DSK"`. RESET quits the game.
+On a CoCoSDC, first type `DRIVE 0,"HEXMAP.DSK"`. RESET quits the game; to play again, `LOADM` it again.
 
 ### Keys
 
@@ -55,7 +55,7 @@ The right joystick also walks, once you have pressed its button, which zooms too
 
 ## How it works
 
-- **Scrolling:** the screen is the GIME's 256-byte-wide virtual screen. Each pixel row of the map has its own place in physical memory (pages `$00-$31`), while columns wrap round every 256 bytes and are redrawn as they come into view. A margin of hexes is kept drawn just off the screen, so a move in any direction can start at once; the new margin is drawn during the move, three hexes a frame.
+- **Scrolling:** the screen is the GIME's 256-byte-wide virtual screen. Columns wrap round every 256 bytes, and rows every 1272, and are redrawn as they come into view. The GIME can't wrap rows itself, so hexes in the first screenful after a seam are drawn twice, there and 1272 rows on, and the view can run straight over it. A margin of hexes is kept drawn just off the screen, so a move in any direction can start at once; the new margin is drawn during the move, a few hexes a frame.
 - **Status bar:** the GIME scrolls the whole screen, so the bar is drawn over the map only while you stand still, and what was under it is put back before you move.
 - **Town and battle screens:** drawn on four pages of the map's screen memory that are far from the view, and so free.
 - **Monsters:** a monster's hex has bit 7 set in the map, so it is drawn along with its hex.
@@ -64,9 +64,10 @@ The right joystick also walks, once you have pressed its button, which zooms too
   | Where | What |
   |---|---|
   | `$0E00-$4FFF` | main program, starting with the music player in its own direct page |
-  | `$5000-$5FFF` | wave tables, built at the start |
+  | `$5000-$5FFF` | the packed map when loaded; then wave tables, built at the start |
   | `$6000-$7FFF` | towns and monsters |
-  | pages `$00-$31` | the map's screen |
+  | pages `$00-$2F` | the map's screen |
+  | pages `$30-$31` | the map |
   | pages `$32-$35` | the zoomed-out map |
   | page `$36` | the status bar's work space |
 
@@ -82,7 +83,7 @@ python3 test/walk.py                  # random walks, checking the screens
 
 | To change | Edit |
 |---|---|
-| the map | [src/map.txt](src/map.txt) (64×64, as below), or make a new island with `python3 tools/genmap.py SEED` |
+| the map | [src/map.txt](src/map.txt) (128×128, as below), or make a new island with `python3 tools/genmap.py SEED` |
 | tiles, the player, time to cross each terrain | [tools/gengfx.py](tools/gengfx.py) |
 | monsters | [tools/genmon.py](tools/genmon.py); how they behave, and battles: [src/mon.asm](src/mon.asm) |
 | towns | [tools/gentown.py](tools/gentown.py) (picture and names); prices and text: [src/town.asm](src/town.asm) |

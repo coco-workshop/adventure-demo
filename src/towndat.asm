@@ -2,62 +2,127 @@
 TOWNH   equ     108             rows in the picture
 * column, row, name, rumour
 towntab
-        fcb     34,34
+        fcb     57,64
         fdb     tnam0,trum0
-        fcb     15,12
+        fcb     55,19
         fdb     tnam1,trum1
-        fcb     54,13
+        fcb     38,21
         fdb     tnam2,trum2
-        fcb     27,18
+        fcb     109,26
         fdb     tnam3,trum3
-        fcb     5,23
+        fcb     81,28
         fdb     tnam4,trum4
-        fcb     52,40
+        fcb     30,43
         fdb     tnam5,trum5
-        fcb     36,49
+        fcb     98,43
         fdb     tnam6,trum6
-        fcb     14,52
+        fcb     47,49
         fdb     tnam7,trum7
-        fcb     24,60
+        fcb     70,51
         fdb     tnam8,trum8
+        fcb     21,61
+        fdb     tnam9,trum9
+        fcb     37,63
+        fdb     tnam10,trum10
+        fcb     109,65
+        fdb     tnam11,trum11
+        fcb     91,78
+        fdb     tnam12,trum12
+        fcb     36,79
+        fdb     tnam13,trum13
+        fcb     76,80
+        fdb     tnam14,trum14
+        fcb     24,91
+        fdb     tnam15,trum15
+        fcb     57,91
+        fdb     tnam16,trum16
+        fcb     42,95
+        fdb     tnam17,trum17
+        fcb     107,98
+        fdb     tnam18,trum18
+        fcb     78,103
+        fdb     tnam19,trum19
 tnam0   fcc     "MILLBROOK"
         fcb     0
-trum0   fcc     "STONEGATE LIES TO THE SOUTH."
+trum0   fcc     "WESTMARCH LIES TO THE NORTHWEST."
         fcb     0
 tnam1   fcc     "ASHFORD"
         fcb     0
-trum1   fcc     "SALTMERE LIES TO THE SOUTHEAST."
+trum1   fcc     "THORNWICK LIES TO THE WEST."
         fcb     0
 tnam2   fcc     "THORNWICK"
         fcb     0
-trum2   fcc     "REDFERN LIES FAR TO THE SOUTH."
+trum2   fcc     "REDFERN LIES TO THE SOUTH."
         fcb     0
 tnam3   fcc     "SALTMERE"
         fcb     0
-trum3   fcc     "THORNWICK LIES FAR TO THE EAST."
+trum3   fcc     "OAKHAVEN LIES TO THE WEST."
         fcb     0
 tnam4   fcc     "OAKHAVEN"
         fcb     0
-trum4   fcc     "ASHFORD LIES TO THE NORTHEAST."
+trum4   fcc     "DUNMOOR LIES TO THE SOUTHWEST."
         fcb     0
 tnam5   fcc     "REDFERN"
         fcb     0
-trum5   fcc     "MILLBROOK LIES TO THE WEST."
+trum5   fcc     "FOXHOLLOW LIES TO THE SOUTHWEST."
         fcb     0
 tnam6   fcc     "STONEGATE"
         fcb     0
-trum6   fcc     "DUNMOOR LIES TO THE SOUTHWEST."
+trum6   fcc     "SALTMERE LIES TO THE NORTHEAST."
         fcb     0
 tnam7   fcc     "WESTMARCH"
         fcb     0
-trum7   fcc     "OAKHAVEN LIES FAR TO THE NORTH."
+trum7   fcc     "LARKSTEAD LIES TO THE SOUTHWEST."
         fcb     0
 tnam8   fcc     "DUNMOOR"
         fcb     0
-trum8   fcc     "WESTMARCH LIES TO THE NORTHWEST."
+trum8   fcc     "ASHFORD LIES FAR TO THE NORTHWEST."
         fcb     0
-* the picture, packed: n,byte = n of it; 64+n = n bytes the same as the
-* row above; 128+n = n bytes as they are; 0 = end
+tnam9   fcc     "FOXHOLLOW"
+        fcb     0
+trum9   fcc     "WINDRUSH LIES FAR TO THE SOUTHEAST."
+        fcb     0
+tnam10   fcc     "LARKSTEAD"
+        fcb     0
+trum10   fcc     "KINGSFORD LIES TO THE SOUTH."
+        fcb     0
+tnam11   fcc     "GREYWATER"
+        fcb     0
+trum11   fcc     "STONEGATE LIES TO THE NORTHWEST."
+        fcb     0
+tnam12   fcc     "HOLLYBUSH"
+        fcb     0
+trum12   fcc     "GREYWATER LIES TO THE NORTHEAST."
+        fcb     0
+tnam13   fcc     "KINGSFORD"
+        fcb     0
+trum13   fcc     "PINECREST LIES TO THE SOUTHWEST."
+        fcb     0
+tnam14   fcc     "MARSHEND"
+        fcb     0
+trum14   fcc     "HOLLYBUSH LIES TO THE EAST."
+        fcb     0
+tnam15   fcc     "PINECREST"
+        fcb     0
+trum15   fcc     "SWANMERE LIES TO THE EAST."
+        fcb     0
+tnam16   fcc     "RAVENHILL"
+        fcb     0
+trum16   fcc     "MARSHEND LIES TO THE NORTHEAST."
+        fcb     0
+tnam17   fcc     "SWANMERE"
+        fcb     0
+trum17   fcc     "RAVENHILL LIES TO THE EAST."
+        fcb     0
+tnam18   fcc     "TALLOWAY"
+        fcb     0
+trum18   fcc     "MILLBROOK LIES FAR TO THE NORTHWEST."
+        fcb     0
+tnam19   fcc     "WINDRUSH"
+        fcb     0
+trum19   fcc     "TALLOWAY LIES FAR TO THE EAST."
+        fcb     0
+* the picture, packed (see tools/pack.py)
 townpic
         fcb     $3F,$33,$3F,$33,$3F,$33,$7F,$7F,$7F,$51,$81,$C3,$7F,$7F,$5E,$81
         fcb     $3C,$05,$CC,$81,$3C,$7F,$7F,$5B,$0A,$CC,$81,$C3,$7F,$7F,$56,$0C

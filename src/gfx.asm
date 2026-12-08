@@ -20,16 +20,9 @@ name7   fcc     "TOWN"
 name0   equ     name2
 name1   equ     name2
 name6   equ     name2
-* zoomed-out miniatures, 2 bytes x 3 rows each
+* zoomed-out colours, two pixels each
 minis
-        fcb     $22,$22,$22,$22,$22,$22
-        fcb     $33,$33,$33,$33,$33,$33
-        fcb     $77,$77,$77,$77,$77,$77
-        fcb     $55,$55,$55,$55,$55,$55
-        fcb     $45,$44,$44,$54,$44,$44
-        fcb     $68,$66,$86,$68,$86,$68
-        fcb     $BC,$AB,$BB,$AA,$BA,$AA
-        fcb     $DD,$DD,$CD,$DC,$DC,$CD
+        fcb     $22,$33,$77,$55,$44,$68,$BA,$CC
 * deep water
 tile0
         fcb     $11,$12,$12,$11,$22,$12,$22,$12,$22,$11,$22,$22,$12,$22,$21,$12

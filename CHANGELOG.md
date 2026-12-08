@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.2.0] - 2026-12-07
+
+### Changed
+- **A bigger world:** a new island on a 128×128 map, four times the size, with 20 towns and 80 monsters (was 9 and 24).
+- **Screen memory wraps in both directions**, so the map can be taller than the buffer. Hexes near a seam in the buffer are drawn twice.
+- **The map is packed on disk** and unpacked into its own two pages at the start, which frees room in the main program. Any `map.txt` that packs to 4096 bytes or less will do.
+- The zoomed-out map shows each hex 2 pixels wide and 1½ tall, with towns in white.
+- Monsters draw faster, and take their turn in time that was idle.
+
+### Fixed
+- Losing a battle could draw the map over the battle screen while it was still showing.
+
 ## [0.1.0] - 2026-12-07
 
 First version in this repository (the test disk called HEXMAP10).

@@ -6,19 +6,19 @@ S=json.load(open(R+'/test/sym.json'));T=G.tiles();ix={t[0]:t for t in T};ix['@']
 M=open(R+'/src/map.txt').read().split()
 def own(x,y):   # which hex owns map pixel x,y  -> tile pixel
     for c in(x//24,x//24-1):
-        if not 0<=c<64: continue
+        if not 0<=c<128: continue
         yy=y-12*(c&1); r=yy//24; ly=yy%24; lx=x-c*24; b=lx//2
-        if not 0<=r<64: continue
+        if not 0<=r<128: continue
         if b<4: ok=b>=4-G.K0[ly]
         elif b<12: ok=1
         else: ok=b-12<G.K3[ly]
         if ok: return ix[M[r][c]][3][ly][lx]
 cache={}
 def px_(x,y):
-    k=x<<11|y
+    k=x<<12|y
     if k not in cache: cache[k]=own(x,y)
     return cache[k]
-def cam(px,py): return max(4,min(608,px-72)),max(12,min(1336,py-88))
+def cam(px,py): return max(4,min(1376,px-72)),max(12,min(2872,py-88))
 import genmon
 MA=[genmon.pixels(genmon.ART[n]) for n in genmon.NAMES]
 def model(px,py,mons=()):
@@ -38,10 +38,10 @@ def model(px,py,mons=()):
     return bytes(a<<4|b for r in g for a,b in zip(r[::2],r[1::2]))
 def ov():
     g=[[2]*320 for _ in range(200)]
-    for r in range(64):
-        for c in range(64):
-            for j in range(3):
-                for i in range(4): g[3+r*3+(c&1)+j][32+c*4+i]=int(G.MINI[M[r][c].replace('@','T')][j*4+i],16)
+    for r in range(128):
+        for c in range(128):
+            for y in range((3*r+(c&1))//2,(3*r+3+(c&1))//2):
+                for i in range(2): g[4+y][32+c*2+i]=int(G.MINI[M[r][c].replace('@','T')][i],16)
     return g
 import gentown; TP=bytes(b for r in gentown.picture() for b in G.rowbytes(r)); ntown=0; nfight=0; nmon=0; nhalf=0
 OV=ov(); nov=0; nbar=0
@@ -51,17 +51,18 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
     bias=rnd.choice(['><','Q','E','A','D','<','>'])
     ev=[(130,'_'),(140,'-'),(190,rnd.choice(['4','_'])),(196,'-')] if seed%2 else []; f=200
     while f<NF:
+        if os.environ.get('KEYS'): ev.append((f,rnd.choice(os.environ['KEYS'].split()))); f+=rnd.randint(10,150); continue
         if rnd.random()<.3:          # fight's keys: attack a lot, then space (and out of any town)
             for x in '1-1-1-1-1-1-_-4-': ev.append((f,x)); f+=9
         k=rnd.choice(['W','A','S','D','Q','E','^','v','<','>','<^','<v','>^','>v','-','M','Z','T','T','N','_','_','I','I','I','4','1','1','1','3','3',bias,bias,bias]).replace('><','>'); ev.append((f,k)); f+=rnd.randint(10,150)
     ev+=[(x,'!') for x in range(135,NF-1,int(os.environ.get("EVERY","11")))]; ev.sort()
     open('/tmp/w.txt','w').write(''.join('%d %s\n'%e for e in ev))
     for p in glob.glob('/tmp/w0*.raw'): os.remove(p)
-    out=subprocess.run([R+'/test/emu',R+'/release/'+img,str(NF),'/tmp/w.txt','/tmp/w','%x'%S['pcol']],capture_output=True,text=True,env={'MON':'%x,96'%S['mons']}).stdout
+    out=subprocess.run([R+'/test/emu',R+'/release/'+img,str(NF),'/tmp/w.txt','/tmp/w','%x'%S['pcol']],capture_output=True,text=True,env={**({'NOFIGHT':'%x'%S['fight']} if os.environ.get('NOFIGHT') else {}),'MON':'%x,%d'%(S['mons'],S['monend']-S['mons'])}).stdout
     tr={}; ms={}
     for l in out.split('\n'):
         m_=l.partition('|')[2].split(); p=l.partition('|')[0].split()
-        if len(p)==9: p=list(map(int,p)); ms[p[0]]=frozenset((int(m_[i]),int(m_[i+1]),int(m_[i+2])) for i in range(0,96,4) if m_[i]!='255') if m_ else (); tr[p[0]]=(p[1],p[2],p[5]<<8|p[6],p[7]<<8|p[8])
+        if len(p)==9: p=list(map(int,p)); ms[p[0]]=frozenset((int(m_[i]),int(m_[i+1]),int(m_[i+2])) for i in range(0,len(m_),4) if m_[i]!='255') if m_ else (); tr[p[0]]=(p[1],p[2],p[5]<<8|p[6],p[7]<<8|p[8])
     assert 'ok' in out,out[-200:]
     for p in sorted(glob.glob('/tmp/w0*.raw')):
         fr=int(p[-9:-4]); d=open(p,'rb').read(); v=(d[32000]<<8|d[32001])//32; h=(d[32002]&127)*2; hit=0
@@ -69,11 +70,11 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
             g=[[n for b in d[y*160:y*160+160] for n in(b>>4,b&15)] for y in range(200)]
             # every pixel right, but for the marker's box round the player
             hexes={tr[q][:2] for q in range(fr-2,fr+1)}
-            box={(32+c*4-2+i,r*3+(c&1)+1+j) for c,r in hexes for i in range(8) for j in range(7)}
+            box={(32+c*2-2+i,4+(3*r+(c&1))//2-2+j) for c,r in hexes for i in range(6) for j in range(6)}
             bad=[(x,y) for y in range(200) for x in range(320) if g[y][x]!=OV[y][x] and (x,y) not in box]
             if bad: print('ZOOM MISMATCH',seed,fr,tr[fr],bad[:5]); sys.exit(1)
             nov+=1; continue
-        if d[32000] in(0,0xB0) and d[32001]==0 and d[32002]==0:
+        if d[32000] in(0,0x58) and d[32001]==0 and d[32002]==0:
             if d[:64*160]==b'\x33'*0 or (d[:160]==b'\x33'*160 and len(set(d[107*160:108*160]))==1): nfight+=1; continue
             if d[:108*160]!=TP: print('TOWN PICTURE',seed,fr); sys.exit(1)
             ntown+=1; continue
@@ -95,11 +96,11 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
             nbar+=1; return 1
         for c in cands:
             cx,cy=cam(*c)
-            if cy==v and (cx&255)==h:
+            if 24+(cy+432)%1272==v and (cx&255)==h:
                 w=[ms[fr],ms[fr-1],ms[fr-2],ms[fr]&ms[fr-1]]
                 # a monster being moved may be half drawn as the beam passes, for this one frame
                 ch=set()
-                for q in range(fr-1,min(fr+2,max(ms))): ch|=ms[q]^ms[q+1]
+                for q in range(fr-2,min(fr+2,max(ms))): ch|=ms[q]^ms[q+1]
                 if ch:
                     m=bytearray(model(*c,ms[fr])); dd=0
                     for i in range(32000):
@@ -111,6 +112,6 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
                     if same(model(*c,k)): hit=1; nmon+=any(abs(2*cx+160-c_*24)<170 and abs(cy+100-r_*24)<110 for c_,r_,k_ in k); break
                 if hit: break
         if not hit: print('MISMATCH seed',seed,'frame',fr,tr[fr],v,h); os.rename(p,'/tmp/bad.raw'); sys.exit(1)
-        good+=1; mid+=c!=(tr[fr][0]*12,tr[fr][1]*24+12*(tr[fr][0]&1)); a=tr[fr]; seen.add(a[:2]); cl|={('L',c[0]<76),('R',c[0]>680),('T',c[1]<100),('B',c[1]>1428)}
+        good+=1; mid+=c!=(tr[fr][0]*12,tr[fr][1]*24+12*(tr[fr][0]&1)); a=tr[fr]; seen.add(a[:2]); cl|={('L',c[0]<76),('R',c[0]>1448),('T',c[1]<100),('B',c[1]>2960),('seam 1',628<c[1]<948),('seam 2',1900<c[1]<2220)}
         assert M[a[1]][a[0]] not in '~-m'
 print('frames checked',good,'mid-scroll',mid,'zoomed out',nov,'with bar',nbar,'in town',ntown,'fights',nfight,'with monsters in view',nmon,'half drawn',nhalf,'hexes visited',len(seen),'clamped at',sorted(k for k,b in cl if b))

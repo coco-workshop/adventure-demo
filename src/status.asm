@@ -69,7 +69,7 @@ bn_twn  jsr     TownFind        a town: its name, and how to go in
         jsr     PutStr
 bn_wl   jsr     PutWlth
 
-bn_put  ldd     camy            put it on the screen
+bn_put  ldd     vrow            put it on the screen
         addd    #LINES-BARH
         std     bary
         jsr     MapRow

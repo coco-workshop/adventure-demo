@@ -26,12 +26,16 @@ tf_lp   cmpd    ,x
         bra     tf_lp
 tf_x    rts
 
-* TnPage: find four pages for a screen, and map them
+* TnPage: find four pages for a screen, and map them: the first four,
+* unless the view (or its twin past the seam) is near either end of
+* the buffer; then four in the middle
 TnPage  clrb
-        ldx     camy
-        cmpx    #768
-        bhs     tn_pg
-        ldb     #$2C
+        ldx     vrow
+        cmpx    #300
+        blo     tn_mid
+        cmpx    #1000
+        bls     tn_pg
+tn_mid  ldb     #$16
 tn_pg   stb     tpage
         ldx     #$FFA4
 tn_map  stb     ,x+
@@ -71,29 +75,9 @@ mn_8    lda     #8
 TownIn  jsr     TnPage
         ldu     #townpic        unpack the picture
         ldx     #TSCR
-tp_lp   ldb     ,u+
-        beq     tp_done
-        bmi     tp_lit
-        subb    #64
-        bhi     tp_cpy
-        addb    #64
-        lda     ,u+
-tp_run  sta     ,x+
-        decb
-        bne     tp_run
-        bra     tp_lp
-tp_cpy  lda     0-STRIDE,x      same as the row above
-        sta     ,x+
-        decb
-        bne     tp_cpy
-        bra     tp_lp
-tp_lit  andb    #$7F
-tp_l2   lda     ,u+
-        sta     ,x+
-        decb
-        bne     tp_l2
-        bra     tp_lp
-tp_done lda     #TOWNH          black below it
+        ldd     #STRIDE
+        jsr     Unpack
+        lda     #TOWNH          black below it
         ldb     #LINES
         jsr     Wipe
         ldx     #t_wel          WELCOME TO ...
@@ -344,4 +328,3 @@ t_have  fcb     MSGY,1,$77
 t_pots  fcc     "POTIONS "
         fcb     0
 
-        include towndat.asm

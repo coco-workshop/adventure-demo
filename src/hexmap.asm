@@ -5,15 +5,21 @@
 * 320x200, 16 colours, GIME hardware scrolling in both directions.
 *
 * Hexes are flat-topped, 32x24 pixels. Columns are 24 pixels (12
-* bytes) apart; odd columns sit 12 rows lower. The map is 64x64.
+* bytes) apart; odd columns sit 12 rows lower. The map is 128x128,
+* one byte a hex, in pages $30-$31.
 *
 * Files: status.asm (status bar), town.asm, mon.asm (monsters and
 *        battles), sound.asm and sndinit.asm. The rest are generated.
 *
-* Screen memory: the GIME's 256-byte-wide virtual screen. Map pixel
-* row Y is always at physical address Y*256 (pages $00-$31), and a
-* map byte column X is at X AND 255, so columns wrap round and are
-* redrawn as they come into view. Only newly exposed hexes are drawn.
+* Screen memory: the GIME's 256-byte-wide virtual screen, in pages
+* $00-$2F: 1536 rows. A map byte column X is at X AND 255, so columns
+* wrap round, and are redrawn as they come into view. Only newly
+* exposed hexes are drawn.
+*
+* Rows wrap round too: map pixel row Y is at buffer row
+* RINGO + (Y + RINGS) MOD RING. The GIME can't wrap rows, so hexes near the
+* seam, the first screenful after each wrap, are drawn twice: there
+* and RING rows further on. The view can then run straight over it.
 *
 * A margin of hexes is kept drawn just off the screen, enough for a
 * move in any direction to start scrolling at once. The new margin is
@@ -29,7 +35,7 @@
 *                  walk while zoomed out)
 *
 * The zoomed-out map is a second screen in pages $32-$35, drawn once
-* at the start: each hex is 4x3 pixels.
+* at the start: each hex is 2 pixels wide and 1 1/2 tall.
 *
 *        N         music on / off
 *        T         compare scrolling: smooth (up and down every video
@@ -40,22 +46,30 @@
 ********************************************************************
 STRIDE  equ     160
 LINES   equ     200             screen height
-MAPW    equ     64              map size in hexes, both ways
+MAPW    equ     128             map size in hexes, both ways
+MAPPG   equ     $30             8K pages the map is in
+OVLPG   equ     $3B             the page at $6000 the rest of the time
+RING    equ     53*24           rows before the screen buffer wraps
+RINGO   equ     24              spare rows at the start of it
+RINGS   equ     18*24           shift: the seams are at hex rows 35 and
+*                               88, well away from the first town
 WIN     equ     $8000           16K window on screen memory
 FRAMES  equ     12              video frames a move takes (even)
-HEXES   equ     3               hexes drawn in each of them (a move
-*                               exposes 28 at most)
+HEXES   equ     3               hexes drawn in each of them, or in one
+HEXES2  equ     5               when nothing scrolls (a move exposes 28
+*                               at most, or 55 counting those drawn
+*                               twice at a seam)
 SPRH    equ     20              player sprite: 8 bytes x 20 rows
 SPRX    equ     4               its place in a hex: bytes across,
 SPRY    equ     2               rows down
 CXMIN   equ     4               camera limits: X in bytes...
-CXMAX   equ     608
+CXMAX   equ     MAPW*12-160
 CYMIN   equ     12              ...Y in rows
-CYMAX   equ     1536-LINES
+CYMAX   equ     MAPW*24-LINES
 OVP     equ     $32             zoomed-out screen: first 8K page,
 OVV     equ     $C800           GIME start address ($64000 / 8),
 OVS     equ     $8000           where it is mapped to draw on it
-OVH     equ     OVS+16+3*STRIDE map's top left there
+OVH     equ     OVS+16+4*STRIDE map's top left there
 OVWAIT  equ     12              frames per step when zoomed out
 
         org     $0E00
@@ -144,10 +158,11 @@ st_blk  clr     ,x+
         ldd     $0112           BASIC's timer, to start the random
         orb     #1              numbers off
         std     seed
+        jsr     LoadMap
+        jsr     OvInit
         jsr     MonInit
         jsr     CalcCam
         jsr     DrawNew
-        jsr     OvInit
         jsr     Show
         ldx     #palette
         ldu     #$FFB0
@@ -266,7 +281,7 @@ mv_ev   ldb     dir2
         std     ncol
         jsr     HexAt           A = terrain there
         sta     terr
-        tst     ,x              a monster? attack it
+        tst     hraw            a monster? attack it
         bpl     mv_mon
         ldd     ncol
         std     hcol
@@ -297,7 +312,7 @@ TerSfx  lda     terr
 * --- Move: step in direction A and scroll there. A = 0 if we moved -
 Move    jsr     Step
         tsta
-        bne     mv_x
+        lbne    mv_x
         jsr     BarOff
         ldd     px              remember where we are drawn, and look
         std     svx             ahead to where we are going
@@ -334,18 +349,32 @@ mv_lp   ldb     dir2
         bra     mv_y
 mv_odd  tst     coarse
         beq     mv_y
+        lda     step
+        cmpa    #1
+        beq     mv_last
         jsr     WaitV           (coarse: nothing moves this frame)
-        bra     mv_dr
+        lda     #HEXES2
+        jsr     DrawN
+        bra     mv_dr2
 mv_y    ldd     py              every frame: up or down
         addd    2,x
         std     py
         jsr     CalcCam
         jsr     Show
 mv_dr   jsr     DrawSome        a few hexes each frame
-        dec     step
+mv_dr2  dec     step
         bne     mv_lp
         jsr     DrawRest        (normally all done by now)
         jsr     MonTurn
+        clra
+        rts
+* coarse, with one frame to go: we have arrived, so the monsters can
+* have the rest of this frame as well as all of the last
+mv_last lda     $FF02           (forget the last vertical blank)
+        jsr     DrawRest
+        jsr     MonTurn
+mv_lw   lda     $FF03           (the next may have been and gone)
+        bpl     mv_lw
         clra
 mv_x    rts
 
@@ -454,27 +483,60 @@ OvInit  jsr     OvMap
 oi_clr  std     ,x++
         cmpx    #OVS+LINES*STRIDE
         blo     oi_clr
-        clr     hrow
-oi_row  clr     hcol
-oi_col  lda     hcol
-        ldb     hrow
-        jsr     OvHex
-        inc     hcol
-        lda     hcol
-        cmpa    #MAPW
-        blo     oi_col
-        inc     hrow
-        lda     hrow
-        cmpa    #MAPW
-        blo     oi_row
+* Two map rows make three screen rows: all the first; its odd columns
+* and the second's even ones; and all the second.
+        ldu     #OVH
+        ldy     #minis
+        lda     #MAPPG
+oi_pg   sta     mappg
+        sta     $FFA3
+        ldx     #$6000
+oi_rows jsr     oi_top
+        jsr     oi_bot
+        leau    3*STRIDE,u
+        cmpx    #$8000
+        blo     oi_rows
+        lda     mappg
+        inca
+        cmpa    #MAPPG+2
+        blo     oi_pg
+        lda     #OVLPG
+        sta     $FFA3
+        rts
+oi_top  pshs    u
+        lda     #MAPW/2
+        sta     cnt
+oi_t1   ldb     ,x+
+        lda     b,y
+        ldb     ,x+
+        ldb     b,y
+        stb     STRIDE+1,u
+        std     ,u++
+        dec     cnt
+        bne     oi_t1
+        puls    u
+        rts
+oi_bot  pshs    u
+        lda     #MAPW/2
+        sta     cnt
+oi_b1   ldb     ,x+
+        lda     b,y
+        ldb     ,x+
+        ldb     b,y
+        sta     STRIDE,u
+        std     2*STRIDE,u
+        leau    2,u
+        dec     cnt
+        bne     oi_b1
+        puls    u
         rts
 
-* OvErase: redraw column A, row B and the hexes round it
+* OvErase: redraw column A, row B and those round it, under the marker
 OvErase deca
         sta     ecol
-        decb
+        subb    #3
         stb     hrow
-        lda     #3
+        lda     #7
         sta     cnt
 oe_row  lda     ecol
         sta     hcol
@@ -491,41 +553,48 @@ oe_col  lda     hcol
         bne     oe_row
         rts
 
-* OvAddr: X = screen address of column A, row B
+* OvAddr: X = screen address of column A, row B: (3 * row + odd) / 2
 OvAddr  pshs    a
         lda     #3
         mul
+        std     tmp
         lda     ,s
-        lsra
-        bcc     oa_ev
-        incb                    odd columns one row lower
-oa_ev   lda     #STRIDE
+        anda    #1
+        adda    tmp+1
+        tfr     a,b
+        lda     tmp
+        bcc     oa_1
+        inca
+oa_1    lsra
+        rorb
+        lda     #STRIDE
         mul
         addd    #OVH
         tfr     d,x
         puls    b
         abx
-        abx
         rts
 
-* OvHex: draw column A, row B from its 2x3-byte miniature
+* OvHex: draw column A, row B: one screen row, or two if A+B is odd
 OvHex   pshs    d
         jsr     HexAt
-        ldb     #6
-        mul
-        addd    #minis
-        tfr     d,u
-        puls    d
+        ldx     #minis
+        lda     a,x
+        sta     mcol2
+        ldd     ,s
         bsr     OvAddr
-        pulu    d
-        std     ,x
-        pulu    d
-        std     STRIDE,x
-        pulu    d
-        std     2*STRIDE,x
-        rts
+        lda     mcol2
+        sta     ,x
+        puls    d
+        pshs    b
+        eora    ,s+
+        lsra
+        bcc     oh_x
+        lda     mcol2
+        sta     STRIDE,x
+oh_x    rts
 
-* OvMark: a box, 8x7 pixels, round the player's hex. A = colour twice
+* OvMark: a box, 6x6 pixels, round the player's hex. A = colour twice
 OvMark  sta     mcol
         ldd     pcol
         bsr     OvAddr
@@ -533,11 +602,12 @@ OvMark  sta     mcol
         lda     mcol
         tfr     a,b
         std     ,x              top and bottom
-        std     2,x
-        std     960,x
-        std     962,x
-        std     481,x           and a bar across the hex
-        lda     #5
+        sta     2,x
+        std     5*STRIDE,x
+        sta     5*STRIDE+2,x
+        sta     2*STRIDE+1,x    and a block in the middle
+        sta     3*STRIDE+1,x
+        lda     #4
         sta     cnt
 ov_sd   leax    STRIDE,x        sides
         lda     mcol
@@ -550,25 +620,88 @@ ov_sd   leax    STRIDE,x        sides
         lda     mcol
         anda    #$0F
         sta     tmp
-        lda     3,x
+        lda     2,x
         anda    #$F0
         ora     tmp
-        sta     3,x
+        sta     2,x
         dec     cnt
         bne     ov_sd
         rts
 
-* --- HexAt: terrain of column A, row B -> A. --------------------
+* --- HexAt: terrain of column A, row B -> A. hraw = its byte in the
+*     map (bit 7: a monster's there). The map is put at $6000 just
+*     long enough to look, so this must not be up there itself.
 HexAt   pshs    a
         lda     #MAPW
         mul
-        addd    #map
-        tfr     d,x
-        puls    b
-        abx
+        orb     ,s+
+        ldx     #MAPPG*256+OVLPG
+        bita    #$20
+        beq     ha_1
+        leax    256,x
+ha_1    anda    #$1F
+        ora     #$60
+        exg     d,x             X = address; A, B = pages
+        sta     mappg
+        sta     $FFA3
         lda     ,x
-        anda    #$7F            (bit 7: a monster's there)
+        stb     $FFA3
+        sta     hraw
+        anda    #$7F
         rts
+
+* MFlag: switch the monster flag of hcol,hrow
+MFlag   lda     hcol
+        ldb     hrow
+        jsr     HexAt
+        lda     hraw
+        eora    #$80
+        ldb     mappg
+        stb     $FFA3
+        sta     ,x
+        ldb     #OVLPG
+        stb     $FFA3
+        rts
+
+* LoadMap: unpack the map (from where the wave tables will go)
+LoadMap lda     #MAPPG
+        sta     $FFA4
+        inca
+        sta     $FFA5
+        ldu     #mapz
+        ldx     #WIN
+        ldd     #MAPW
+
+* Unpack: packed data U to X, rows of D bytes. See tools/pack.py
+Unpack  std     tmp
+        tfr     x,d
+        subd    tmp
+        tfr     d,y             Y = a row back from X
+un_lp   ldb     ,u+
+        beq     un_x
+        bmi     un_lit
+        subb    #64
+        bhi     un_cpy
+        addb    #64
+        lda     ,u+
+un_run  sta     ,x+
+        leay    1,y
+        decb
+        bne     un_run
+        bra     un_lp
+un_cpy  lda     ,y+
+        sta     ,x+
+        decb
+        bne     un_cpy
+        bra     un_lp
+un_lit  andb    #$7F
+un_l2   lda     ,u+
+        sta     ,x+
+        leay    1,y
+        decb
+        bne     un_l2
+        bra     un_lp
+un_x    rts
 
 * --- HexPos: column A, row B -> X = byte column, D = pixel row ----
 HexPos  pshs    d
@@ -606,6 +739,13 @@ cc_3    cmpd    #CYMAX
         ble     cc_4
         ldd     #CYMAX
 cc_4    std     camy
+        addd    #RINGS          where that is in the buffer
+        bra     cc_6
+cc_5    subd    #RING
+cc_6    cmpd    #RING
+        bhs     cc_5
+        addd    #RINGO
+        std     vrow
         lslb                    video start = row * 256 / 8
         rola
         lslb
@@ -644,6 +784,8 @@ dr_x    rts
 
 DrawBeg ldd     #12
         std     divs
+        ldd     #12*16
+        std     divs16
         ldd     camx
         subd    #4
         jsr     Div
@@ -661,6 +803,8 @@ dn_3    stb     wc0
 dn_4    stb     wc1
         ldd     #24
         std     divs
+        ldd     #24*16
+        std     divs16
         ldd     camy
         subd    #12
         jsr     Div
@@ -686,7 +830,7 @@ dn_2    stb     wr1
         rts
 
 DrawSome lda    #HEXES
-        sta     hleft
+DrawN   sta     hleft
 ds_lp   tst     dact
         beq     ds_x
         lda     hcol
@@ -717,24 +861,31 @@ ds_tst  ldb     hrow            in the old window?
         inca
         sta     hcol
         bra     ds_lp
-ds_drw  lda     hcol            a hex with a monster is drawn on its
-        ldb     hrow            own, as it takes longer
+ds_drw  lda     hcol            a hex with a monster counts as three,
+        ldb     hrow            as it takes longer
         jsr     HexAt
-        tst     ,x
+        tst     hraw
         bpl     ds_go
         lda     hleft
-        cmpa    #HEXES
-        bne     ds_x2
-        lda     #1
+        cmpa    #3
+        blo     ds_x2
+        suba    #2
         sta     hleft
 ds_go   jsr     DrawHex
         inc     hcol
-        dec     hleft
-        bne     ds_lp
+        lda     hleft           (it may have been drawn twice)
+        suba    hdone
+        sta     hleft
+        bgt     ds_lp
 ds_x2   rts
 
-* Div: B = D / divs (quotient under 256)
+* Div: B = D / divs (quotient under 256). divs16 = 16 * divs
 Div     ldx     #-1
+dv_16   cmpd    divs16
+        blo     dv_lp
+        subd    divs16
+        leax    16,x
+        bra     dv_16
 dv_lp   leax    1,x
         subd    divs
         bcc     dv_lp
@@ -761,20 +912,49 @@ MapRow  pshs    b
 * --- DrawHex: the hex at hcol,hrow, as four strips 4 bytes wide. A
 *     hex's byte column is a multiple of 4, so no strip is split by
 *     the wrap at 256. Strip code is generated: see blit.asm --------
-DrawHex lda     hcol
-        ldb     hrow
-        jsr     HexAt
-        ldb     ,x
-        stb     hraw
-        lsla
-        ldx     #tiletab
-        ldu     a,x             U = tile data
+*     Near a seam in the buffer it's drawn twice.
+DrawHex lda     #1
+        sta     hdone
         lda     hcol
         ldb     hrow
         jsr     HexPos          X = byte column, D = pixel row
-        stx     tmp
+        stx     hpos
+        clr     tmp
+        addd    #RINGS
+dh_mod  cmpd    #RING           row in the ring
+        blo     dh_in
+        subd    #RING
+        inc     tmp
+        bra     dh_mod
+dh_in   addd    #RINGO
+        std     hy
+        ldb     tmp
+        pshs    b
+        jsr     DrawOne
+        puls    b
+        ldx     hy
+        cmpx    #RINGO+RING-24  hangs over the end? it's also at the
+        bls     dh_2            beginning
+        leax    0-RING,x
+        bra     dh_agn
+dh_2    tstb                    just after a seam? also after the end
+        beq     dh_x
+        cmpx    #RINGO+LINES
+        bhs     dh_x
+        leax    RING,x
+dh_agn  stx     hy
+        inc     hdone
+
+* DrawOne: one copy, at buffer row hy, byte column hpos
+DrawOne lda     hcol
+        ldb     hrow
+        jsr     HexAt
+        lsla
+        ldx     #tiletab
+        ldu     a,x             U = tile data
+        ldd     hy
         jsr     MapRow
-        ldb     tmp+1
+        ldb     hpos+1
         std     tmp             screen address
         tfr     d,y
         jsr     Strip0          left point
@@ -799,6 +979,8 @@ dh_x    rts
 * --- player sprite: 4 strips, 2 bytes x SPRH rows -----------------
 Sprite  ldd     py
         addd    #SPRY
+        subd    camy
+        addd    vrow
         std     spry
         jsr     MapRow
         ldb     px+1
@@ -1087,6 +1269,7 @@ stepx   fdb     0,-2,2,-1,2,1,0,2,-2,1,-2,-1
         include sfx.asm
         include gfx.asm
         include map.asm
+        include towndat.asm
 
 * --- variables ----------------------------------------------------
 pcol    rmb     1               player's hex (keep these two together)
@@ -1116,6 +1299,12 @@ seed    rmb     2
 dact    rmb     1               drawing still to do?
 hleft   rmb     1
 divs    rmb     2
+divs16  rmb     2
+vrow    rmb     2               camera's buffer row
+hdone   rmb     1               copies drawn by DrawHex
+hpos    rmb     2
+hy      rmb     2
+mappg   rmb     1
 tmp     rmb     2
 cnt     rmb     1
 cnt2    rmb     1
@@ -1165,10 +1354,12 @@ blink   rmb     1
 zold    rmb     2
 ecol    rmb     1
 mcol    rmb     1
+mcol2   rmb     1
 spry    rmb     2
 spra    rmb     2
 sprbuf  rmb     SPRH*8
 ramend  rmb     1
         include town.asm
         include mon.asm
+        include mapz.asm
         end     start

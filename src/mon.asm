@@ -2,21 +2,14 @@
 * Monsters. They act when the player takes a step. A monster's hex
 * has bit 7 set in the map, so it's drawn whenever its hex is.
 ********************************************************************
-NMON    equ     24
-MRESP   equ     60              steps until a dead one is replaced
+NMON    equ     80
 MSTUN   equ     4               turns one misses if you get away
 
 * a monster: column (255 = dead), row, kind, turns to wait
 
-* MonInit: clear the map of monsters, then place them all
+* MonInit: place all the monsters
 MonInit ldx     #0
         stx     fight
-        ldx     #map
-mi_clr  lda     ,x
-        anda    #$7F
-        sta     ,x+
-        cmpx    #map+4096
-        blo     mi_clr
         ldx     #mons
 mi_dead lda     #255
         sta     ,x
@@ -37,10 +30,10 @@ mi_put  jsr     Spawn
 * Spawn: try once to put monster X somewhere out of sight
 Spawn   stx     mcur
         jsr     Rand
-        anda    #63
+        anda    #MAPW-1
         sta     hcol
         jsr     Rand
-        anda    #63
+        anda    #MAPW-1
         sta     hrow
         jsr     Free
         bne     sw_x
@@ -85,7 +78,7 @@ Free    lda     hcol
         bhs     fr_no
         jsr     HexAt
         sta     terr2
-        tst     ,x              one there already?
+        tst     hraw            one there already?
         bmi     fr_no
         cmpa    #T_TOWN
         beq     fr_no
@@ -111,15 +104,6 @@ InWin   lda     hcol
         clra
         rts
 
-* MFlag: switch the monster flag of hcol,hrow
-MFlag   lda     hcol
-        ldb     hrow
-        jsr     HexAt
-        lda     ,x
-        eora    #$80
-        sta     ,x
-        rts
-
 * Rand: A, B = two random bytes. Rnd: A = 0 to A-1
 Rand    lda     seed+1
         ldb     #249
@@ -138,54 +122,53 @@ Rnd     pshs    a
 
 * --- MonTurn: the monsters' turn. Those nearby act, but only one is
 *     moved each turn, to keep the drawing down. They take it in
-*     turns to go first. --------------------------------------------
+*     turns to go first. The one whose turn it is to go first, if it's
+*     dead, is replaced. --------------------------------------------
 MonTurn lda     #1
         sta     mbud
-        lda     #NMON
-        sta     mcnt
         ldx     mfirst
         leax    4,x
         cmpx    #monend
         blo     mt_1
         ldx     #mons
 mt_1    stx     mfirst
-mt_lp   lda     ,x
+        lda     ,x
         cmpa    #255
-        bne     mt_live
-        dec     3,x             dead: time for another?
-        bne     mt_nx
-        inc     3,x
+        bne     mt_lp
         jsr     Spawn
-        bra     mt_nx
-mt_live tst     3,x
+        ldx     mfirst
+mt_lp   lda     ,x              near? (this has to be quick)
+        suba    pcol
+        adda    #7
+        cmpa    #14
+        bls     mt_near
+mt_nx   leax    4,x
+        cmpx    #monend
+        bne     mt_2
+        ldx     #mons
+mt_2    cmpx    mfirst
+        bne     mt_lp
+mt_x    rts
+mt_near lda     1,x
+        suba    prow
+        adda    #5
+        cmpa    #10
+        bhi     mt_nx
+        lda     ,x              (dead ones can seem near)
+        cmpa    #255
+        beq     mt_nx
+        tst     3,x
         beq     mt_go
         dec     3,x
         bra     mt_nx
-mt_go   suba    pcol            near?
-        bpl     mt_2
-        nega
-mt_2    cmpa    #7
-        bhi     mt_nx
-        lda     1,x
-        suba    prow
-        bpl     mt_3
-        nega
-mt_3    cmpa    #5
-        bhi     mt_nx
-        tst     mbud
-        beq     mt_nx
+mt_go   tst     mbud
+        beq     mt_x
         stx     mcur
         jsr     MonAct
         ldx     fight
         bne     mt_x
         ldx     mcur
-mt_nx   leax    4,x
-        cmpx    #monend
-        blo     mt_4
-        ldx     #mons
-mt_4    dec     mcnt
-        bne     mt_lp
-mt_x    rts
+        bra     mt_nx
 
 * MonAct: monster mcur steps towards the player, or now and then (or
 * if it's blocked) any old way
@@ -288,53 +271,45 @@ mo_lp   leax    4,x
         bne     mo_lp
         rts
 
-* DrawMon: draw the monster at hcol,hrow, on its hex
+* DrawMon: draw the monster at hcol,hrow, on the copy of its hex at
+* buffer row hy
 DrawMon jsr     MonAt
-        ldb     2,x
-        lda     #160
-        mul
-        addd    #monart
-        tfr     d,u
-        ldd     hcol
-        jsr     HexPos
-        stx     tmp
+        jsr     MonPic
+        ldd     hy
         addd    #SPRY
         jsr     MapRow
-        ldb     tmp+1
+        ldb     hpos+1
         addb    #SPRX
         std     tmp
-        lda     #8
+        lda     #4              strips 2 bytes wide, as for the player
         sta     cnt
 dm_col  ldy     tmp
         lda     #SPRH
         sta     cnt2
-dm_row  lda     ,u+             two pixels: either, both or neither
-        cmpa    #MKEY*17        may be see-through
-        beq     dm_nx
-        tfr     a,b
-        andb    #$F0
-        cmpb    #MKEY*16
-        beq     dm_r
-        tfr     a,b
-        andb    #$0F
-        cmpb    #MKEY
-        bne     dm_st
-        anda    #$F0
-        ldb     ,y
-        andb    #$0F
-        bra     dm_or
-dm_r    anda    #$0F
-        ldb     ,y
-        andb    #$F0
-dm_or   pshs    b
-        ora     ,s+
-dm_st   sta     ,y
-dm_nx   leay    256,y
+dm_row  ldd     ,y
+        anda    ,u+
+        andb    ,u+
+        ora     ,u+
+        orb     ,u+
+        std     ,y
+        leay    256,y
         dec     cnt2
         bne     dm_row
-        inc     tmp+1           (wraps at 256, as the screen does)
+        ldd     tmp
+        addb    #2              (wraps at 256, as the screen does)
+        std     tmp
         dec     cnt
         bne     dm_col
+        rts
+
+* MonPic: U = picture of monster X
+MonPic  ldb     2,x             kind * 320
+        lda     #160
+        mul
+        lslb
+        rola
+        addd    #monart
+        tfr     d,u
         rts
 
 ********************************************************************
@@ -370,15 +345,11 @@ Fight   jsr     BarOff
         lda     #TOWNH
         ldb     #LINES
         jsr     Wipe
-        ldu     #heroart
+        ldu     #sprdat
         ldx     #TSCR+18*STRIDE+32
         jsr     Big
         ldx     mcur
-        ldb     2,x
-        lda     #160
-        mul
-        addd    #monart
-        tfr     d,u
+        jsr     MonPic
         ldx     #TSCR+18*STRIDE+96
         jsr     Big
         ldx     #t_fmen
@@ -578,8 +549,6 @@ fw_1    std     gold
         std     hcol
         lda     #255
         sta     ,x
-        lda     #MRESP
-        sta     3,x
         jsr     MFlag
         jsr     Clean
         jsr     Line1
@@ -638,37 +607,42 @@ ft_dead jsr     Turn
         lda     #STARTC
         ldb     #STARTR
         std     pcol
-        lda     #$3F
-        sta     $FFA7
+        jsr     WaitV           show the zoomed-out map while the
+        ldd     #OVV            close-up is drawn
+        std     $FF9D
         jsr     Recam
         jmp     tn_up
 
 * Big: picture U at X, each pixel 4 x 4
-Big     lda     #8
+Big     lda     #4
         sta     cnt
 bg_col  pshs    x
         lda     #20
         sta     cnt2
-bg_row  lda     ,u
-        lsra
-        lsra
-        lsra
-        lsra
-        jsr     bg_px
-        leax    2,x
-        lda     ,u+
-        anda    #15
-        jsr     bg_px
-        leax    4*STRIDE-2,x
+bg_row  jsr     bg_two
+        jsr     bg_two
+        leau    2,u
+        leax    4*STRIDE-8,x
         dec     cnt2
         bne     bg_row
         puls    x
-        leax    4,x
+        leax    8,x
         dec     cnt
         bne     bg_col
         rts
-bg_px   cmpa    #MKEY
-        beq     bg_x
+bg_two  lda     2,u             two pixels: the left,
+        lsra
+        lsra
+        lsra
+        lsra
+        ldb     ,u
+        bitb    #$F0
+        jsr     bg_px
+        lda     2,u             and the right
+        anda    #15
+        ldb     ,u+
+        bitb    #$0F
+bg_px   bne     bg_x            (see-through)
         ldb     #17
         mul
         tfr     b,a
@@ -676,7 +650,8 @@ bg_px   cmpa    #MKEY
         std     STRIDE,x
         std     2*STRIDE,x
         std     3*STRIDE,x
-bg_x    rts
+bg_x    leax    2,x
+        rts
 
 t_fmen  fcb     MENUY,6,$CC
         fcc     "1  ATTACK"
@@ -736,7 +711,6 @@ mcur    rmb     2
 mdef    rmb     2
 fmsg    rmb     2
 mbud    rmb     1
-mcnt    rmb     1
 terr2   rmb     1
 mhp     rmb     1
 pdmg    rmb     1

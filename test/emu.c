@@ -5,15 +5,16 @@
 #include <stdlib.h>
 #include <string.h>
 typedef unsigned char u8; typedef unsigned short u16;
-u8 ph[512*1024], io[256]; u8 A,B,DP,CC=0x50; u16 X,Y,U,S,PC; long cyc; int vs; u8 rows[8]; int fq; long tnext,nfirq,fcyc; FILE*wav; double wnext; int jx=32,jy=32,jb;
+u8 ph[512*1024], io[256]; u8 A,B,DP,CC=0x50; u16 X,Y,U,S,PC; long cyc; int vs; u8 rows[8]; int nofight; int fq; long tnext,nfirq,fcyc; FILE*wav; double wnext; int jx=32,jy=32,jb;
 #define D ((A<<8)|B)
 static void sD(u16 v){A=v>>8;B=v;}
 static int tr(u16 a){ if(a>=0xFE00) return 0x3F*8192+(a&0x1FFF); return (io[0xA0+(a>>13)]&0x3F)*8192+(a&0x1FFF);}
 static u8 rd(u16 a){ if(a>=0xFF00){ if(a==0xFF00){u8 v=0xFF;for(int c=0;c<8;c++)if(!(io[2]>>c&1))v&=~rows[c];if(jb)v&=~1;int ax=io[1]&8?jy:jx; if(ax*4+2<(io[0x20]&0xFC))v&=0x7F; return v;}
   if(a==0xFF02){vs=0;return io[2];} if(a==0xFF03)return io[3]|(vs?0x80:0); if(a==0xFF93){fq=0;return 0;} return io[a&255];} return ph[tr(a)];}
 static long drawn; static void wr(u16 a,u8 v){ if(a>=0xFF00){ if(a==0xFF02&&!(io[3]&4))return; io[a&255]=v;if(a==0xFF94)tnext=cyc+448;return;}
+  if(nofight&&(a==nofight||a==nofight+1))v=0;
   int p=tr(a); if(p>=0x37*8192&&p<0x38*8192){printf("STRAY WRITE %06x pc %04x\n",p,PC);exit(1);} 
-  if(p<0x32*8192&&(a<0x8000||a>=0xFE00)){printf("BAD MAP WRITE %04x pc %04x\n",a,PC);exit(1);} ph[p]=v; }
+  if((p<0x30*8192&&(a<0x8000||a>=0xFE00))||(p>=0x30*8192&&p<0x32*8192&&!(a>=0x6000&&a<0x8000)&&nfirq)){printf("BAD MAP WRITE %04x pc %04x\n",a,PC);exit(1);} ph[p]=v; }
 static u16 rw(u16 a){return rd(a)<<8|rd(a+1);} static void ww(u16 a,u16 v){wr(a,v>>8);wr(a+1,v);}
 static u8 f(){return rd(PC++);} static u16 ff(){u16 v=rw(PC);PC+=2;return v;}
 enum{C=1,V=2,Z=4,N=8};
@@ -71,7 +72,7 @@ int main(int c,char**v){ u8*b=malloc(99999);FILE*q=fopen(v[1],"rb");int n=fread(
  memset(ph,0x5A,sizeof ph); for(int i=0;i<8;i++)io[0xA0+i]=0x38+i;
  if(strstr(v[1],".ccc")){for(int i=0;i<0x3E00;i++)ph[tr(0xC000+i)]=b[i];PC=0xC000;S=0x7F00;}
  else{int i=0;while(b[i]==0){int l=b[i+1]<<8|b[i+2],a=b[i+3]<<8|b[i+4];for(int k=0;k<l;k++)ph[tr(a+k)]=b[i+5+k];i+=5+l;}PC=b[i+3]<<8|b[i+4];S=0x7F00;}
- int frames=atoi(v[2]); if(getenv("WAV"))wav=fopen(getenv("WAV"),"wb"); FILE*s=fopen(v[3],"r"); int ef=-1;char ek[32]=""; if(fscanf(s,"%d %31s",&ef,ek)!=2)ef=-1;
+ if(getenv("NOFIGHT"))sscanf(getenv("NOFIGHT"),"%x",&nofight); int frames=atoi(v[2]); if(getenv("WAV"))wav=fopen(getenv("WAV"),"wb"); FILE*s=fopen(v[3],"r"); int ef=-1;char ek[32]=""; if(fscanf(s,"%d %31s",&ef,ek)!=2)ef=-1;
  int pc_=c>5?strtol(v[5],0,16):0; 
  for(int fr=0;fr<frames;fr++){ int dump=0; while(ef==fr){ if(*ek=='!')dump=1; else if(*ek=='j')sscanf(ek,"j%d,%d,%d",&jx,&jy,&jb); else{memset(rows,0,8);for(char*k=ek;*k;k++){ if(*k=='-')continue; if(strchr("^v<>",*k)){int col=3+(strchr("^v<>",*k)-"^v<>");rows[col]|=8;}else if(*k=='_')rows[7]|=8; else if(*k>='0'&&*k<='7')rows[*k-'0']|=16; else{int o=*k-'@';rows[o&7]|=1<<(o>>3);} }} if(fscanf(s,"%d %31s",&ef,ek)!=2)ef=-1;}
   long t0=(long)(fr*262*113.75); vs=1; unsigned st=0;

@@ -1,41 +1,56 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Make a random island: src/map.txt (64x64, edit it by hand freely).
+"""Make a random island: src/map.txt (128x128, edit it by hand freely).
 Usage: python3 tools/genmap.py [seed]"""
 import os,random,sys,math
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-N=64
+N=128; TOWNS=20; APART=15       # towns, and the least distance between them
 def noise(rnd,cell):
     g=[[rnd.random() for _ in range(N//cell+3)] for _ in range(N//cell+3)]
     def f(x,y):
         x/=cell;y/=cell;i,j=int(x),int(y);u,v=x-i,y-j;u=u*u*(3-2*u);v=v*v*(3-2*v)
         return (g[j][i]*(1-u)+g[j][i+1]*u)*(1-v)+(g[j+1][i]*(1-u)+g[j+1][i+1]*u)*v
     return f
+def around(x,y): return [(x+a,y+b) for a,b in([(0,-1),(1,-1),(1,0),(0,1),(-1,0),(-1,-1)] if x%2==0 else [(0,-1),(1,0),(1,1),(0,1),(-1,1),(-1,0)])]
+def reach(m,s):
+    seen={s};q=[s]
+    for p in q:
+        for x,y in around(*p):
+            if 0<=x<N and 0<=y<N and (x,y) not in seen and m[y][x] in 's.fhT@': seen.add((x,y)); q.append((x,y))
+    return seen
 def gen(seed):
     rnd=random.Random(seed)
-    h=[noise(rnd,c) for c in(16,8,4)];w=[noise(rnd,c) for c in(10,4)]
-    m=[]
+    h=[noise(rnd,c) for c in(30,14,6)];w=[noise(rnd,c) for c in(16,6)];mt=noise(rnd,18)
+    C=(N-1)/2; m=[]
     for y in range(N):
-        row=''
+        row=[]
         for x in range(N):
-            d=max(abs(x-31.5),abs(y-31.5))/31.5
-            e=.55*h[0](x,y)+.3*h[1](x,y)+.15*h[2](x,y)+.12-.75*d**5
-            f=.6*w[0](x,y)+.4*w[1](x,y)
+            d=max(abs(x-C),abs(y-C))/C; d=.6*d+.4*min(1.2,math.hypot(x-C,y-C)/C)
+            e=.5*h[0](x,y)+.32*h[1](x,y)+.18*h[2](x,y)+.15-.8*d**5
+            f=.55*w[0](x,y)+.45*w[1](x,y); k=e+.25*(mt(x,y)-.5)
             if min(x,y,N-1-x,N-1-y)<3: t='~'
-            elif e<.36:t='~'
-            elif e<.43:t='-'
-            elif e<.47:t='s'
-            elif e>.80:t='m'
-            elif e>.72:t='h'
+            elif e<.37:t='~'
+            elif e<.42:t='-'
+            elif e<.45:t='s'
+            elif k>.80:t='m'
+            elif k>.715:t='h'
             elif f>.53:t='f'
             else:t='.'
-            row+=t
-        m.append(list(row))
-    # towns on grass; the first one nearest the middle is the start (@)
-    g=[(x,y) for y in range(N) for x in range(N) if m[y][x]=='.']
-    g.sort(key=lambda p:(p[0]-32)**2+(p[1]-32)**2)
-    sx,sy=g[0]; m[sy][sx]='@'
-    rnd.shuffle(g); towns=[(sx,sy)]
-    for x,y in g:
-        if len(towns)<9 and all((x-a)**2+(y-b)**2>120 for a,b in towns): towns.append((x,y)); m[y][x]='T'
-    return '\n'.join(''.join(r) for r in m)+'\n'
-open(os.path.join(R,'src','map.txt'),'w').write(gen(int(sys.argv[1]) if len(sys.argv)>1 else 3))
+            row.append(t)
+        m.append(row)
+    # clear single odd hexes: prettier, and packs smaller
+    for _ in range(2):
+        n=[r[:] for r in m]
+        for y in range(3,N-3):
+            for x in range(3,N-3):
+                a=[m[j][i] for i,j in around(x,y)]
+                if m[y][x] not in a: n[y][x]=max(sorted(set(a)),key=a.count)
+        m=n
+    # towns on grass that can all be walked between; the one nearest the middle is the start (@)
+    g=[(x,y) for y in range(N) for x in range(N) if m[y][x]=='.']; g.sort(key=lambda p:math.dist(p,(C,C)))
+    s=g[0]; land=reach(m,s); m[s[1]][s[0]]='@'; towns=[s]; rnd.shuffle(g)
+    for p in g:
+        if len(towns)<TOWNS and p in land and all(math.dist(p,t)>APART for t in towns): towns.append(p); m[p[1]][p[0]]='T'
+    return m,towns,land
+if __name__=='__main__':
+    m,t,land=gen(int(sys.argv[1]) if len(sys.argv)>1 else 1)
+    open(os.path.join(R,'src','map.txt'),'w').write('\n'.join(''.join(r) for r in m)+'\n'); print(len(t),'towns;',len(land),'hexes to walk')

@@ -5,9 +5,9 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));sys.path.insert(0,
 import gengfx,genmusic,gensfx,genfont,gentown,genmon; from asm6809 import assemble,load
 gengfx.main(); genmusic.main(); gensfx.main(); genfont.main(); gentown.main(); genmon.main(); S_=os.path.join(R,'src','');O=os.path.join(R,'release','')
 mem,S,exe=assemble(load(S_+'hexmap.asm')); assert S['ramend']<0x5000 and S['sndend']<=0xF00 and S['ovlend']<0x7C00 and S['wclr']<0x7FF0
-# two parts: the main program, and towns and monsters at $6000
+# three parts: the main program; the packed map; and towns and monsters at $6000
 binf=b''; parts=[]
-for a,b in((0x0E00,0x5000),(0x6000,0x8000)):
+for a,b in((0x0E00,0x5000),(0x5000,0x6000),(0x6000,0x8000)):
     k=[x for x in mem if a<=x<b]; lo,hi=min(k),max(k); d=bytes(mem.get(x,0) for x in range(lo,hi+1)); parts.append((lo,hi))
     binf+=bytes([0,len(d)>>8,len(d)&255,lo>>8,lo&255])+d
 binf+=bytes([0xFF,0,0,exe>>8,exe&255])
@@ -22,4 +22,4 @@ last=n-256*(ns-1); e=b'HEXMAP  BIN'+bytes([2,0,g0,last>>8,last&255])+bytes(16)
 dsk[sec(17,3):sec(17,3)+32]=e; dsk[sec(17,2):sec(17,2)+256]=fat
 open(O+'HEXMAP.dsk','wb').write(dsk)
 json.dump(S,open(os.path.join(R,'test','sym.json'),'w'))
-print('main $%04X-$%04X, variables to $%04X (limit $5000); towns $%04X-$%04X (limit $7C00); file %d bytes'%(*parts[0],S['ramend'],*parts[1],len(binf)))
+print('main $%04X-$%04X, variables to $%04X (limit $5000); packed map $%04X-$%04X; towns and monsters $%04X-$%04X (limit $7C00); file %d bytes'%(*parts[0],S['ramend'],*parts[1],*parts[2],len(binf)))
