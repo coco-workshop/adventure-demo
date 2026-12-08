@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.11.1] - 2026-12-08
+
+### Added
+- `LOADM"HEXMAP"` starts the game by itself: no need for `EXEC`.
+
+### Changed
+- RESET starts BASIC afresh.
+
 ## [0.11.0] - 2026-12-08
 
 ### Added

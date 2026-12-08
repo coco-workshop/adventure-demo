@@ -106,11 +106,19 @@ OVWAIT  equ     12              frames per step when zoomed out
         org     $0E00
         include sound.asm
         org     $0F00
-start   jsr     LoadDat         the rest of the program, from disk,
+* LOADM starts this by itself: the last thing it loads is a jump to here
+* at PRHOOK, which BASIC calls when it's about to print OK. (EXEC, and the
+* boot track, come straight here)
+PRHOOK  equ     $0167
+start   lda     #$39            RTS: print as usual from now on
+        sta     PRHOOK
+        clr     $71             and RESET's to start BASIC afresh
+        jsr     LoadDat         the rest of the program, from disk,
         tsta                    while BASIC's still here to help
         beq     st_go
         ldx     #s_nodat-1      (or say what's wrong, and go back to it)
-        jmp     $B99C
+        jsr     $B99C
+        jmp     $AC73
 st_go   orcc    #$50            no interrupts: we own the machine
         lds     #$0E00
         sta     $FFDF           all RAM

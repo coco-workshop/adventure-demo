@@ -11,6 +11,7 @@ binf=b''; parts=[]
 for a,b in((0x0E00,0x5000),(0x5000,0x6000),(0x6000,0x8000)):
     k=[x for x in mem if a<=x<b]; lo,hi=min(k),max(k); d=bytes(mem.get(x,0) for x in range(lo,hi+1)); parts.append((lo,hi))
     binf+=bytes([0,len(d)>>8,len(d)&255,lo>>8,lo&255])+d
+binf+=bytes([0,0,3,S['PRHOOK']>>8,S['PRHOOK']&255,0x7E,exe>>8,exe&255])     # a hook, so that LOADM starts it
 binf+=bytes([0xFF,0,0,exe>>8,exe&255])
 assert all(any(lo<=x<=hi for lo,hi in parts) for x in mem)
 open(O+'HEXMAP.BIN','wb').write(binf)
