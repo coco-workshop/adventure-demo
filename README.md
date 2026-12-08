@@ -11,7 +11,6 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 ![A dungeon](docs/images/dungeon.png)
 ![An island](docs/images/island.png)
 ![A merchant](docs/images/merchant.png)
-![Night](docs/images/night.png)
 ![The island, partly explored](docs/images/fog.png)
 
 ## What it is
@@ -54,7 +53,7 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 - **Boats:** harbours sell a folding boat. With one, you can walk out onto the water, and fish there. Four islands are waiting.
 - **Shrines and treasures:** six of each, on the mainland and the islands. Each shrine raises a stat by 2, once, and makes you well.
 - **Merchants:** 1 step in 90, by day, you meet one, with rings and charms to sell.
-- **Day and night:** it's dark from 8 PM to 6 AM, and monsters that turn up then are worse.
+- **Night:** monsters that turn up between 8 PM and 6 AM are worse.
 - **Your hero:** you roll six stats at the start, four dice each less the lowest. 10 or 11 is average, and every 2 points above or below is worth +1 or -1 (the bonus).
 
   | Stat | Each bonus point gives |

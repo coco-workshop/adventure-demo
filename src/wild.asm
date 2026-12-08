@@ -18,10 +18,8 @@ ow_1    cmpb    inboat
         jsr     Unsprite
         jsr     Sprite
 ow_2    jsr     LightNow        has it got dark, or light?
-        cmpa    light
-        beq     ow_3
-        jsr     MapPal
-ow_3    lda     terr2
+        sta     light
+        lda     terr2
         cmpa    #T_SHRINE
         beq     ow_find
         cmpa    #T_CHEST

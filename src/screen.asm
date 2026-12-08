@@ -58,17 +58,11 @@ ln_2    inca
 ln_1    inca
 ln_x    rts
 
-* MapPal: the colours for the map, by day or night. Pal: the usual ones
+* MapPal: back to the map: note how light it is. Pal: the usual colours
 MapPal  bsr     LightNow
         sta     light
-        ldx     #duskpal
-        deca
-        beq     pa_go
-        ldx     #nightpal
-        deca
-        beq     pa_go
 Pal     ldx     #palette
-pa_go   ldu     #$FFB0
+        ldu     #$FFB0
 pa_lp   lda     ,x+
         sta     ,u+
         cmpu    #$FFC0

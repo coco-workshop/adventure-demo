@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.12.1] - 2026-12-08
+
+### Removed
+- The map's colours no longer change at dusk and by night, which was distracting.
+
 ## [0.12.0] - 2026-12-08
 
 ### Added
