@@ -1,0 +1,67 @@
+********************************************************************
+* Out of doors: boats, shrines, treasure, travellers and nightfall; and
+* casting spells
+********************************************************************
+* OutStep: we've stepped somewhere new
+OutStep ldd     pcol
+        jsr     HexAt
+        sta     terr2
+        clrb
+        cmpa    #2              on water: we're in the boat
+        bhs     ow_1
+        incb
+ow_1    cmpb    inboat
+        beq     ow_2
+        stb     inboat
+        ldx     #GSPR
+        jsr     CallG
+        jsr     Unsprite
+        jsr     Sprite
+ow_2    jsr     LightNow        has it got dark, or light?
+        cmpa    light
+        beq     ow_3
+        jsr     MapPal
+ow_3    lda     terr2
+        cmpa    #T_SHRINE
+        beq     ow_find
+        cmpa    #T_CHEST
+        beq     ow_find
+        cmpa    #2
+        blo     ow_x
+        cmpa    #T_TOWN
+        bhs     ow_x
+        tst     light           1 step in 90 by day, a travelling
+        bne     ow_x            merchant
+        lda     #90
+        jsr     Rnd
+        tsta
+        bne     ow_x
+        jsr     BarOff
+        ldx     #BMERCH
+        jsr     CallB
+        jmp     Leave
+ow_find jsr     BarOff
+        ldx     #GFIND
+        jsr     CallG
+        clr     terr
+        jmp     Redraw
+ow_x    rts
+
+* BookGo: the spellbook
+BookGo  jsr     BarOff
+        ldx     #GBOOK
+        jsr     CallG
+        pshs    a
+        jsr     Leave
+        puls    a
+        cmpa    #5
+        lbeq    GoHome
+        cmpa    #3
+        bne     ow_x
+        ldx     #FLIGHT         light
+        tst     under
+        lbne    gs_go
+        ldx     #s_lite
+        jmp     MsgUp
+s_lite  fcc     "IT'S A LITTLE BRIGHTER FOR A MOMENT."
+        fcb     0

@@ -1,0 +1,243 @@
+* --- Find: the shrine or treasure we've come to
+Find    ldx     #shrs
+        clr     gi
+fi_sh   ldd     pcol
+        cmpd    ,x
+        beq     Shrine
+        leax    2,x
+        inc     gi
+        cmpx    #shrs+2*NSHR
+        blo     fi_sh
+        ldx     #trez
+        clr     gi
+fi_tr   ldd     pcol
+        cmpd    ,x
+        lbeq    Trez
+        leax    4,x
+        inc     gi
+        cmpx    #trez+4*NTREZ
+        blo     fi_tr
+        rts
+
+* Shrine: the first time, 2 more on a stat, and you're made well
+Shrine  ldu     #shrart
+        jsr     Scene
+        lda     #118
+        jsr     Yell
+        ldx     #t_shr
+        jsr     PutStr
+        ldb     gi
+        lslb
+        ldx     #shrnam
+        abx
+        ldx     ,x
+        jsr     PutStr
+        lda     gi
+        jsr     GBit
+        ldx     #t_quie
+        bita    shr
+        bne     sr_say
+        ora     shr
+        sta     shr
+        ldx     #stats
+        ldb     gi
+        abx
+        lda     ,x
+        adda    #2
+        cmpa    #MAXST
+        bls     sr_1
+        lda     #MAXST
+sr_1    sta     ,x
+        jsr     Recalc
+        lda     hpmax
+        sta     hp
+        lda     mpmax
+        sta     mp
+        lda     #136
+        ldb     #1
+        jsr     GLine
+        ldb     gi
+        lslb
+        lslb
+        ldx     #stnam
+        abx
+        jsr     PutStr
+        ldx     #t_rise
+        jsr     PutStr
+        ldx     #t_well
+        lda     #146
+        bra     sr_2
+sr_say  lda     #136
+sr_2    pshs    x
+        ldb     #1
+        jsr     GLine
+        puls    x
+        jsr     PutStr
+gf_end  ldx     #t_spc
+        jsr     PutList
+        jsr     TnShow
+        lda     #FXCHIM
+        jsr     Sfx
+        jmp     SpcKey
+
+* Yell: text at row A, in yellow
+Yell    ldb     #1
+        jsr     GLine
+        lda     #$EE
+        sta     tclr
+        rts
+
+* Scene: you, outdoors, and picture U
+Scene   pshs    u
+        jsr     TnPage
+        ldd     #$3333
+        std     wclr
+        clra
+        ldb     #64
+        jsr     Fill
+        ldd     #$5555
+        std     wclr
+        lda     #64
+        ldb     #108
+        jsr     Fill
+        lda     #108
+        ldb     #LINES
+        jsr     Wipe
+        ldu     #sprdat
+        ldx     #TSCR+18*STRIDE+32
+        jsr     Big
+        puls    u
+        ldx     #TSCR+18*STRIDE+96
+        jmp     Big
+
+Trez    stx     gptr
+        ldu     #trzart
+        jsr     Scene
+        lda     #118
+        jsr     Yell
+        ldx     #t_trz
+        jsr     PutStr
+        lda     #136
+        ldb     #1
+        jsr     GLine
+        ldx     gptr
+        lda     2,x
+        bne     tz_item
+        clra
+        ldb     3,x
+        jsr     PutNum
+        ldx     #t_gold
+        jsr     PutStr
+        ldx     gptr
+        clra
+        ldb     3,x
+        addd    gold
+        jsr     Cap
+        std     gold
+        bra     tz_got
+tz_item lda     3,x
+        jsr     ItemX
+        ldx     ,x
+        jsr     PutStr
+        lda     #146
+        ldb     #1
+        jsr     GLine
+        ldx     gptr
+        lda     3,x
+        jsr     Give
+        ldx     #t_wear
+        tsta
+        beq     tz_say
+        ldx     #t_pack
+        deca
+        beq     tz_say
+        ldx     #t_full
+        jsr     PutStr
+        jmp     gf_end
+tz_say  jsr     PutStr
+tz_got  lda     gi
+        bsr     GBit
+        ora     trs
+        sta     trs
+        bsr     GSync
+        jmp     gf_end
+
+* GBit: A = bit number A
+GBit    ldu     #gbits
+        lda     a,u
+        rts
+gbits   fcb     1,2,4,8,16,32,64,128
+
+* GSync: put the treasures on the map, or not
+GSync   lda     ovlcur
+        pshs    a
+        lda     #MAPPG
+        sta     ovlcur
+        ldy     #trez
+        clr     gnum
+gy_lp   lda     gnum
+        bsr     GBit
+        ldb     #T_CHEST
+        bita    trs
+        beq     gy_1
+        ldb     #T_GRASS
+gy_1    stb     grow
+        ldd     ,y
+        jsr     HexAt
+        lda     hraw
+        anda    #$80
+        ora     grow
+        jsr     SetHex
+        leay    4,y
+        inc     gnum
+        cmpy    #trez+4*NTREZ
+        blo     gy_lp
+        puls    a
+        sta     ovlcur
+        rts
+
+* --- Spr: swap your picture for the one in the boat, or back
+Spr     ldx     #sprdat
+        ldu     #boatspr
+sx_lp   lda     ,x
+        ldb     ,u
+        sta     ,u+
+        stb     ,x+
+        cmpx    #sprdat+320
+        blo     sx_lp
+        rts
+
+shrnam  fdb     sn_0,sn_1,sn_2,sn_3,sn_4,sn_5
+sn_0    fcc     "MIGHT."
+        fcb     0
+sn_1    fcc     "GRACE."
+        fcb     0
+sn_2    fcc     "WITS."
+        fcb     0
+sn_3    fcc     "LIFE."
+        fcb     0
+sn_4    fcc     "WISDOM."
+        fcb     0
+sn_5    fcc     "CHARM."
+        fcb     0
+t_shr   fcc     "YOU COME TO THE SHRINE OF "
+        fcb     0
+t_rise  fcc     " GOES UP BY 2!"
+        fcb     0
+t_well  fcc     "YOUR WOUNDS CLOSE. MAGIC FILLS YOU."
+        fcb     0
+t_quie  fcc     "ALL IS STILL. ITS BLESSING IS SPENT."
+        fcb     0
+t_trz   fcc     "YOU FIND A FORGOTTEN TREASURE!"
+        fcb     0
+t_gold  fcc     " GOLD"
+        fcb     0
+t_wear  fcc     "YOU PUT IT ON."
+        fcb     0
+t_pack  fcc     "IT'S IN YOUR PACK."
+        fcb     0
+t_full  fcc     "YOUR PACK'S FULL. YOU LEAVE IT THERE."
+        fcb     0
+t_spc   fcb     186,1,$77
+        fcc     "PRESS SPACE"
+        fcb     0,255

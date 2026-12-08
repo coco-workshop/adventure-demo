@@ -34,6 +34,7 @@
 *        C F H     camp, eat, hunt
 *        J         journal
 *        X         search
+*        B         spellbook
 *        F1, ENTER a menu: save, load and so on
 *        ?         help
 *        K, L      save and load
@@ -62,11 +63,11 @@ BBATTLE equ     $6003
 BINTRO  equ     $6006
 BCAVE   equ     $6009
 BCAMP   equ     $600C
+BMERCH  equ     $600F
 BNKE    equ     BNKB+3          and into bank E: see banke.asm
 EINV    equ     $6000
 ESELL   equ     $6003
 EHERO   equ     $6006
-EHELP   equ     $6009
 BNKF    equ     BNKB+4          and into bank F: see bankf.asm
 FCHEST  equ     $6000
 FTALK   equ     $6003
@@ -78,6 +79,14 @@ FMENU   equ     $6012
 FSTEP   equ     $6015
 FLOOK   equ     $6018
 FTUNE   equ     $601B
+FLIGHT  equ     $601E
+BNKG    equ     BNKB+7          and into bank G: see bankg.asm
+GHELP   equ     $6000
+GCAST   equ     $6003
+GBOOK   equ     $6006
+GFIND   equ     $6009
+GSPR    equ     $600C
+GSYNC   equ     $600F
 OTHERS  equ     $7D00           monsters on the map we're not on
 UNDPG   equ     BNKB+5          2 pages: the dungeons' map
 RING    equ     43*24           rows before the screen buffer wraps
@@ -106,146 +115,7 @@ OVWAIT  equ     12              frames per step when zoomed out
         org     $0E00
         include sound.asm
         org     $0F00
-* LOADM starts this by itself: the last thing it loads is a jump to here
-* at PRHOOK, which BASIC calls when it's about to print OK. (EXEC comes
-* straight here)
-PRHOOK  equ     $0167
-start   lda     #$39            RTS: print as usual from now on
-        sta     PRHOOK
-        clr     $71             and RESET's to start BASIC afresh
-        jsr     LoadDat         the rest of the program, from disk,
-        tsta                    while BASIC's still here to help
-        beq     st_go
-        ldx     #s_nodat-1      (or say what's wrong, and go back to it)
-        jsr     $B99C
-        jmp     $AC73
-st_go   orcc    #$50            no interrupts: we own the machine
-        lds     #$0E00
-        sta     $FFDF           all RAM
-        lda     #$0E            direct page: the music player's
-        tfr     a,dp
-        sta     $FFD9           1.79 MHz
-
-        clr     $FF01           PIA 0: rows in, columns out
-        clr     $FF03
-        clr     $FF00
-        lda     #$FF
-        sta     $FF02
-        lda     #$34
-        sta     $FF01
-        sta     $FF03
-
-        lda     #$30            PIA 1: 6-bit DAC out, for the joystick
-        sta     $FF21
-        lda     #$FC
-        sta     $FF20
-        lda     #$34
-        sta     $FF21
-        sta     $FF23           (sound off)
-        clr     joyon
-        clr     bumped
-        clr     baron
-        clr     barcnt
-        ldx     #0
-        stx     barmsg
-        ldd     #1              the player's beginnings
-        std     day
-        lda     #8
-        sta     hour
-        ldd     #50
-        std     gold
-        clr     potions
-        ldx     #gear
-st_gear clr     ,x+             just a knife
-        cmpx    #gear+NGEAR
-        blo     st_gear
-        lda     #I_KNIFE
-        sta     gear+4
-        clr     quest
-        ldx     #sq             (and opened, under)
-st_sq   clr     ,x+
-        cmpx    #under
-        bls     st_sq
-        clr     terr
-        ldd     #0
-        std     tknow
-        sta     tknow+2
-        clr     hunger
-        clr     barfood
-        lda     #3
-        sta     rations
-        ldd     #0
-        std     hunted
-        clr     qmark
-        lda     #1
-        sta     level
-        ldd     #0
-        std     xp
-        ldd     #MAPPG*256+OVLPG
-        std     ovlcur
-        clr     jwake
-        lda     #$FF            start with coarse scrolling ($00 for
-        sta     coarse          smooth)
-
-        ldx     #$FFB0          all black until the map is drawn
-st_blk  clr     ,x+
-        cmpx    #$FFC0
-        blo     st_blk
-        lda     #$4C            CoCo 3 mode, MMU on
-        sta     $FF90
-        clr     $FF91           MMU task 0
-        clr     $FF92
-        clr     $FF93
-        lda     #$39            our own RAM at $2000-$7FFF
-        sta     $FFA1
-        inca
-        sta     $FFA2
-        inca
-        sta     $FFA3
-        lda     #$80            graphics, 1 line per row
-        sta     $FF98
-        lda     #$3E            200 lines, 160 bytes, 16 colours
-        sta     $FF99
-        clr     $FF9A           border
-        clr     $FF9B           video in the first 512K
-        clr     $FF9C           (vertical scroll is by start address)
-
-        lda     #STARTC         put the player on the map
-        sta     pcol
-        ldb     #STARTR
-        stb     prow
-        jsr     HexPos
-        std     py
-        stx     px
-        lda     #$FF            nothing drawn yet: an empty window
-        sta     oc0
-        clr     oc1
-        clr     spron
-        lda     #1
-        sta     idle
-        ldd     $0112           BASIC's timer, to start the random
-        orb     #1              numbers off
-        std     seed
-        jsr     LoadMap
-        jsr     OvInit
-        jsr     FogInit
-        jsr     Reveal
-        jsr     MonInit
-        jsr     LoadUnd         the dungeons, and what's in them
-        jsr     Swap
-        jsr     MonIniU
-        jsr     Swap
-        ldx     #FSYNC
-        jsr     CallF
-        jsr     CalcCam
-        jsr     DrawNew
-        jsr     Show
-        jsr     Pal
-        clr     antick
-        clr     anoff
-        clr     anoff2
-
-        lda     #255
+Begin   lda     #255
         sta     tune
         jsr     TuneHere
         jsr     SndInit
@@ -260,9 +130,7 @@ main    ldx     fight           a monster?
         beq     mn_peac
         jsr     Fight
         jmp     mn_idle
-mn_peac tst     under           a new place in a dungeon?
-        beq     mn_up
-        ldd     pcol
+mn_peac ldd     pcol            a new place?
         cmpd    lastp
         beq     mn_up
         std     lastp
@@ -382,8 +250,14 @@ mv_ev   ldb     dir2
         bra     mv_no
 mv_mon  ldx     #passtab
         tst     a,x
+        bne     mv_go
+        cmpa    #2              water: if we've a boat
+        bhs     mv_blk
+        tst     boat
         beq     mv_blk
-        ldd     ncol
+        tst     under
+        bne     mv_blk
+mv_go   ldd     ncol
         std     pcol            (and prow)
         clr     bumped
         jsr     TerSfx          footstep
@@ -743,7 +617,9 @@ LoadUnd lda     #UNDPG
         jsr     Unpack
         jmp     bk_back
 
-* CallB, CallE, CallF: call X in bank B, E or F. (A comes back)
+* CallB, CallE, CallF, CallG: call X in bank B, E, F or G. (A comes back)
+CallG   ldb     #BNKG
+        bra     cl_go
 CallF   ldb     #BNKF
         bra     cl_go
 CallE   ldb     #BNKE
@@ -1504,7 +1380,11 @@ sq      rmb     8               side quests, and chests: see bankf.asm
 opened  rmb     3
 tgone   rmb     3               traps set off or disarmed,
 doors   rmb     1               and secret doors found
+boat    rmb     1               got a boat?
+shr     rmb     1               shrines visited, and treasures found
+trs     rmb     1
 under   rmb     1               in a dungeon?
+mp      rmb     1               magic
 gear    rmb     NGEAR           things worn, then those in the pack
 statend rmb     1
 estat   rmb     6               stats, with what's worn
@@ -1525,10 +1405,14 @@ gvid    rmb     1
 gvty    rmb     1
 wclr    rmb     2
 dstep   rmb     1
+mpmax   rmb     1
+spdmg   rmb     1
+inboat  rmb     1
+light   rmb     1               0 day, 1 dusk or dawn, 2 night
 tune    rmb     1               which tune it is,
 tunebuf rmb     TUNELEN         and the notes
 tknow   rmb     3               traps spotted
-lastp   rmb     2               where we were last in a dungeon
+lastp   rmb     2               where we were last
 chgn    rmb     1               hexes that need drawing
 chg     rmb     16
 anpic   rmb     1               picture whose colours change, or 255
@@ -1575,4 +1459,5 @@ ramend  rmb     1
         include save.asm
         include mon.asm
         include mapz.asm
+        include once.asm
         end     start

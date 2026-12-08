@@ -9,6 +9,9 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 ![The inventory](docs/images/inventory.png)
 ![Camping](docs/images/camp.png)
 ![A dungeon](docs/images/dungeon.png)
+![An island](docs/images/island.png)
+![A merchant](docs/images/merchant.png)
+![Night](docs/images/night.png)
 ![The island, partly explored](docs/images/fog.png)
 
 ## What it is
@@ -18,7 +21,7 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 - **The island:** 128×128 hexes, sea included, of sand, grass, forest, hills, mountains and water. Water can't be crossed. Mountains take 5 hours, hills 3, sand and forest 2, grass and towns 1. In the mountains, 1 time in 4 you slip and lose a point of health.
 - **Fog of war:** the zoomed-out map shows only what you have seen.
 - **Towns:** twenty: villages, harbours and hill forts. Rest at the inn (restores health, with supper, and sleeps until 8 AM), shop, or hear which way another town lies. All sell potions; villages have simple gear, harbours cloaks, boots and charms, and forts the best weapons and armor.
-- **Monsters:** 72 at a time, and 30 in the dungeons. They act when you take a step; those nearby chase you, and dead ones are replaced in time. They keep out of towns.
+- **Monsters:** 70 at a time, and 30 in the dungeons. They act when you take a step; those nearby chase you, and dead ones are replaced in time. They keep out of towns.
 
   | Monster | Found in | Health | Hits for | Gold | Experience |
   |---|---|---|---|---|---|
@@ -38,6 +41,20 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 - **Side quests:** eight, from townsfolk who need wolves slain, letters carried or treasures found. **J** shows your journal.
 - **Dungeons:** an old mine, a crypt, a spider den, a goblin warren and the dragon's lair. Press Space to go in, and at the way out to leave. Each has chests, one of them well guarded, and monsters that don't come back. Time passes slowly: an hour every 4 steps.
 - **Traps and secret doors:** you may spot a trap (40%) or secret door (20%) next to you as you go, or search (**X**) for those within 2 hexes (70% and 65%); WIS helps you notice them and INT search. Stepping on a trap you've spotted tries to disarm it (65%), and on one you haven't, to jump clear (35%), both helped by DEX. Otherwise it costs you 2-9 health, though never your last. Secret doors lead to rooms you can't otherwise see.
+- **Magic:** you have 4 magic, and 2 more for each level and each point of INT bonus. An inn restores it all, and camping half.
+
+  | Spell | Level | Magic | What it does |
+  |---|---|---|---|
+  | Heal | 1 | 3 | restores 8 health, and more by level and WIS |
+  | Fireball | 2 | 4 | 6-15 damage, and more by level and INT (in battle) |
+  | Light | 3 | 2 | finds traps and secret doors within 4 hexes |
+  | Freeze | 4 | 5 | a monster misses two turns (in battle) |
+  | Teleport Home | 5 | 8 | takes you to Millbrook |
+
+- **Boats:** harbours sell a folding boat. With one, you can walk out onto the water, and fish there. Four islands are waiting.
+- **Shrines and treasures:** six of each, on the mainland and the islands. Each shrine raises a stat by 2, once, and makes you well.
+- **Merchants:** 1 step in 90, by day, you meet one, with rings and charms to sell.
+- **Day and night:** it's dark from 8 PM to 6 AM, and monsters that turn up then are worse.
 - **Your hero:** you roll six stats at the start, four dice each less the lowest. 10 or 11 is average, and every 2 points above or below is worth +1 or -1 (the bonus).
 
   | Stat | Each bonus point gives |
@@ -49,13 +66,13 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
   | WIS | 2 more health from a potion (10 to begin with), better hunting and safer camping |
   | CHA | 5% off in shops |
 
-- **Gear:** ten slots (a ring on each hand, gloves, helmet, left weapon, right weapon or shield, armor, boots, necklace and cloak) and a pack of fifteen. 30 things to find or buy, listed in [tools/genitems.py](tools/genitems.py). Each point of defense makes monsters 5% less likely to hit, and each of armor takes 1 off a hit. A weapon in the right hand adds half its least damage. Shops buy things at half price.
+- **Gear:** ten slots (a ring on each hand, gloves, helmet, left weapon, right weapon or shield, armor, boots, necklace and cloak) and a pack of fifteen. 34 things to find or buy, listed in [tools/genitems.py](tools/genitems.py). Each point of defense makes monsters 5% less likely to hit, and each of armor takes 1 off a hit. A weapon in the right hand adds half its least damage. Shops buy things at half price.
 - **Food:** carry up to 20 rations, sold everywhere. Eat at least once a day: after 24 hours you're hungry, and camping does you no good; after 48 you're starving, and each step costs a point of health, though never your last. A meal also restores 2 health.
 - **Hunting and foraging:** takes 4 hours, once in each place. Forest is easiest, then grass, sand and hills, with mountains hardest, and WIS helps. Done well, it's two rations. 1 time in 8, something hunts you instead.
 - **Camping:** 8 hours' sleep, anywhere but a town or a way into a dungeon. With a ration for supper, it restores half your health; without, a quarter. There's a 25% chance of being attacked in the night, or 40% in forest, hills and mountains, less 5% for each point of WIS bonus.
-- **Battles:** with no bonuses you hit 75% of the time and monsters 65%, though never less than 20%. Running away works 60% of the time, but never from the dragon, which is also better at hitting. 1 monster in 5 may have treasure, except wolves. If you lose, you wake in Millbrook next morning with half your gold.
+- **Battles:** with no bonuses you hit 75% of the time and monsters 65%, though never less than 20%. Running away works 60% of the time, but never from the dragon, which is also better at hitting. 1 time in 3, when they hit, spiders poison you (1 health a turn for the rest of the battle), bandits steal 8 gold, ogres hit twice as hard, and the dragon breathes fire, which armor can't stop. Trolls heal 1 health a turn. 1 monster in 5 may have treasure, except wolves. If you lose, you wake in Millbrook next morning with half your gold.
 - **Levels:** ten. You need 10, 25, 45, 75, 115, 165, 225, 300 and 400 experience for levels 2 to 10. Each adds 4 health. Even levels let you raise a stat by 1, and odd ones add 1 to your damage. Monsters met later are tougher as you go up.
-- **Sound:** two-voice music (one tune outdoors, and others for towns, dungeons and camping) and eight effects, played through the DAC from the GIME's timer interrupt.
+- **Sound:** two-voice music (one tune outdoors, and others for towns, dungeons, camping and battles) and eight effects, played through the DAC from the GIME's timer interrupt.
 - **Saved games:** one, in `HEXMAP.SAV` on the game disk. Your position, stats and belongings are saved, the monsters, and what you have explored.
 
 ## Running it
@@ -83,6 +100,7 @@ On a CoCoSDC, first type `DRIVE 0,"HEXMAP.DSK"`. RESET quits the game and starts
 | F | eat |
 | H | hunt or forage |
 | X | search, in a dungeon |
+| B | spellbook |
 | J | journal |
 | F1 or Enter | menu: save, load, help, journal, music and scrolling |
 | ? | help |
@@ -109,14 +127,15 @@ The right joystick also walks, once you have pressed its button, which zooms too
   | Where | What |
   |---|---|
   | `$0E00-$4FFF` | main program, starting with the music player in its own direct page |
-  | `$5000-$5FFF` | the packed map when loaded; then wave tables, built at the start |
-  | `$6000-$7FFF` | monsters, fog, saving and loading; or bank B, E or F |
+  | `$5000-$5FFF` | the packed map and start-up code when loaded; then wave tables |
+  | `$6000-$7FFF` | monsters, fog, saving and loading; or bank B, E, F or G |
   | pages `$00-$27` | the map's screen |
   | page `$28` | bank B: towns, battles and camping |
   | pages `$29-$2A` | packed pictures and dungeons, and monsters drawn in battle |
-  | page `$2B` | bank E: the inventory, rolling your hero, and help |
+  | page `$2B` | bank E: the inventory, and rolling your hero |
   | page `$2C` | bank F: chests, traps, side quests, the journal, the menu and the tunes |
   | pages `$2D-$2E` | the dungeons, all on one 128x128 map |
+  | page `$2F` | bank G: magic, shrines, treasures and help |
   | pages `$30-$31` | the map |
   | pages `$32-$35` | the zoomed-out map |
   | page `$36` | the status bar's work space |
@@ -142,11 +161,12 @@ python3 test/walk.py                  # random walks, checking the screens
 | towns | [tools/gentown.py](tools/gentown.py) (pictures and names); prices, the quest and text: [src/town.asm](src/town.asm) |
 | things to own, shops and treasure | [tools/genitems.py](tools/genitems.py) |
 | dungeons and side quests | [tools/gendung.py](tools/gendung.py); traps and searching: [src/bankf.asm](src/bankf.asm) |
+| spells | [src/magic.asm](src/magic.asm) |
 | what stats do | [src/hero.asm](src/hero.asm) |
 | levels | `xptab` in [src/status.asm](src/status.asm), and [src/battle.asm](src/battle.asm) |
 | music and effects | [tools/genmusic.py](tools/genmusic.py) and [tools/gensfx.py](tools/gensfx.py) |
 
-In `map.txt`: `~` deep water, `-` shallows, `s` sand, `.` grass, `f` forest, `h` hills, `m` mountain, `T` town, `@` the town you start in, `W` the warden's town, `C` the dragon's lair, `1` to `4` the other dungeons (one each of those). The edge must be water.
+In `map.txt`: `~` deep water, `-` shallows, `s` sand, `.` grass, `f` forest, `h` hills, `m` mountain, `T` town, `@` the town you start in, `W` the warden's town, `C` the dragon's lair, `1` to `4` the other dungeons (one each of those), `+` a shrine, `X` a treasure (six each). The edge must be water.
 
 The `.asm` files that say "Generated" at the top are rewritten by every build.
 

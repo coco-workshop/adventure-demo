@@ -1,12 +1,11 @@
 ********************************************************************
-* Bank E: the inventory, rolling a new hero, and help. Like bank B, it's a
+* Bank E: the inventory, and rolling a new hero. Like bank B, it's a
 * separate assembly, run at $6000. See CallE in hexmap.asm.
 ********************************************************************
         org     $6000
         jmp     Inv             EINV
         jmp     Sell            ESELL
         jmp     NewHero         EHERO
-        jmp     Help            EHELP
 
 ROW1    equ     12              pixel row of the first boxes
 PITCH   equ     26              rows from each to the next
@@ -409,7 +408,7 @@ pn_st   lda     dcol
         jsr     TextAt
         ldb     level
         jsr     PutB
-        lda     #ROW1+73        XP n/n
+        lda     #ROW1+72        XP n/n
         ldb     #4
         jsr     TextAt
         ldd     xp
@@ -425,7 +424,7 @@ pn_st   lda     dcol
         ldd     a,x
         jsr     PutNum
 pn_top  jsr     Gap
-        lda     #ROW1+82        HP n/n
+        lda     #ROW1+80        HP n/n
         ldb     #4
         jsr     TextAt
         clra
@@ -435,24 +434,34 @@ pn_top  jsr     Gap
         jsr     PutCh
         ldb     hpmax
         jsr     PutB
-        lda     #ROW1+91        GOLD
+        lda     #ROW1+88        MP n/n
+        ldb     #4
+        jsr     TextAt
+        clra
+        ldb     mp
+        jsr     PutNum
+        lda     #$2F
+        jsr     PutCh
+        ldb     mpmax
+        jsr     PutB
+        lda     #ROW1+96        GOLD
         ldb     #6
         jsr     TextAt
         ldd     gold
         jsr     PutNum
         jsr     Gap
-        lda     #ROW1+100       POTIONS
+        lda     #ROW1+104       POTIONS
         ldb     #9
         jsr     TextAt
         ldb     potions
         clra
         jsr     PutNum
-        lda     #ROW1+109       RATIONS
+        lda     #ROW1+112       RATIONS
         ldb     #9
         jsr     TextAt
         ldb     rations
         jsr     PutB
-        lda     #ROW1+118       HITS n-n
+        lda     #ROW1+120       HITS n-n
         ldb     #6
         jsr     TextAt
         lda     wmin
@@ -472,7 +481,7 @@ pn_1    tfr     a,b
         lda     #1
 pn_2    tfr     a,b
         jsr     PutB
-        lda     #ROW1+127       DEFENSE, as it counts
+        lda     #ROW1+128       DEFENSE, as it counts
         ldb     #9
         jsr     TextAt
         lda     mthr
@@ -719,32 +728,9 @@ nh_key  jsr     InvKey
         jsr     Recalc
         lda     hpmax
         sta     hp
+        lda     mpmax
+        sta     mp
         rts
-
-* --- Help: three pages of it
-Help    jsr     TnPage
-        ldx     #t_hlp1
-        bsr     hl_pg
-        ldx     #t_hlp2
-        bsr     hl_pg
-        ldx     #t_hlp3
-        bsr     hl_pg
-        rts
-hl_pg   pshs    x
-        jsr     WaitV
-        clra
-        ldb     #LINES
-        jsr     Wipe
-        puls    x
-        jsr     PutList
-        jsr     TnShow
-hl_key  jsr     InvKey
-        cmpa    #4              SPACE: the next
-        beq     hl_x
-        cmpa    #9              I: no more
-        bne     hl_key
-        puls    x               (skip the rest)
-hl_x    rts
 
 * InvKey: wait for all keys up, then for one of keytab's. A = which
 InvKey  jsr     WaitV
@@ -795,19 +781,21 @@ t_inv   fcb     1,2,$77
         fcb     0,255
 t_panl  fcb     ROW1+64,1,$CC
         fcc     "LEVEL"
-        fcb     0,ROW1+73,1,$CC
+        fcb     0,ROW1+72,1,$CC
         fcc     "XP"
-        fcb     0,ROW1+82,1,$CC
+        fcb     0,ROW1+80,1,$CC
         fcc     "HP"
-        fcb     0,ROW1+91,1,$CC
+        fcb     0,ROW1+88,1,$CC
+        fcc     "MP"
+        fcb     0,ROW1+96,1,$CC
         fcc     "GOLD"
-        fcb     0,ROW1+100,1,$CC
+        fcb     0,ROW1+104,1,$CC
         fcc     "POTIONS"
-        fcb     0,ROW1+109,1,$CC
+        fcb     0,ROW1+112,1,$CC
         fcc     "RATIONS"
-        fcb     0,ROW1+118,1,$CC
+        fcb     0,ROW1+120,1,$CC
         fcc     "HITS"
-        fcb     0,ROW1+127,1,$CC
+        fcb     0,ROW1+128,1,$CC
         fcc     "DEFENSE"
         fcb     0,ROW1+136,1,$CC
         fcc     "ARMOR"
@@ -903,153 +891,6 @@ t_roll  fcb     12,13,$EE
         fcc     "R: ROLL AGAIN     SPACE: BEGIN"
         fcb     0,186,1,$77
         fcc     "FOR HELP, PRESS ? ON THE MAP."
-        fcb     0,255
-t_hlp1  fcb     4,12,$EE
-        fcc     "HELP: YOUR KEYS"
-        fcb     0,20,1,$77
-        fcc     "QWE ASD"
-        fcb     0,20,11,$CC
-        fcc     "WALK. ARROWS WORK TOO"
-        fcb     0,31,1,$77
-        fcc     "SPACE"
-        fcb     0,31,11,$CC
-        fcc     "ENTER A TOWN, CAVE OR DUNGEON"
-        fcb     0,42,1,$77
-        fcc     "I"
-        fcb     0,42,11,$CC
-        fcc     "INVENTORY AND STATS"
-        fcb     0,53,1,$77
-        fcc     "J"
-        fcb     0,53,11,$CC
-        fcc     "JOURNAL OF YOUR QUESTS"
-        fcb     0,64,1,$77
-        fcc     "H"
-        fcb     0,64,11,$CC
-        fcc     "HUNT OR FORAGE FOR FOOD"
-        fcb     0,75,1,$77
-        fcc     "F"
-        fcb     0,75,11,$CC
-        fcc     "EAT A RATION"
-        fcb     0,86,1,$77
-        fcc     "C"
-        fcb     0,86,11,$CC
-        fcc     "CAMP AND REST"
-        fcb     0,97,1,$77
-        fcc     "M OR Z"
-        fcb     0,97,11,$CC
-        fcc     "SEE THE WHOLE MAP"
-        fcb     0,108,1,$77
-        fcc     "K"
-        fcb     0,108,11,$CC
-        fcc     "SAVE YOUR GAME"
-        fcb     0,119,1,$77
-        fcc     "L"
-        fcb     0,119,11,$CC
-        fcc     "LOAD YOUR SAVED GAME"
-        fcb     0,130,1,$77
-        fcc     "N"
-        fcb     0,130,11,$CC
-        fcc     "MUSIC ON OR OFF"
-        fcb     0,141,1,$77
-        fcc     "T"
-        fcb     0,141,11,$CC
-        fcc     "SMOOTH SCROLLING ON OR OFF"
-        fcb     0,152,1,$77
-        fcc     "F1"
-        fcb     0,152,11,$CC
-        fcc     "MENU, OR ENTER. ?: THIS HELP"
-        fcb     0,163,1,$77
-        fcc     "X"
-        fcb     0,163,11,$CC
-        fcc     "SEARCH, IN A DUNGEON"
-        fcb     0,177,1,$CC
-        fcc     "TO FIGHT, WALK INTO A MONSTER."
-        fcb     0,188,1,$77
-        fcc     "SPACE: MORE     I: DONE"
-        fcb     0,255
-t_hlp2  fcb     4,11,$EE
-        fcc     "HELP: YOUR GEAR"
-        fcb     0,22,1,$CC
-        fcc     "PRESS I ON THE MAP, THEN:"
-        fcb     0,37,1,$77
-        fcc     "ARROWS"
-        fcb     0,37,11,$CC
-        fcc     "CHOOSE SOMETHING"
-        fcb     0,49,1,$77
-        fcc     "SPACE"
-        fcb     0,49,11,$CC
-        fcc     "PUT IT ON, OR TAKE IT OFF"
-        fcb     0,61,1,$77
-        fcc     "R"
-        fcb     0,61,11,$CC
-        fcc     "PUT IT IN YOUR RIGHT HAND"
-        fcb     0,73,1,$77
-        fcc     "X"
-        fcb     0,73,11,$CC
-        fcc     "DROP IT, FOR GOOD"
-        fcb     0,85,1,$77
-        fcc     "P, E"
-        fcb     0,85,11,$CC
-        fcc     "DRINK A POTION, EAT"
-        fcb     0,97,1,$77
-        fcc     "I"
-        fcb     0,97,11,$CC
-        fcc     "BACK TO THE MAP"
-        fcb     0,116,1,$CC
-        fcc     "NEW THINGS GO STRAIGHT ON IF YOU HAVE"
-        fcb     0,126,1,$CC
-        fcc     "NOTHING THERE, OR ELSE IN YOUR PACK."
-        fcb     0,141,1,$CC
-        fcc     "DEFENSE: MONSTERS MISS YOU MORE."
-        fcb     0,151,1,$CC
-        fcc     "ARMOR: THEY HURT YOU LESS."
-        fcb     0,166,1,$CC
-        fcc     "YOUR QUEST IS SHOWN THERE, TOO."
-        fcb     0,188,1,$77
-        fcc     "SPACE: MORE     I: DONE"
-        fcb     0,255
-t_hlp3  fcb     4,10,$EE
-        fcc     "HELP: STAYING ALIVE"
-        fcb     0,22,1,$CC
-        fcc     "EAT EVERY DAY. THE BOTTOM LEFT OF THE"
-        fcb     0,32,1,$CC
-        fcc     "MAP SAYS IF YOU ARE HUNGRY. STARVING"
-        fcb     0,42,1,$CC
-        fcc     "COSTS YOU HEALTH."
-        fcb     0,57,1,$CC
-        fcc     "CAMPING USES A RATION, AND HEALS HALF"
-        fcb     0,67,1,$CC
-        fcc     "YOUR HEALTH. AN INN HEALS IT ALL."
-        fcb     0,82,1,$CC
-        fcc     "WATCH OUT: MONSTERS MAY FIND YOU WHEN"
-        fcb     0,92,1,$CC
-        fcc     "YOU CAMP OR HUNT."
-        fcb     0,110,1,$77
-        fcc     "STR"
-        fcb     0,110,6,$CC
-        fcc     "HIT HARDER"
-        fcb     0,121,1,$77
-        fcc     "DEX"
-        fcb     0,121,6,$CC
-        fcc     "HIT, DODGE AND FLEE"
-        fcb     0,132,1,$77
-        fcc     "INT"
-        fcb     0,132,6,$CC
-        fcc     "CRITICAL HITS"
-        fcb     0,143,1,$77
-        fcc     "CON"
-        fcb     0,143,6,$CC
-        fcc     "MORE HEALTH"
-        fcb     0,154,1,$77
-        fcc     "WIS"
-        fcb     0,154,6,$CC
-        fcc     "POTIONS, HUNTING, SAFER CAMPS"
-        fcb     0,165,1,$77
-        fcc     "CHA"
-        fcb     0,165,6,$CC
-        fcc     "LOWER PRICES"
-        fcb     0,188,1,$77
-        fcc     "SPACE: DONE"
         fcb     0,255
         include icons.asm
 

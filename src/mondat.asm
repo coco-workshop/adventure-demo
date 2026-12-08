@@ -14,6 +14,7 @@ mhome
         fcb     4,2,3,6
         fcb     0,0,0,0
         fcb     4,2,3,6
+        fcb     0,0,0,0
 * pictures, laid out like the player (sprdat)
 monart
 * wolf

@@ -61,6 +61,23 @@ def gen(seed):
     for ch,ter,lo,hi in(('3','f',10,20),('2','.',16,32),('4','h',20,60),('1','h',20,60)):
         o=[(x,y) for (x,y) in sorted(land) if m[y][x]==ter and near((x,y),ter,1)>=6 and lo<=math.dist((x,y),s)<=hi and all(math.dist((x,y),t)>4 for t in towns) and all(math.dist((x,y),a)>18 for a in at)]
         p=rr.choice(o); at.append(p); m[p[1]][p[0]]=ch
+    # four little islands out at sea, for those with a boat; shrines (+) and treasures (X), there and on the mainland
+    def ring(p,k):
+        f={p}
+        for _ in range(k): f|={q for a in f for q in around(*a) if 0<=q[0]<N and 0<=q[1]<N}
+        return f
+    sea=[(x,y) for y in range(9,N-9) for x in range(9,N-9) if all(m[j][i] in '~-' for i,j in ring((x,y),4))]; isl=[]
+    while len(isl)<4:
+        p=max(sea,key=lambda q:min([math.dist(q,i) for i in isl]+[rr.random()*9+20])); sea.remove(p)
+        if all(math.dist(p,i)>12 for i in isl): isl.append(p)
+    for k,p in enumerate(isl):
+        for x,y in ring(p,3): m[y][x]='-'
+        for x,y in ring(p,2): m[y][x]='s' if rr.random()<.8 else '-'
+        for x,y in ring(p,1): m[y][x]=rr.choice('.f')
+        q=around(*p)[rr.randrange(6)]; m[q[1]][q[0]]='X'; m[p[1]][p[0]]='+' if k<3 else 'f'
+    spots=[q for q in sorted(land) if m[q[1]][q[0]] in 'fmh' and all(math.dist(q,t)>6 for t in towns) and all(math.dist(q,a)>6 for a in at)]; got=[]
+    for ch in '+++XX':
+        p=max(rr.sample(spots,60),key=lambda q:min([math.dist(q,g) for g in got]+[math.dist(q,s)])); got.append(p); m[p[1]][p[0]]=ch
     return m,towns,land
 if __name__=='__main__':
     m,t,land=gen(int(sys.argv[1]) if len(sys.argv)>1 else 1)

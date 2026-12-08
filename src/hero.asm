@@ -88,7 +88,17 @@ rc_mod  lda     ,x+
         cmpa    hp
         bhs     rc_hp
         sta     hp
-rc_hp   lda     level           STR, and every second level: damage
+rc_hp   lda     smod+2          INT: 2 magic, and 2 each level
+        adda    level
+        lsla
+        adda    #4
+        bgt     rc_mp
+        lda     #2
+rc_mp   sta     mpmax
+        cmpa    mp
+        bhs     rc_st
+        sta     mp
+rc_st   lda     level           STR, and every second level: damage
         deca
         lsra
         adda    poff

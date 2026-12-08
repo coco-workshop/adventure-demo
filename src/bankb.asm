@@ -10,6 +10,7 @@
         jmp     Intro           BINTRO
         jmp     CaveIn          BCAVE
         jmp     Camp            BCAMP
+        jmp     Merch           BMERCH
         include town.asm
         include battle.asm
         include campb.asm
@@ -34,3 +35,9 @@ fsnd    rmb     1
 newlev  rmb     1
 oldlev  rmb     1
 supper  rmb     1
+frozen  rmb     1
+poison  rmb     1
+spell   rmb     1
+mlook   rmb     1
+mverb   rmb     2
+merch   rmb     1

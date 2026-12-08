@@ -31,6 +31,10 @@ CampKey lda     #$FE            X
         jsr     KeyCol
         anda    #1
         bne     EatKey
+        lda     #$FB            B
+        jsr     KeyCol
+        anda    #1
+        lbne    BookGo
         lda     #$F7            C
         jsr     KeyCol
         anda    #1
@@ -59,7 +63,7 @@ EatKey  jsr     Eat
         beq     MsgFood
         ldx     #s_nofd
         deca
-        beq     MsgUp
+        lbeq    MsgUp
         ldx     #s_nohg
 MsgUp   jsr     Msg             message X, and wait for the key to be
         jmp     KeyUp           let go
@@ -74,6 +78,9 @@ MsgFood pshs    x               the same, with how much food there is
 CampGo  jsr     Wild
         ldx     #s_inn
         bcs     MsgUp
+        lda     terr2
+        cmpa    #2
+        blo     MsgUp
         ldx     #s_ask
         jsr     Ask
         bne     cg_no
@@ -111,19 +118,22 @@ Hunt    bsr     Wild
         ldx     #s_not
         bcs     MsgUp
         incb
-        beq     MsgUp
+        lbeq    MsgUp
         ldx     #s_over
         ldd     pcol
         cmpd    hunted
-        beq     MsgUp
+        lbeq    MsgUp
         std     hunted
         lda     #HUNTHRS
         jsr     AddHrs
+        lda     terr2           (nothing hunts you at sea)
+        cmpa    #2
+        blo     hu_try
         lda     #8
         jsr     Rnd
         tsta
         beq     hu_bad
-        lda     #20
+hu_try  lda     #20
         jsr     Rnd
         adda    smod+4
         bmi     hu_none
@@ -167,8 +177,10 @@ hu_wt   jsr     WaitV
 * the tiles' (see gengfx.py): water, shallows, sand, grass, forest,
 * hills, mountains, town, cave; rock, dungeon and chest. (You can camp
 * where it's 255, but not hunt)
-finds   fcb     0,0,10,9,6,10,15,0,0,0,255,255,255
-findtab fdb     0,0,s_clam,s_rab,s_nuts,s_goat,s_bird,0,0
+finds   fcb     7,7,10,9,6,10,15,0,0,0,255,255,255,0
+findtab fdb     s_fish,s_fish,s_clam,s_rab,s_nuts,s_goat,s_bird,0,0
+s_fish  fcc     "YOU CATCH SOME FISH."
+        fcb     0
 s_clam  fcc     "YOU DIG UP SOME CLAMS."
         fcb     0
 s_rab   fcc     "YOU SNARE A RABBIT."

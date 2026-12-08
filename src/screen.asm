@@ -37,14 +37,38 @@ TnShow  jsr     WaitV
         bsr     an_pic          with its changing colours
         lbmi    an_x
         lda     anoff
-        bsr     an_set
+        jsr     an_set
         leax    6,x
         lda     anoff2
         bra     an_set
 
-* Pal: the usual colours
+* LightNow: A = how light it is (see light)
+LightNow clra
+        tst     under
+        bne     ln_x
+        ldb     hour
+        cmpb    #6
+        blo     ln_2
+        beq     ln_1
+        cmpb    #18
+        blo     ln_x
+        cmpb    #20
+        blo     ln_1
+ln_2    inca
+ln_1    inca
+ln_x    rts
+
+* MapPal: the colours for the map, by day or night. Pal: the usual ones
+MapPal  bsr     LightNow
+        sta     light
+        ldx     #duskpal
+        deca
+        beq     pa_go
+        ldx     #nightpal
+        deca
+        beq     pa_go
 Pal     ldx     #palette
-        ldu     #$FFB0
+pa_go   ldu     #$FFB0
 pa_lp   lda     ,x+
         sta     ,u+
         cmpu    #$FFC0
@@ -73,7 +97,7 @@ Anim    bsr     an_pic
         blo     an_1
         clra
 an_1    sta     anoff
-        bsr     an_set
+        jsr     an_set
         leax    6,x             the second set's slower
         lda     antick
         bita    #8

@@ -3,6 +3,20 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.12.0] - 2026-12-08
+
+### Added
+- **Magic:** five spells, learned as you go up in level. **B** opens your spellbook, and 4 casts in battle.
+- **Livelier battles:** their own music, flashes and shakes, and monsters with tricks of their own.
+- **Day and night:** the map darkens, and worse monsters come out.
+- **Boats**, sold in harbours; **four islands** to sail to; and fishing.
+- **Shrines, forgotten treasures and travelling merchants** out on the map, and four new magic items.
+
+### Changed
+- Prices line up in shops.
+- 70 monsters at a time, rather than 72.
+- Games saved by earlier versions can't be loaded.
+
 ## [0.11.2] - 2026-12-08
 
 ### Removed

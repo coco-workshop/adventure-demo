@@ -17,7 +17,7 @@ DSKCON  equ     $C004           its address is here
 DEFDRV  equ     $095A           BASIC's default drive
 DRGRAM  equ     $0986           what BASIC last put in...
 DSKREG  equ     $FF40           ...the drive control register
-STATS   equ     61              bytes of stats, from day on
+STATS   equ     65              bytes of stats, from day on
 
 * K: save. L: load
 FileKey lda     #$F7
@@ -113,7 +113,7 @@ ak_up   jsr     WaitV           wait for the key to be let go
         rts
 
 * --- the saved game: 9 sectors ------------------------------------
-* First HXS7, MAPID, position, stats, monsters, ..., sum of the fog, sum
+* First HXS8, MAPID, position, stats, monsters, ..., sum of the fog, sum
 * of all that. Then 8 sectors of fog
 Gather  jsr     FogSum
         std     fsum
@@ -124,7 +124,7 @@ ga_clr  clr     ,x+
         ldu     #sbuf
         ldd     #$4858
         std     ,u++
-        ldd     #$5337
+        ldd     #$5338
         std     ,u++
         ldd     #MAPID
         std     ,u++
@@ -186,7 +186,7 @@ Check   ldd     sbuf
         cmpd    #$4858
         bne     ck_no
         ldd     sbuf+2
-        cmpd    #$5337
+        cmpd    #$5338
         bne     ck_no
         ldd     sbuf+4
         cmpd    #MAPID
@@ -253,6 +253,10 @@ sc_fog  ldd     ,x++
         clr     terr
         ldx     #FSYNC
         jsr     CallF
+        ldx     #GSYNC
+        jsr     CallG
+        ldx     #$FFFF
+        stx     lastp
         ldx     #0
         stx     fight
         lda     #$FF            nothing that's drawn is right
@@ -434,97 +438,6 @@ fs_not  lda     #1
 fs_nod  lda     #3
         rts
 
-* --- LoadDat: load HEXMAP.DAT into the banks from BNKB up. Its first
-*     sector says how many more there are for each. A = 0 if all's well.
-*     This is called by BASIC, before the game has touched anything.
-LoadDat ldx     #s_dat
-        bsr     FindFil
-        lbne    ld_x
-        lda     #17             the disk's map of what follows what
-        ldb     #2
-        ldx     #sbuf
-        jsr     Sector
-        lbne    ld_x
-        ldx     #sbuf
-        ldu     #fatb
-        ldb     #68
-ld_fat  lda     ,x+
-        sta     ,u+
-        decb
-        bne     ld_fat
-        clr     dsn
-        bsr     NextSec
-        lbne    ld_x
-        ldd     sbuf
-        std     dcnt
-        ldd     sbuf+2
-        std     dcnt+2
-        ldd     sbuf+4
-        std     dcnt+4
-        ldd     sbuf+6
-        std     dcnt+6
-        clr     dbk
-ld_bank ldx     #dcnt
-        ldb     dbk
-        abx
-        lda     ,x
-        beq     ld_nb
-        sta     dleft
-        clr     dpg
-ld_sec  lda     dpg             a dot now and then
-        anda    #7
-        bne     ld_go
-        lda     #$2E
-        ldx     CHROUT
-        jsr     ,x
-ld_go   bsr     NextSec
-        lbne    ld_x
-        orcc    #$50            BASIC mustn't notice
-        lda     #BNKB
-        adda    dbk
-        sta     $FFA4
-        lda     dpg
-        adda    #$80
-        clrb
-        tfr     d,u
-        ldx     #sbuf
-ld_cp   lda     ,x+
-        sta     ,u+
-        decb
-        bne     ld_cp
-        lda     #$3C
-        sta     $FFA4
-        andcc   #$AF
-        inc     dpg
-        dec     dleft
-        bne     ld_sec
-ld_nb   inc     dbk
-        lda     dbk
-        cmpa    #8
-        blo     ld_bank
-        clra
-ld_x    rts
-
-* NextSec: read the next sector of it into sbuf
-NextSec lda     dsn             9 sectors to a granule
-        cmpa    #9
-        blo     ns_1
-        clr     dsn
-        ldx     #fatb
-        ldb     dgran
-        abx
-        lda     ,x
-        sta     dgran
-ns_1    lda     dgran
-        jsr     Granule
-        addb    dsn
-        inc     dsn
-        ldx     #sbuf
-        jmp     Sector
-
-s_dat   fcc     "HEXMAP  DAT"
-s_nodat fcc     "CAN'T LOAD HEXMAP.DAT"
-        fcb     13,0
 s_file  fcc     "HEXMAP  SAV"
 s_asks  fcc     "SAVE YOUR GAME? Y OR N"
         fcb     0

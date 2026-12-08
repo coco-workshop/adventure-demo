@@ -17,6 +17,7 @@
         jmp     Step            FSTEP
         jmp     Look            FLOOK
         jmp     Tune            FTUNE
+        jmp     Light           FLIGHT
 
 NQ      equ     8
 QLEN    equ     14
@@ -269,11 +270,21 @@ Look    clr     chgn
 lk_1    lda     #2
         ldx     #7*256+8
         ldb     smod+2          (INT)
-        bsr     Scan
+        jsr     Scan
         tsta
         bne     lk_x
         lda     #9
 lk_x    rts
+
+Light   clr     chgn            a spell: it finds everything within 4
+        lda     #4
+        ldx     #0
+        ldb     #30
+        jsr     Scan
+        tsta
+        bne     lk_x
+        lda     #9
+        rts
 
 st_trap lda     si
         ldx     #tgone

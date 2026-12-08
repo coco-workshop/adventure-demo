@@ -19,15 +19,16 @@ ART={
  ".kk.kbbbbbbkkkk.","....kbbbbbbk.bb.","....kbbbbbbk.bb.","....ksskkssk.bb.","....ksskkssk.bb.","....ksskkssk....","...kssskksssk...","...kkkk..kkkk..."],
 'DRAGON':["..k..........k..",".krk..kkkk..krk.",".krrkkrrrrkkrrk.","krrrkrrrrrrkrrrk","krrrkryrryrkrrrk","krrrkrrrrrrkrrrk","krrrrkrrrrkrrrrk","krkrrkwkkwkrrkrk","kk.krrkkkkrrk.kk","k..kkrrrrrrkk..k","....krryyrrk....","...krryyyyrrk...",
  "...krryyyyrrk...","..krrryyyyrrrk..","..krrkryyrkrrk..","..krk.krrk.krkk.","..kkk.krrk.kkrk.",".....krrrrk..krk","....krrkkrrkkrk.","....kkk..kkkkk.."]}
+MERCH=['.....kkkkkk.....','....krrrrrrk....','...krrrrrrrrk...','..kkkkkkkkkkkk..','....kssssssk....','....kskssksk....','....kssssssk....','....kwwwwwwk....','.....kwwwwk.....','...kkkwwwwkkk...','..kttttwwttttk..','.kttkttttttkttk.','.kskkttyyttkksk.','..k.kttttttkbbbb','....kttttttkbbbb','....kttttttkbyyb','....kttttttkbbbb','...kttttttttkbbb','...kttttttttk...','...kkkkkkkkkk...']
 KEYS={'.':KEYC,'k':BLK,'d':DGY,'l':LGY,'w':WHT,'y':YEL,'g':LGR,'r':RED,'b':BRN,'t':TAN,'s':SKIN}
 #      health, most damage, least gold, extra gold (0 to this; a power of 2 less 1), experience
 STATS={'WOLF':(6,3,2,3,2),'GOBLIN':(8,4,4,7,3),'SKELETON':(12,5,8,7,5),'TROLL':(20,7,20,15,10),'SPIDER':(7,4,1,3,3),'BANDIT':(14,5,12,15,6),'OGRE':(28,9,30,15,16),'DRAGON':(120,22,200,63,100)}
 #      which live on each terrain (same order as the tiles in gengfx.py): two at first, and two that
 #      take over as you go up in level
-HOMES=[0,0,('GOBLIN','SPIDER','SKELETON','BANDIT'),('WOLF','GOBLIN','BANDIT','GOBLIN'),('WOLF','SPIDER','GOBLIN','BANDIT'),('GOBLIN','SKELETON','TROLL','OGRE'),('SKELETON','TROLL','TROLL','OGRE'),0,0,0,('SPIDER','SKELETON','TROLL','OGRE'),0,('SPIDER','SKELETON','TROLL','OGRE')]
+HOMES=[0,0,('GOBLIN','SPIDER','SKELETON','BANDIT'),('WOLF','GOBLIN','BANDIT','GOBLIN'),('WOLF','SPIDER','GOBLIN','BANDIT'),('GOBLIN','SKELETON','TROLL','OGRE'),('SKELETON','TROLL','TROLL','OGRE'),0,0,0,('SPIDER','SKELETON','TROLL','OGRE'),0,('SPIDER','SKELETON','TROLL','OGRE'),0]
 NAMES=list(ART)
 #      colour of the ground in a battle on each terrain
-GROUND=[2,2,7,5,4,6,8,5,8,10,10,10,10]
+GROUND=[2,2,7,5,4,6,8,5,8,10,10,10,10,5]
 #      those that guard dungeons: which they look like, and numbers as above
 BOSSES=[('OGRE CHIEF','OGRE',(45,10,60,31,40)),('BONE KING','SKELETON',(40,9,50,31,35)),('SPIDER QUEEN','SPIDER',(38,8,40,31,30)),('GOBLIN KING','GOBLIN',(32,8,50,31,25))]
 def pixels(a): 
@@ -52,6 +53,7 @@ def main():
     for i,(n,s) in enumerate(A): o+='        fdb     mname%d\n        fcb     %d,%d,%d,%d,%d\n'%((i,)+s)
     o+='* what each looks like\nmart    fcb     '+','.join(str(NAMES.index(x)) for x in NAMES+[b[1] for b in BOSSES])+'\n'
     for i,(n,_) in enumerate(A): o+='mname%-3dfcc     "%s"\n        fcb     0\n'%(i,n)
+    o+='merart\n'+fcb(strips(pixels(MERCH)))
     o+='mground fcb     '+','.join('$%X%X'%(g,g) for g in GROUND)+'\n'
     open(SRC+'monb.asm','w').write(o)
 if __name__=='__main__': main()

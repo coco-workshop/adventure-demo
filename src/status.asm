@@ -304,7 +304,9 @@ PassTime lda    under           in dungeons, an hour every 4 steps
 pt_up   lda     terr
         ldx     #passtab
         lda     a,x
-        bsr     AddHrs
+        bne     pt_ln
+        lda     #2              (by boat)
+pt_ln   bsr     AddHrs
         lda     hunger          starving: each step hurts, though it
         cmpa    #STARVE         won't kill you
         blo     pt_r

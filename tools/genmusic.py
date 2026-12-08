@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Generate src/music.asm (for the main program) and src/tunes.asm (for bank F): four tunes for two voices.
-Outdoors it's "Greensleeves" (traditional); the ones for towns, dungeons and camps are our own.
+"""Generate src/music.asm (for the main program) and src/tunes.asm (for bank F): five tunes for two voices.
+Outdoors it's "Greensleeves" (traditional); the ones for towns, dungeons, camps and battles are our own.
 Melody: "NOTE:eighths ..."; accompaniment comes from a chord per half bar, or notes."""
 import os,math
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,12 +38,16 @@ DBASS=[x for n in "A2 A2 A2 F2 F2 E2 A2 A#2 E2 E2 F2 E2 A2 A2 B2 E2".split() for
 # a lullaby, for camping under the stars
 CAMP="E5:4 D5:2  C5:6  A4:3 C5:3  G4:6  E5:4 D5:2  C5:4 E5:2  D5:3 C5:3  D5:6  F5:4 E5:2  E5:6  C5:3 D5:3  B4:6  A4:4 C5:2  G4:4 E4:2  A4:3 B4:3  C5:6"
 CC="C C Am Am F F C C C C Am Am F F G G F F C C Am Am G G F F C C F G C C".split()
+# a battle
+BATTLE="E4:1 G4:1 B4:1 E5:1 D5:1 B4:1 G4:1 B4:1  C5:2 B4:1 A4:1 G4:2 F#4:2  E4:1 G4:1 B4:1 E5:1 F#5:1 E5:1 D5:1 B4:1  C5:1 D5:1 C5:1 B4:1 A4:4 "\
+       "A4:1 C5:1 E5:1 C5:1 B4:1 G4:1 E4:1 G4:1  F#4:2 A4:2 D#5:2 B4:2  E5:1 D5:1 C5:1 B4:1 A4:1 G4:1 F#4:1 D#4:1  E4:4 E4:1 R:1 B4:2"
+BBASS=[(n,1) for a,b in (('E2','E3'),('C3','C4'),('E2','E3'),('A2','A3'),('A2','A3'),('B2','B3'),('E2','E3'),('E2','E3')) for n in (a,a,b,a)*2]
 def midi(n): return 'C C# D D# E F F# G G# A A# B'.split().index(n[:-1])+12*(int(n[-1])+1)
 def wave(h): 
     w=[sum(a*math.sin(2*math.pi*(k+1)*i/64+p) for k,(a,p) in enumerate(h)) for i in range(64)]; m=max(map(abs,w)); return [round(VOLUME*v/m) for v in w]
 def fcb(b): return ''.join('        fcb     '+','.join(str(v) for v in b[i:i+16])+'\n' for i in range(0,len(b),16))
 def parse(t): return [None if x=='|' else (x.split(':')[0],float(x.split(':')[1])) for x in t.split()]
-def tunes(): return [(parse(MEL),BASS,EIGHTH),([None]+parse(TOWN),[None]+TBASS,10),([None]+parse(DUNG),[None]+DBASS,24),([None]+parse(CAMP),[None]+bass(CC,0),20)]
+def tunes(): return [(parse(MEL),BASS,EIGHTH),([None]+parse(TOWN),[None]+TBASS,10),([None]+parse(DUNG),[None]+DBASS,24),([None]+parse(CAMP),[None]+bass(CC,0),20),([None]+parse(BATTLE),[None]+BBASS,10)]
 def main():
     T=tunes()
     for m,b,_ in T: tot=[sum(e[1] for e in v[v.index(None)+1:]) for v in(m,b)]; assert tot[0]==tot[1],tot

@@ -55,7 +55,16 @@ cp_3    sta     tmp2
         lda     supper
         bne     cp_4
         lsrb
-cp_4    tfr     b,a
+cp_4    pshs    b               and half your magic
+        lda     mpmax
+        lsra
+        adda    mp
+        cmpa    mpmax
+        bls     cp_mp
+        lda     mpmax
+cp_mp   sta     mp
+        puls    b
+        tfr     b,a
         adda    hp
         cmpa    hpmax
         bls     cp_5

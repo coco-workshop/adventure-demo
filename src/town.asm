@@ -46,7 +46,8 @@ mn_8    lda     #8
         rts
 
 * --- a town -------------------------------------------------------
-TownIn  lda     #1
+TownIn  clr     merch
+        lda     #1
         jsr     SetTune
         jsr     TnPage
 tn_agn  jsr     TownFind
@@ -89,6 +90,8 @@ tn_rest ldd     #P_INN
         bcs     tn_poor
         lda     hpmax
         sta     hp
+        lda     mpmax
+        sta     mp
         clr     hunger          (with supper)
         jsr     Morning
         ldx     #t_rest
@@ -126,9 +129,16 @@ sh_lst  lda     tsrow
         jsr     ItemX
         ldx     ,x
         jsr     PutStr
-        lda     tscol
-        adda    #17
-        sta     tcol
+        lda     tscol           (prices line up on the right)
+        adda    #18
+        ldx     tprice
+        cmpx    #10
+        blo     sh_pr
+        deca
+        cmpx    #100
+        blo     sh_pr
+        deca
+sh_pr   sta     tcol
         lda     #$EE
         sta     tclr
         ldd     tprice
@@ -153,6 +163,8 @@ sh_end  ldx     #t_back
 sh_key  jsr     TnKey
         cmpa    #8
         bne     sh_1
+        tst     merch
+        bne     sh_out
         ldx     #t_menu         back to the street
         ldu     #t_none
         jsr     Menu
@@ -161,7 +173,10 @@ sh_1    cmpa    #7
         bne     sh_buy
         ldx     #ESELL          sell something
         jsr     CallE
+        tst     merch
+        lbne    mc_agn
         jmp     tn_agn
+sh_out  rts
 sh_buy  sta     titem
         jsr     Goods
         cmpa    #I_POT
@@ -173,7 +188,17 @@ sh_buy  sta     titem
         bcs     sh_poor
         inc     potions
         bra     sh_ok
-sh_2    cmpa    #I_RAT
+sh_2    cmpa    #I_BOAT
+        bne     sh_5
+        ldx     #t_have
+        tst     boat
+        bne     sh_no
+        bsr     sh_pay
+        bcs     sh_poor
+        inc     boat
+        ldx     #t_boat
+        bra     sh_good
+sh_5    cmpa    #I_RAT
         bne     sh_4
         lda     rations
         cmpa    #MAXRAT
@@ -212,6 +237,24 @@ sh_pay  ldd     tprice
         jmp     Pay
 sh_poor ldx     #t_poor
         bra     sh_no
+
+* --- Merch: a travelling merchant
+Merch   lda     #1
+        sta     merch
+        lda     #3
+        sta     ttype
+mc_agn  jsr     TnPage
+        jsr     Outdoor
+        ldu     #merart
+        ldx     #TSCR+18*STRIDE+96
+        jsr     Big
+        ldx     #t_mer
+        jsr     PutList
+        jsr     Wares
+        ldx     #t_look
+        jsr     Say
+        jsr     TnShow
+        jmp     sh_key
 
 * Goods: A, tid = the shop's thing titem; tprice = its price, which is
 * 5% off (or on) for each point CHA is worth
@@ -451,6 +494,17 @@ t_pack  fcb     MSGY,1,$77
         fcc     "LEAVE TOWN, PRESS I TO PUT IT ON."
         fcb     0,255
 t_none  fcb     255
+t_mer   fcb     TITLEY,5,$EE
+        fcc     "YOU MEET A TRAVELING MERCHANT"
+        fcb     0,255
+t_have  fcb     MSGY,1,$77
+        fcc     "YOU ALREADY HAVE ONE."
+        fcb     0,255
+t_boat  fcb     MSGY,1,$77
+        fcc     "A FINE CRAFT! UNFOLD IT BY THE WATER,"
+        fcb     0,MSGY+10,1,$77
+        fcc     "AND SAIL WHERE YOU LIKE."
+        fcb     0,255
 t_look  fcb     MSGY,1,$77
         fcc     "WHAT CAN I GET YOU? SPACE: LEAVE"
         fcb     0,255

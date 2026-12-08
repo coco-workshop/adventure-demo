@@ -4,6 +4,7 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));sys.path.insert(0,
 import gengfx as G
 S=json.load(open(R+'/test/sym.json'));T=G.tiles();ix={t[0]:t for t in T};ix['@']=ix['W']=ix['T']
 for c_ in '1234': ix[c_]=ix['C']
+ix['X']=ix['$']
 M=open(R+'/src/map.txt').read().split()
 import gendung; UMAP,UIN,UCH,UDOOR,UTRAP=gendung.make(); UM=[''.join(r) for r in UMAP]; OM=M; und=0
 def own(x,y):   # which hex owns map pixel x,y  -> tile pixel
@@ -44,7 +45,7 @@ def ov():
     for r in range(128):
         for c in range(128):
             for y in range((3*r+(c&1))//2,(3*r+3+(c&1))//2):
-                for i in range(2): OVH[32+c*2+i,4+y]=(c,r); g[4+y][32+c*2+i]=int(G.MINI[(M[r][c].replace('@','T').replace('W','T') if M[r][c] not in '1234' else 'C')][i],16)
+                for i in range(2): OVH[32+c*2+i,4+y]=(c,r); g[4+y][32+c*2+i]=int(G.MINI[(M[r][c].replace('@','T').replace('W','T') if M[r][c] not in '1234X' else {'X':'$'}.get(M[r][c],'C'))][i],16)
     return g
 import gentown; TP=[bytes(b for r in gentown.picture(k) for b in G.rowbytes(r)) for k in range(4)]; ntown=0; nfight=0; ninv=0; nmon=0; nhalf=0; nund=0
 OV=ov(); nov=0; nbar=0
@@ -92,8 +93,9 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
             if bad and any(k=='Y' and 0<fr-q<150 for q,k in ev): continue
             if bad: print('ZOOM MISMATCH',seed,fr,tr[fr],bad[:5]); sys.exit(1)
             nov+=1; continue
+        if d[32000] in(0,0x48) and d[32001]==20: nfight+=1; continue     # shaking
         if d[32000] in(0,0x48) and d[32001]==0 and d[32002]==0:
-            if d[:64*160]==b'\x33'*0 or (d[:160]==b'\x33'*160 and len(set(d[107*160:108*160]))==1): nfight+=1; continue
+            if d[:64*160]==b'\x33'*0 or (d[:160] in(b'\x33'*160,b'\x11'*160) and not any(d[:108*160]==t for t in TP)): nfight+=1; continue
             if d[:160]==bytes(160): ninv+=1; continue       # inventory, journal, menu, help, and anything underground
             if not any(d[:108*160]==t for t in TP): print('TOWN PICTURE',seed,fr); sys.exit(1)
             ntown+=1; continue

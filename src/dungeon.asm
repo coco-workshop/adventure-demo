@@ -58,7 +58,7 @@ rd_blk  clr     ,x+
         sta     oc0
         clr     oc1
         jsr     Recam
-        jsr     Pal
+        jsr     MapPal
         jmp     KeyUp
 
 * FindD: X = the dungeon whose way in (or out) this is
@@ -99,7 +99,9 @@ GoLook  ldx     #s_nosr
         lbeq    MsgUp
         ldx     #FLOOK
         bra     gs_go
-GoStep  ldx     #FSTEP
+GoStep  tst     under
+        lbeq    OutStep
+        ldx     #FSTEP
 gs_go   jsr     CallF
         tsta                    anything?
         beq     gs_x

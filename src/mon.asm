@@ -2,7 +2,7 @@
 * Monsters. They act when the player takes a step. A monster's hex
 * has bit 7 set in the map, so it's drawn whenever its hex is.
 ********************************************************************
-NMON    equ     72
+NMON    equ     70
 MSTUN   equ     4               turns one misses if you get away
 
 * a monster: column (255 = dead), row, kind, turns to wait
@@ -69,7 +69,13 @@ sw_x    ldx     mcur
 * PickMon: B = a kind that lives on terrain terr2
 PickMon lda     #10             the better you are, the worse they get
         jsr     Rnd
-        clrb
+        ldb     light           and more so by night
+        lsrb
+        beq     sw_4
+        suba    #3
+        bpl     sw_4
+        clra
+sw_4    clrb
         cmpa    level
         bhs     sw_3
         ldb     #2
@@ -102,6 +108,8 @@ Free    lda     hcol
         cmpa    #T_CAVE
         beq     fr_no
         cmpa    #T_CHEST
+        beq     fr_no
+        cmpa    #T_SHRINE
         beq     fr_no
         ldx     #passtab
         lda     a,x
@@ -343,13 +351,13 @@ Fight   jsr     BarOff
         jsr     InWin
         bne     Leave
         jsr     DrawHex
-        bra     Leave
+        jmp     Leave
 fi_away lda     #MSTUN
         sta     3,x
 
 * Leave: back to the map from another screen
 Leave   jsr     Show
-        jsr     Pal
+        jsr     MapPal
         jsr     TuneHere
 KeyUp   jsr     WaitV           wait until no key's down
         clr     $FF02
@@ -373,6 +381,7 @@ gh_1    lda     #STARTC
         std     $FF9D
         clr     $FF9F
         jsr     Recam
+        jsr     MapPal
         bra     KeyUp
 
 * GoTown: into one
@@ -389,15 +398,17 @@ GoTown  jsr     BarOff
         jsr     Reveal
         puls    d
         std     pcol
-        bra     Leave
-GoHelp  ldx     #EHELP
-        bra     gi_go
+        jmp     Leave
+GoHelp  jsr     BarOff
+        ldx     #GHELP
+        jsr     CallG
+        jmp     Leave
 GoInv   ldx     #EINV
 gi_go   pshs    x
         jsr     BarOff
         puls    x
         jsr     CallE
-        bra     Leave
+        jmp     Leave
 * TownNam: X = name of the town we're in
 TownNam ldx     #tnames
         ldd     pcol
@@ -410,6 +421,7 @@ tm_x    ldx     2,x
 
         include camp.asm
         include dungeon.asm
+        include wild.asm
         include mondat.asm
 ovlend  rmb     1               (end of what's loaded)
 mons    rmb     4*NMON

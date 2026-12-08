@@ -13,32 +13,20 @@ Battle  ldb     mkind           its numbers
         tfr     d,y
         lda     2,y
         sta     mhp
+        clr     frozen
+        clr     poison
+        lda     #4
+        jsr     SetTune
         jsr     TnPage
         tst     under
         beq     bt_out
         jsr     Dark
         bra     bt_mon
-bt_out  ldd     #$3333          sky
-        std     wclr
-        clra
-        ldb     #64
-        jsr     Fill
-        ldd     pcol            ground
-        jsr     HexAt
-        ldx     #mground
-        lda     a,x
-        sta     wclr
-        sta     wclr+1
-        lda     #64
-        ldb     #TOWNH
-        jsr     Fill
-        lda     #TOWNH
-        ldb     #LINES
+bt_out  bsr     Outdoor
+bt_mon  lda     #LINES          (a row more, for when it shakes)
+        ldb     #LINES+1
         jsr     Wipe
-        ldu     #sprdat
-        ldx     #TSCR+18*STRIDE+32
-        jsr     Big
-bt_mon  ldb     mkind           the monster: what it looks like * 320
+        ldb     mkind           the monster: what it looks like * 320
         ldx     #mart
         ldb     b,x
         lda     #160
@@ -68,14 +56,75 @@ bt_face jsr     PutStr
         lda     #FXTHUD
         jsr     Sfx
 
+        bra     ft_key
+
+* Outdoor: sky, ground and you
+Outdoor ldd     #$3333
+        ldx     #$1111          (dark at night)
+        tst     light
+        beq     od_1
+        tfr     x,d
+od_1    std     wclr
+        clra
+        ldb     #64
+        jsr     Fill
+        ldd     pcol            ground
+        jsr     HexAt
+        ldx     #mground
+        lda     a,x
+        sta     wclr
+        sta     wclr+1
+        lda     #64
+        ldb     #TOWNH
+        jsr     Fill
+        lda     #TOWNH
+        ldb     #LINES
+        jsr     Wipe
+        ldu     #sprdat
+        ldx     #TSCR+18*STRIDE+32
+        jmp     Big
+
 ft_key  jsr     TnKey
         tsta
-        beq     ft_att
+        lbeq    ft_att
         deca
         lbeq    ft_pot
         deca
         lbeq    ft_run
-        bra     ft_key
+        deca
+        bne     ft_key
+        ldx     #GCAST          cast a spell
+        jsr     CallG
+        sta     spell
+        lda     #MENUY
+        ldb     #MSGY-2
+        jsr     Wipe
+        ldx     #t_fmen
+        jsr     PutList
+        clr     pdmg
+        lda     #FXCHIM
+        sta     fsnd
+        ldx     #f_heal
+        lda     spell
+        beq     ft_key
+        deca
+        beq     ft_sp
+        deca
+        bne     ft_frz
+        lda     spdmg           a fireball
+        sta     pdmg
+        lda     #FXWHOO
+        sta     fsnd
+        ldx     #f_fire
+        stx     fmsg
+        lda     #RED
+        jsr     Flash
+        jmp     ft_dmg
+ft_frz  lda     #2
+        sta     frozen
+        ldx     #f_frz
+ft_sp   stx     fmsg
+        jmp     ft_mon
 
 Line1   lda     #MSGY           start message line 1, or 2
         bra     ln_go
@@ -133,9 +182,11 @@ ft_a1   sta     pdmg
         lsl     pdmg
         ldx     #f_crit
         stx     fmsg
+        lda     #$3F
+        jsr     Flash
 ft_a2   lda     #FXSTON
         sta     fsnd
-        lda     mhp
+ft_dmg  lda     mhp
         suba    pdmg
         lbls    ft_win
         sta     mhp
@@ -156,6 +207,25 @@ ft_p1   jsr     Drink
         stx     fmsg
 
 ft_mon  clr     mdmg            it
+        ldb     mkind           trolls heal
+        ldx     #mart
+        ldb     b,x
+        stb     mlook
+        ldy     mdef
+        cmpb    #3
+        bne     ft_mn1
+        lda     mhp
+        cmpa    2,y
+        bhs     ft_mn1
+        inc     mhp
+ft_mn1  ldx     #f_ice          frozen?
+        stx     mverb
+        lda     frozen
+        beq     ft_mn2
+        dec     frozen
+        jmp     ft_say
+ft_mn2  ldx     #f_mmis
+        stx     mverb
         lda     #20
         jsr     Rnd
         ldb     mkind
@@ -171,7 +241,7 @@ ft_m1   cmpa    mthr
         suba    parm            armor takes some off, down to 1
         bgt     ft_m3
         lda     #1
-ft_m3   sta     mdmg
+ft_m3   jsr     Special
         lda     #FXTHUD
         sta     fsnd
         lda     hp
@@ -180,13 +250,22 @@ ft_m3   sta     mdmg
         clr     hp
         jmp     ft_dead
 ft_m2   sta     hp
-ft_say  jsr     Turn            say what happened
+ft_say  lda     poison          poisoned?
+        beq     ft_say2
+        lda     hp
+        cmpa    #2
+        blo     ft_say2
+        dec     hp
+ft_say2 jsr     Turn            say what happened
         jmp     ft_key
 
 * Turn: the two lines for a turn, and its sound
 Turn    lda     fsnd
         jsr     Sfx
-        jsr     Clean
+        lda     mdmg
+        beq     tu_0
+        jsr     Shake
+tu_0    jsr     Clean
         jsr     Line1
         ldx     fmsg
         jsr     PutStr
@@ -200,16 +279,83 @@ tu_1    jsr     Line2
         ldx     #f_the
         jsr     PutStr
         jsr     MName
-        ldx     #f_mmis
+        ldx     mverb
         ldb     mdmg
         beq     tu_2
-        ldx     #f_mhit
         jsr     PutStr
         clra
         ldb     mdmg
         jsr     PutNum
         ldx     #f_dot
 tu_2    jmp     PutStr
+
+* Special: it hits for A. Some can do worse. mdmg, mverb = what it does
+Special sta     mdmg
+        ldx     #f_mhit
+        stx     mverb
+        lda     #3              1 time in 3
+        jsr     Rnd
+        tsta
+        bne     sc_x
+        lda     mlook
+        suba    #4
+        beq     sc_spid
+        deca
+        beq     sc_band
+        deca
+        beq     sc_ogre
+        deca
+        bne     sc_x
+        lda     #14             the dragon: armor's no use against fire
+        jsr     Rnd
+        adda    #8
+        sta     mdmg
+        ldx     #f_mfir
+        lda     #RED
+        bsr     Flash0
+        bra     sc_set
+sc_spid inc     poison          a spider's poison
+        ldx     #f_mpoi
+        bra     sc_set
+sc_band ldd     gold            a bandit's light fingers
+        subd    #8
+        bcs     sc_x
+        std     gold
+        ldx     #f_mrob
+        bra     sc_set
+sc_ogre lsl     mdmg            an ogre's strength
+        ldx     #f_mcru
+sc_set  stx     mverb
+sc_x    lda     mdmg
+        rts
+
+* Flash: everything's colour A for a moment. (Flash0 keeps X)
+RED     equ     $24
+Flash0  pshs    x
+        bsr     Flash
+        puls    x
+        rts
+Flash   ldx     #$FFB0
+fl_lp   sta     ,x+
+        cmpx    #$FFC0
+        blo     fl_lp
+        jsr     WaitV
+        jsr     WaitV
+        jsr     WaitV
+        jmp     Pal
+
+* Shake: the screen
+Shake   lda     #6
+        sta     cnt
+sk_lp   jsr     WaitV
+        lda     cnt
+        anda    #1
+        ldb     #20             a row
+        mul
+        stb     $FF9E
+        dec     cnt
+        bne     sk_lp
+        rts
 
 ft_run  ldx     #f_stuk
         lda     mkind           you can't run from a dragon
@@ -469,6 +615,8 @@ t_fmen  fcb     MENUY,6,$CC
         fcc     "2  DRINK A POTION"
         fcb     0,MENUY+20,6,$CC
         fcc     "3  RUN AWAY"
+        fcb     0,MENUY+30,6,$CC
+        fcc     "4  CAST A SPELL"
         fcb     0,255
 t_fgo   fcb     MENUY,6,$CC
         fcc     "PRESS SPACE"
@@ -510,6 +658,22 @@ f_none  fcc     "YOU HAVE NO POTIONS."
 f_the   fcc     "THE "
         fcb     0
 f_mmis  fcc     " MISSES YOU."
+        fcb     0
+f_heal  fcc     "YOUR WOUNDS HEAL."
+        fcb     0
+f_fire  fcc     "YOUR FIREBALL HITS FOR "
+        fcb     0
+f_frz   fcc     "YOU CAST FREEZE."
+        fcb     0
+f_ice   fcc     " IS FROZEN."
+        fcb     0
+f_mfir  fcc     " BREATHES FIRE FOR "
+        fcb     0
+f_mpoi  fcc     " POISONS YOU FOR "
+        fcb     0
+f_mrob  fcc     " ROBS YOU, AND HITS FOR "
+        fcb     0
+f_mcru  fcc     " CRUSHES YOU FOR "
         fcb     0
 f_mhit  fcc     " HITS YOU FOR "
         fcb     0
