@@ -74,6 +74,7 @@ On a CoCoSDC, first type `DRIVE 0,"HEXMAP.DSK"`. RESET quits the game; to play a
 | C | camp (Y to confirm) |
 | F | eat |
 | H | hunt or forage |
+| ? or F1 | help |
 | K / L | save / load (Y to confirm) |
 | Z or M | zoom out to the island map, or back in |
 | N | music on or off |
@@ -100,7 +101,7 @@ The right joystick also walks, once you have pressed its button, which zooms too
   | pages `$00-$2B` | the map's screen |
   | page `$2C` | bank B: towns, battles and the quest |
   | pages `$2D-$2E` | packed town pictures, and monsters drawn in battle |
-  | page `$2F` | bank E: the inventory, and rolling your hero |
+  | page `$2F` | bank E: the inventory, rolling your hero, and help |
   | pages `$30-$31` | the map |
   | pages `$32-$35` | the zoomed-out map |
   | page `$36` | the status bar's work space |

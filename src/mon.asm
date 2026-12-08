@@ -377,8 +377,12 @@ GoTown  jsr     BarOff
         puls    d
         std     pcol
         bra     Leave
-GoInv   jsr     BarOff
-        ldx     #EINV
+GoHelp  ldx     #EHELP
+        bra     gi_go
+GoInv   ldx     #EINV
+gi_go   pshs    x
+        jsr     BarOff
+        puls    x
         jsr     CallE
         bra     Leave
 GoCave  jsr     BarOff

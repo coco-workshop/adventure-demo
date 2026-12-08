@@ -32,6 +32,7 @@
 *        SPACE     go into a town (then 1-4)
 *        I         inventory
 *        C F H     camp, eat, hunt
+*        ? or F1   help
 *        K, L      save and load
 *        Z or M    zoom out to the whole map, and back in (you can
 *                  walk while zoomed out)
@@ -62,6 +63,7 @@ BNKE    equ     BNKB+3          and into bank E: see banke.asm
 EINV    equ     $6000
 ESELL   equ     $6003
 EHERO   equ     $6006
+EHELP   equ     $6009
 RING    equ     48*24           rows before the screen buffer wraps
 RINGO   equ     24              spare rows at the start of it
 RINGS   equ     14*24           shift: the seams are at hex rows 34 and

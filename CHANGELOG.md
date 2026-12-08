@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.8.0] - 2026-12-08
+
+### Added
+- **Help** (**?** or **F1** on the map): three pages, on the keys, your gear and staying alive.
+
 ## [0.7.0] - 2026-12-08
 
 ### Added

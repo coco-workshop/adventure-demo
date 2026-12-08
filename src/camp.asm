@@ -1,9 +1,17 @@
 ********************************************************************
-* Living off the land: C camps, F eats, and H hunts or forages
+* Living off the land: C camps, F eats, and H hunts or forages. ? helps
 ********************************************************************
 HUNTHRS equ     4               hours it takes
 
-CampKey lda     #$FE            H
+CampKey lda     #$7F            ?
+        jsr     KeyCol
+        anda    #$20
+        lbne    GoHelp
+        lda     #$DF            F1
+        jsr     KeyCol
+        anda    #$40
+        lbne    GoHelp
+        lda     #$FE            H
         jsr     KeyCol
         anda    #2
         lbne    Hunt
