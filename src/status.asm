@@ -28,7 +28,11 @@ bn_cl   std     ,x++
         sta     tclr
         ldd     #BARBUF+2*STRIDE
         std     tbase
-        lda     barinv
+        ldx     barmsg
+        beq     bn_nomg
+        jsr     PutStr
+        jmp     bn_put
+bn_nomg lda     barinv
         beq     bn_usu
         ldx     #s_knif         what we're carrying
         lda     sword
@@ -102,6 +106,8 @@ bn_row  ldd     ,y
 
 BarOff  clr     barcnt
         clr     barinv
+        ldx     #0
+        stx     barmsg
         tst     baron
         beq     bf_x
         clr     baron

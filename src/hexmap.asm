@@ -9,7 +9,7 @@
 * one byte a hex, in pages $30-$31.
 *
 * Files: status.asm (status bar), town.asm, mon.asm (monsters and
-*        battles), sound.asm and sndinit.asm. The rest are generated.
+*        battles), save.asm, sound.asm and sndinit.asm. The rest are generated.
 *
 * Screen memory: the GIME's 256-byte-wide virtual screen, in pages
 * $00-$2F: 1536 rows. A map byte column X is at X AND 255, so columns
@@ -31,6 +31,7 @@
 *        or the right joystick, 8 ways; its button zooms
 *        SPACE     go into a town (then 1-4)
 *        I         inventory (again for the status bar)
+*        K, L      save and load
 *        Z or M    zoom out to the whole map, and back in (you can
 *                  walk while zoomed out)
 *
@@ -103,6 +104,8 @@ start   orcc    #$50            no interrupts: we own the machine
         clr     baron
         clr     barcnt
         clr     barinv
+        ldx     #0
+        stx     barmsg
         ldd     #1              the player's beginnings
         std     day
         lda     #8
@@ -222,7 +225,8 @@ mn_ir   jsr     WaitV
         jsr     KeyCol
         anda    #2
         bne     mn_ir
-mn_dr5  lda     #$7F            SPACE in a town: go in
+mn_dr5  jsr     FileKey         K, L: save, load
+        lda     #$7F            SPACE in a town: go in
         jsr     KeyCol
         anda    #8
         beq     mn_dr4
@@ -1334,12 +1338,14 @@ gold    rmb     2
 potions rmb     1
 sword   rmb     1
 shield  rmb     1
+statend rmb     1
 tbase   rmb     2               text: screen address of its row,
 tclr    rmb     1               colour (twice)
 tpage   rmb     1
 baron   rmb     1               status bar showing?
 barcnt  rmb     1
 barinv  rmb     1               showing the inventory?
+barmsg  rmb     2               or a message
 bary    rmb     2
 bara    rmb     2
 tcol    rmb     1
@@ -1360,6 +1366,7 @@ spra    rmb     2
 sprbuf  rmb     SPRH*8
 ramend  rmb     1
         include town.asm
+        include save.asm
         include mon.asm
         include mapz.asm
         end     start

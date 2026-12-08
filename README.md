@@ -23,8 +23,7 @@ Explore an island of hexes, visit its towns and fight what you meet on the way. 
 
 - **Battles:** you hit 3 times in 4, for 1-4, or 3-8 with a sword. Monsters hit 65% of the time, or 45% if you have a shield. A potion restores 10 health, and running away works 6 times in 10. If you lose, you wake in Millbrook next morning with half your gold.
 - **Sound:** two-voice music and eight effects, played through the DAC from the GIME's timer interrupt.
-
-There is no saved game yet.
+- **Saved games:** one, in `HEXMAP.SAV` on the game disk. Your position, stats and belongings are saved, and the monsters.
 
 ## Running it
 
@@ -33,7 +32,7 @@ The game needs a **CoCo 3 with 512K** and a disk drive, CoCoSDC or emulator. An 
 | File | Use |
 |---|---|
 | [release/HEXMAP.dsk](release/HEXMAP.dsk) | RS-DOS disk. Type `LOADM"HEXMAP":EXEC`. |
-| [release/HEXMAP.BIN](release/HEXMAP.BIN) | The same program as a plain DECB binary. |
+| [release/HEXMAP.BIN](release/HEXMAP.BIN) | The same program as a plain DECB binary. Saving needs `HEXMAP.SAV` on the same disk. |
 
 On a CoCoSDC, first type `DRIVE 0,"HEXMAP.DSK"`. RESET quits the game; to play again, `LOADM` it again.
 
@@ -47,6 +46,7 @@ On a CoCoSDC, first type `DRIVE 0,"HEXMAP.DSK"`. RESET quits the game; to play a
 | 1 2 3 4 | choose from a menu, in towns and battles |
 | Space | enter or leave a town |
 | I | inventory, on the status bar |
+| K / L | save / load (Y to confirm) |
 | Z or M | zoom out to the whole island, or back in |
 | N | music on or off |
 | T | smooth or coarse scrolling |
@@ -58,6 +58,7 @@ The right joystick also walks, once you have pressed its button, which zooms too
 - **Scrolling:** the screen is the GIME's 256-byte-wide virtual screen. Columns wrap round every 256 bytes, and rows every 1272, and are redrawn as they come into view. The GIME can't wrap rows itself, so hexes in the first screenful after a seam are drawn twice, there and 1272 rows on, and the view can run straight over it. A margin of hexes is kept drawn just off the screen, so a move in any direction can start at once; the new margin is drawn during the move, a few hexes a frame.
 - **Status bar:** the GIME scrolls the whole screen, so the bar is drawn over the map only while you stand still, and what was under it is put back before you move.
 - **Town and battle screens:** drawn on four pages of the map's screen memory that are far from the view, and so free.
+- **Saving:** done with Disk BASIC's own disk routine (DSKCON), so it should work with any drive BASIC can use. BASIC stays in memory in pages `$3C-$3F`, and the game leaves its variables alone.
 - **Monsters:** a monster's hex has bit 7 set in the map, so it is drawn along with its hex.
 - **Memory:**
 
@@ -65,7 +66,7 @@ The right joystick also walks, once you have pressed its button, which zooms too
   |---|---|
   | `$0E00-$4FFF` | main program, starting with the music player in its own direct page |
   | `$5000-$5FFF` | the packed map when loaded; then wave tables, built at the start |
-  | `$6000-$7FFF` | towns and monsters |
+  | `$6000-$7FFF` | towns, monsters, saving and loading |
   | pages `$00-$2F` | the map's screen |
   | pages `$30-$31` | the map |
   | pages `$32-$35` | the zoomed-out map |

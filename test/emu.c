@@ -5,13 +5,14 @@
 #include <stdlib.h>
 #include <string.h>
 typedef unsigned char u8; typedef unsigned short u16;
-u8 ph[512*1024], io[256]; u8 A,B,DP,CC=0x50; u16 X,Y,U,S,PC; long cyc; int vs; u8 rows[8]; int nofight; int fq; long tnext,nfirq,fcyc; FILE*wav; double wnext; int jx=32,jy=32,jb;
+u8 ph[512*1024], io[256]; u8 A,B,DP,CC=0x50; u16 X,Y,U,S,PC; long cyc; int vs; u8 rows[8]; int fast; int nofight; int fq; long tnext,nfirq,fcyc; FILE*wav; double wnext; int jx=32,jy=32,jb;
 #define D ((A<<8)|B)
 static void sD(u16 v){A=v>>8;B=v;}
 static int tr(u16 a){ if(a>=0xFE00) return 0x3F*8192+(a&0x1FFF); return (io[0xA0+(a>>13)]&0x3F)*8192+(a&0x1FFF);}
 static u8 rd(u16 a){ if(a>=0xFF00){ if(a==0xFF00){u8 v=0xFF;for(int c=0;c<8;c++)if(!(io[2]>>c&1))v&=~rows[c];if(jb)v&=~1;int ax=io[1]&8?jy:jx; if(ax*4+2<(io[0x20]&0xFC))v&=0x7F; return v;}
   if(a==0xFF02){vs=0;return io[2];} if(a==0xFF03)return io[3]|(vs?0x80:0); if(a==0xFF93){fq=0;return 0;} return io[a&255];} return ph[tr(a)];}
-static long drawn; static void wr(u16 a,u8 v){ if(a>=0xFF00){ if(a==0xFF02&&!(io[3]&4))return; io[a&255]=v;if(a==0xFF94)tnext=cyc+448;return;}
+static long drawn; static void wr(u16 a,u8 v){ if(a>=0xFF00){ if(a==0xFF02&&!(io[3]&4))return; io[a&255]=v;if(a==0xFFD8)fast=0;if(a==0xFFD9)fast=1;if(a==0xFF94)tnext=cyc+448;return;}
+  {int q=tr(a); if((q>=0x3C*8192&&!(a>=0xFEF4&&a<=0xFEF6))||(q>=0x38*8192&&q<0x38*8192+0xD00&&!(a>=0xEA&&a<=0xF0)&&a!=0x986)){printf("BASIC'S MEMORY %06x at %04x pc %04x\n",q,a,PC);exit(1);}}
   if(nofight&&(a==nofight||a==nofight+1))v=0;
   int p=tr(a); if(p>=0x37*8192&&p<0x38*8192){printf("STRAY WRITE %06x pc %04x\n",p,PC);exit(1);} 
   if((p<0x30*8192&&(a<0x8000||a>=0xFE00))||(p>=0x30*8192&&p<0x32*8192&&!(a>=0x6000&&a<0x8000)&&nfirq)){printf("BAD MAP WRITE %04x pc %04x\n",a,PC);exit(1);} ph[p]=v; }
@@ -67,19 +68,27 @@ static void step(){ int pg=0;
  case 14:{u16 v=rw(e);nz(v,1);if(isB)*(pg?&S:&U)=v;else *(pg?&Y:&X)=v;break;}
  case 15:{u16 v=isB?(pg?S:U):(pg?Y:X);ww(e,v);nz(v,1);break;}}
 }
+u8 dsk[161280]; int dskn, dskro;
+// DSKCON, as the game sees it. It insists that the machine is as Disk BASIC would have it
+static void dskcon(){ int op=ph[tr(0xEA)],t=ph[tr(0xEC)],s=ph[tr(0xED)],b=ph[tr(0xEE)]<<8|ph[tr(0xEF)]; char*e=0;
+ if(DP)e="DP"; else if(io[0x93]&0x20)e="timer on"; else if(fast)e="fast"; else if(ph[tr(0xEB)]!=0)e="drive"; else if(op!=2&&op!=3)e="op"; else if(t>34||s<1||s>18)e="sector"; else if(b<0xE00||b>0x7F00)e="buffer";
+ for(int i=0;i<8;i++)if(io[0xA0+i]!=0x38+i)e="MMU"; if(e){printf("DSKCON: %s\n",e);exit(1);}
+ int o=(t*18+s-1)*256; dskn++; printf("DISK %s %d/%d\n",op==2?"read":"write",t,s); ph[tr(0xF0)]=0;
+ if(op==3&&dskro)ph[tr(0xF0)]=0x40; else for(int i=0;i<256;i++)if(op==2)ph[tr(b+i)]=dsk[o+i];else dsk[o+i]=ph[tr(b+i)];
+ cyc+=200000; PC=rw(S);S+=2; CC&=~0x50; }
 u8 img[200][160],pal[16];
 int main(int c,char**v){ u8*b=malloc(99999);FILE*q=fopen(v[1],"rb");int n=fread(b,1,99999,q);fclose(q);
  memset(ph,0x5A,sizeof ph); for(int i=0;i<8;i++)io[0xA0+i]=0x38+i;
  if(strstr(v[1],".ccc")){for(int i=0;i<0x3E00;i++)ph[tr(0xC000+i)]=b[i];PC=0xC000;S=0x7F00;}
  else{int i=0;while(b[i]==0){int l=b[i+1]<<8|b[i+2],a=b[i+3]<<8|b[i+4];for(int k=0;k<l;k++)ph[tr(a+k)]=b[i+5+k];i+=5+l;}PC=b[i+3]<<8|b[i+4];S=0x7F00;}
- if(getenv("NOFIGHT"))sscanf(getenv("NOFIGHT"),"%x",&nofight); int frames=atoi(v[2]); if(getenv("WAV"))wav=fopen(getenv("WAV"),"wb"); FILE*s=fopen(v[3],"r"); int ef=-1;char ek[32]=""; if(fscanf(s,"%d %31s",&ef,ek)!=2)ef=-1;
+ if(getenv("NOFIGHT"))sscanf(getenv("NOFIGHT"),"%x",&nofight); if(getenv("DSK")){FILE*k=fopen(getenv("DSK"),"rb");fread(dsk,1,sizeof dsk,k);fclose(k);ph[0x3E*8192]='D';ph[0x3E*8192+1]='K';ph[0x3E*8192+4]=0xD7;ph[0x3E*8192+5]=0x5F;} dskro=getenv("DSKRO")!=0; ph[0x38*8192+0x95A]=0; int frames=atoi(v[2]); if(getenv("WAV"))wav=fopen(getenv("WAV"),"wb"); FILE*s=fopen(v[3],"r"); int ef=-1;char ek[32]=""; if(fscanf(s,"%d %31s",&ef,ek)!=2)ef=-1;
  int pc_=c>5?strtol(v[5],0,16):0; 
  for(int fr=0;fr<frames;fr++){ int dump=0; while(ef==fr){ if(*ek=='!')dump=1; else if(*ek=='j')sscanf(ek,"j%d,%d,%d",&jx,&jy,&jb); else{memset(rows,0,8);for(char*k=ek;*k;k++){ if(*k=='-')continue; if(strchr("^v<>",*k)){int col=3+(strchr("^v<>",*k)-"^v<>");rows[col]|=8;}else if(*k=='_')rows[7]|=8; else if(*k>='0'&&*k<='7')rows[*k-'0']|=16; else{int o=*k-'@';rows[o&7]|=1<<(o>>3);} }} if(fscanf(s,"%d %31s",&ef,ek)!=2)ef=-1;}
   long t0=(long)(fr*262*113.75); vs=1; unsigned st=0;
-  for(int l=0;l<262;l++){ long te=t0+(long)(l*113.75); while(cyc<te)step();
+  for(int l=0;l<262;l++){ long te=t0+(long)(l*113.75); while(cyc<te){if(PC==0xD75F&&io[0xA6]==0x3E)dskcon();step();}
    int y=l-40; if(y==0)st=((io[0x9D]<<8)|io[0x9E])*8; // 40 lines of blanking and border, then 200 active
    if(y>=0&&y<200){ if(st&255){} int hv=io[0x9F]&0x80; unsigned base=st+y*(hv?256:160); for(int x=0;x<160;x++) img[y][x]=ph[!hv?(base+x)&0x7FFFF:((base&~255u)+(((base&255)+(hv?(io[0x9F]&127)*2:0)+x)&255))&0x7FFFF]; }
   }
   if(pc_&&c>5){ printf("%d",fr); for(int k=0;k<8;k++)printf(" %d",ph[tr(pc_+k)]); if(getenv("MON")){int a,n;sscanf(getenv("MON"),"%x,%d",&a,&n);printf(" |");for(int k=0;k<n;k++)printf(" %d",ph[tr(a+k)]);} printf("\n"); }
   if(dump){char nm[99];sprintf(nm,"%s%05d.raw",v[4],fr);FILE*o=fopen(nm,"wb");fwrite(img,1,sizeof img,o);fwrite(io+0x9D,1,3,o);fwrite(io+0xB0,1,16,o);fclose(o);}
- } printf("ok pc %04x\n",PC); }
+ } if(getenv("DSK")){FILE*k=fopen(getenv("DSK"),"wb");fwrite(dsk,1,sizeof dsk,k);fclose(k);} printf("ok pc %04x\n",PC); }

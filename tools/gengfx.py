@@ -110,6 +110,7 @@ def main():
     edge=M[0]+M[-1]+''.join(l[0]+l[-1] for l in M)
     assert all(c in '~-m' for c in edge),'the edge of map.txt must be water or mountain'
     o='* Generated from map.txt by tools/gengfx.py\nSTARTC  equ     %d\nSTARTR  equ     %d\n'%st[0]
+    import zlib; o+='* so that a game saved on another map isn\'t loaded\nMAPID   equ     %d\n'%(zlib.crc32('\n'.join(M).encode())&0xFFFF)
     open(SRC+'map.asm','w').write(o)
     z=pack([ch[c] for l in M for c in l],N); assert len(z)<=4096,'map.txt is too complicated: it packs to %d bytes, and 4096 is the most'%len(z)
     open(SRC+'mapz.asm','w').write('* Generated from map.txt by tools/gengfx.py: the map, packed (see\n* tools/pack.py). It\'s loaded where the wave tables will go, and unpacked\n* before they are built.\n        org     WAVES\nmapz\n'+fcb(z))

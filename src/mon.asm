@@ -718,3 +718,7 @@ mdmg    rmb     1
 mgold   rmb     1
 fsnd    rmb     1
 wclr    rmb     2
+derr    rmb     1
+dsec    rmb     1
+dtrk    rmb     2
+sbuf    rmb     512

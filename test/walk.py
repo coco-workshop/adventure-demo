@@ -54,11 +54,15 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
         if os.environ.get('KEYS'): ev.append((f,rnd.choice(os.environ['KEYS'].split()))); f+=rnd.randint(10,150); continue
         if rnd.random()<.3:          # fight's keys: attack a lot, then space (and out of any town)
             for x in '1-1-1-1-1-1-_-4-': ev.append((f,x)); f+=9
+        if rnd.random()<.12:         # save or load, and say yes or (mostly not) no
+            for x in rnd.choice(['K-','L-'])+rnd.choice(['Y-','Y-','Y-','N-']): ev.append((f,x)); f+=12
+            f+=60
         k=rnd.choice(['W','A','S','D','Q','E','^','v','<','>','<^','<v','>^','>v','-','M','Z','T','T','N','_','_','I','I','I','4','1','1','1','3','3',bias,bias,bias]).replace('><','>'); ev.append((f,k)); f+=rnd.randint(10,150)
     ev+=[(x,'!') for x in range(135,NF-1,int(os.environ.get("EVERY","11")))]; ev.sort()
+    import shutil; shutil.copy(R+'/release/HEXMAP.dsk','/tmp/walk.dsk')
     open('/tmp/w.txt','w').write(''.join('%d %s\n'%e for e in ev))
     for p in glob.glob('/tmp/w0*.raw'): os.remove(p)
-    out=subprocess.run([R+'/test/emu',R+'/release/'+img,str(NF),'/tmp/w.txt','/tmp/w','%x'%S['pcol']],capture_output=True,text=True,env={**({'NOFIGHT':'%x'%S['fight']} if os.environ.get('NOFIGHT') else {}),'MON':'%x,%d'%(S['mons'],S['monend']-S['mons'])}).stdout
+    out=subprocess.run([R+'/test/emu',R+'/release/'+img,str(NF),'/tmp/w.txt','/tmp/w','%x'%S['pcol']],capture_output=True,text=True,env={**({'DSK':'/tmp/walk.dsk'} if not os.environ.get('KEYS') else {}),**({'NOFIGHT':'%x'%S['fight']} if os.environ.get('NOFIGHT') else {}),'MON':'%x,%d'%(S['mons'],S['monend']-S['mons'])}).stdout
     tr={}; ms={}
     for l in out.split('\n'):
         m_=l.partition('|')[2].split(); p=l.partition('|')[0].split()

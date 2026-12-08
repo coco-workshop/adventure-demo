@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.3.0] - 2026-12-07
+
+### Added
+- **Saved games:** **K** saves and **L** loads, to a file called `HEXMAP.SAV` on the game disk. One game is kept. The game only ever writes to that file, and refuses a save that is damaged or from a different map.
+
 ## [0.2.0] - 2026-12-07
 
 ### Changed
