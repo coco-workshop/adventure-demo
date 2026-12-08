@@ -10,6 +10,8 @@ Camp    jsr     TnPage
         jsr     Dark
         bra     cp_in
 cp_out  lda     #3
+        jsr     SetTune
+        lda     #3
         jsr     DrawPic
 cp_in   ldx     #c_camp
         jsr     PutList
@@ -78,6 +80,7 @@ cp_amb  lda     #CAMPHRS-2      they wake you in the night
         clra                    (clear the fire away, before its colours
         ldb     #LINES          are put right)
         jsr     Wipe
+        jsr     TuneHere
         jmp     Battle
 
 c_camp  fcb     TITLEY,12,$EE

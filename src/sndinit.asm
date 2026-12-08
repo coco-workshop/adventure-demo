@@ -92,7 +92,8 @@ si_add  adda    #63
 si_x    rts
 
 * TuneHere: the music for where we are, outdoors or underground.
-* SetTune: tune A: 0 outdoors, 1 in town, 2 underground
+* SetTune: tune A: 0 outdoors, 1 in town, 2 underground,
+* 3 camping
 TuneHere clra
         tst     under
         beq     SetTune

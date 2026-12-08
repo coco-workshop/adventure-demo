@@ -6,7 +6,7 @@ vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 ## [0.10.0] - 2026-12-08
 
 ### Added
-- **Music for each place:** a jig in towns, and something lurking in dungeons. Outdoors it's still Greensleeves.
+- **Music for each place:** a jig in towns, something lurking in dungeons, and a lullaby when you camp under the stars. Outdoors it's still Greensleeves.
 
 ## [0.9.0] - 2026-12-08
 
