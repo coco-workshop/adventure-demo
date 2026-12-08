@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.11.0] - 2026-12-08
+
+### Added
+- **An easier start:** type `DOS` or `RUN"HEXMAP"`. A CoCoSDC can start the game when it's turned on.
+- A title and dots while it loads.
+
 ## [0.10.0] - 2026-12-08
 
 ### Added

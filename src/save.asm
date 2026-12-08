@@ -7,6 +7,7 @@
 * It's always looked for in the directory, so nothing else on a disk
 * can be written over.
 ********************************************************************
+CHROUT  equ     $A002           BASIC: print A (an address to call)
 DCOPC   equ     $EA             DSKCON: 2 = read, 3 = write
 DCDRV   equ     $EB             drive
 DCTRK   equ     $EC             track, sector
@@ -470,7 +471,13 @@ ld_bank ldx     #dcnt
         beq     ld_nb
         sta     dleft
         clr     dpg
-ld_sec  bsr     NextSec
+ld_sec  lda     dpg             a dot now and then
+        anda    #7
+        bne     ld_go
+        lda     #$2E
+        ldx     CHROUT
+        jsr     ,x
+ld_go   bsr     NextSec
         lbne    ld_x
         orcc    #$50            BASIC mustn't notice
         lda     #BNKB

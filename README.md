@@ -64,10 +64,10 @@ The game needs a **CoCo 3 with 512K** and a disk drive, CoCoSDC or emulator. An 
 
 | File | Use |
 |---|---|
-| [release/HEXMAP.dsk](release/HEXMAP.dsk) | RS-DOS disk. Type `LOADM"HEXMAP":EXEC`. |
+| [release/HEXMAP.dsk](release/HEXMAP.dsk) | RS-DOS disk. Type `DOS` (or `RUN"HEXMAP"`). With Disk BASIC 1.0, type `LOADM"HEXMAP":EXEC`. |
 | [release/HEXMAP.BIN](release/HEXMAP.BIN) | The main program as a plain DECB binary. It needs `HEXMAP.DAT` from the disk above, and `HEXMAP.SAV` for saving. |
 
-On a CoCoSDC, first type `DRIVE 0,"HEXMAP.DSK"`. RESET quits the game; to play again, `LOADM` it again.
+On a CoCoSDC, first type `DRIVE 0,"HEXMAP.DSK"`. Or, to have the game start whenever the machine is turned on, put `0=HEXMAP.DSK` in `STARTUP.CFG` on the SD card. (Hold Shift to prevent it.) RESET quits the game; to play again, `LOADM` it again.
 
 ### Keys
 
@@ -102,6 +102,7 @@ The right joystick also walks, once you have pressed its button, which zooms too
 - **Fog of war:** walking only notes what has been seen, a bit for each hex. The zoomed-out map is brought up to date when you zoom.
 - **Saving:** done with Disk BASIC's own disk routine (DSKCON), so it should work with any drive BASIC can use. BASIC stays in memory in pages `$3C-$3F`, and the game leaves its variables alone.
 - **Monsters:** a monster's hex has bit 7 set in the map, so it is drawn along with its hex.
+- **Starting up:** the `DOS` command runs the boot track ([src/boot.asm](src/boot.asm)), which loads `HEXMAP.BIN`. `HEXMAP.BAS` and `AUTOEXEC.BAS` just say `DOS`, and `BOOT.SYS` keeps other files off that track.
 - **Banks:** towns, battles, the inventory, dungeons and pictures are in `HEXMAP.DAT`. The game's first act is to load it, through DSKCON, into pages of its own, and it swaps them in at `$6000` as needed.
 - **Memory:**
 

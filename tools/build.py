@@ -36,11 +36,16 @@ def add(name,kind,data):
     for i,g in enumerate(gs):
         t=g//2; t+=t>=17; o=sec(t,1+g%2*9); c=data[i*2304:(i+1)*2304]; dsk[o:o+len(c)]=c
         fat[g]=gs[i+1] if i<ng-1 else 0xC0+ns-9*(ng-1)
-    last=n-256*(ns-1); e+=name+bytes([kind,0,gs[0],last>>8,last&255])+bytes(16)
+    last=n-256*(ns-1); e+=name+bytes([kind,255*(name[8:]==b'BAS'),gs[0],last>>8,last&255])+bytes(16)
 add(b'HEXMAP  SAV',1,bytes(2304))      # the saved game: one granule, empty
-add(b'HEXMAP  BIN',2,binf); add(b'HEXMAP  DAT',1,dat)
-e=e[32:64]+e[64:96]+e[:32]
-dsk[sec(17,3):sec(17,3)+96]=e; dsk[sec(17,2):sec(17,2)+256]=fat
+# track 34 is the boot track, for the DOS command; a file called BOOT.SYS keeps anything else off it
+bo,SO,_=assemble(load(S_+'boot.asm')); boot=bytes(bo.get(x,0) for x in range(0x5A00,max(bo)+1)); assert len(boot)<=0x300
+for g in(66,67): free.remove(g)
+free=[66,67]+free
+add(b'BOOT    SYS',3,boot.ljust(18*256,b'\0')); add(b'HEXMAP  BIN',2,binf); add(b'HEXMAP  DAT',1,dat)
+# RUN"HEXMAP" does the same as DOS; and some kinds of Disk BASIC run AUTOEXEC.BAS by themselves
+for n in(b'HEXMAP  ',b'AUTOEXEC'): add(n+b'BAS',0,b'10 DOS\r')
+e=b''.join(e[32*i:32*i+32] for i in(4,2,3,0,5,1)); dsk[sec(17,3):sec(17,3)+len(e)]=e; dsk[sec(17,2):sec(17,2)+256]=fat
 open(O+'HEXMAP.dsk','wb').write(dsk)
 json.dump({**S,**{'B:'+k:v for k,v in SB.items()},**{'E:'+k:v for k,v in SE.items()},**{'F:'+k:v for k,v in SF.items()}},open(os.path.join(R,'test','sym.json'),'w'))
 print('main $%04X-$%04X, variables to $%04X (limit $5000); packed map $%04X-$%04X; monsters etc. $%04X-$%04X (limit $7C00); banks B, E and F %d, %d and %d; pictures %d and %d; BIN %d, DAT %d bytes'%(*parts[0],S['ramend'],*parts[1],*parts[2],len(bankb),len(banke),len(bankf),len(bankc),len(bankd),len(binf),len(dat)))
