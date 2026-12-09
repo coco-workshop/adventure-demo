@@ -361,11 +361,11 @@ bosses
         fcb     51
         fdb     stn2
         fcb     0
-stn0    fcc     "SANDSTONE!"
+stn0    fcc     "SANDSTONE"
         fcb     0
-stn1    fcc     "ICESTONE!"
+stn1    fcc     "ICESTONE"
         fcb     0
-stn2    fcc     "FIRESTONE!"
+stn2    fcc     "FIRESTONE"
         fcb     0
 chstart
         fcb     $FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$FF,$00,$00

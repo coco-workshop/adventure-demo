@@ -52,7 +52,9 @@ tl_nx   lda     grow
         jsr     SpcKey
         lda     #1
         rts
-tl_port cmpa    #5              in another land
+tl_port cmpa    #4              in another land
+        blo     tl_hint
+        cmpa    #5
         bne     tl_no
         ldx     #stones-2
         ldb     land
@@ -62,6 +64,11 @@ tl_port cmpa    #5              in another land
         bne     tl_no
         ldx     #t_port
         bra     tl_page
+tl_hint ldx     #t_hint
+        jsr     PageX
+        jsr     SpcKey
+        lda     #1
+        rts
 tl_no   clra
         rts
 
@@ -93,19 +100,27 @@ Stone   ldu     #opened
         bita    ,u
         rts
 
+* Lands: the second page of the story so far
+Lands   ldx     #t_lands
+        lda     #TALEPG+1
+        bsr     Page1
+        jmp     SpcKey
+
 * Page: show page X. They're kept in page TALEPG, so get it from there
 Page    lda     #TALEPG
-        sta     $FFA4
+Page1   sta     $FFA4
         ldu     #sbuf
 pg_lp   ldd     ,x++
         std     ,u++
         cmpu    #sbuf+768
         blo     pg_lp
+        ldx     #sbuf
+PageX   pshs    x               (or if it's here)
         jsr     TnPage
         clra
         ldb     #LINES
         jsr     Wipe
-        ldx     #sbuf
+        puls    x
         jsr     PutList
         jmp     TnShow
 

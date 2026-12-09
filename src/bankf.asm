@@ -166,6 +166,8 @@ ch_is   pshs    x
         puls    x
         ldx     1,x
         jsr     PutStr
+        lda     #$21
+        jsr     PutCh
 ch_end  lda     #FXCHIM
         jsr     Sfx
         jsr     TnShow
@@ -583,7 +585,29 @@ Journal jsr     TnPage
         lsla
         ldx     a,x
         jsr     PutStr
-        lda     #40
+        lda     quest           after the stones?
+        cmpa    #5
+        bne     jo_side
+        lda     #31
+        jsr     Line
+        ldx     #t_need
+        jsr     PutStr
+        ldx     #bosses
+jo_st   lda     ,x
+        beq     jo_side
+        pshs    x
+        jsr     BitOf
+        anda    ,x
+        puls    x
+        bne     jo_got
+        pshs    x
+        ldx     1,x
+        jsr     PutStr
+        inc     tcol
+        puls    x
+jo_got  leax    3,x
+        bra     jo_st
+jo_side lda     #44
         sta     jrow
         ldx     #qsts
         ldu     #sq+SQ0
@@ -613,7 +637,7 @@ jo_nx   ldx     qptr
         cmpx    #qsts+NQ*QLEN
         blo     jo_lp
         lda     jrow
-        cmpa    #40
+        cmpa    #44
         bne     jo_key
         jsr     Line
         ldx     #t_noq
@@ -812,6 +836,8 @@ t_jour  fcb     6,23,$EE
         fcb     0,186,1,$77
         fcc     "PRESS SPACE"
         fcb     0,255
+t_need  fcc     "STONES STILL TO FIND: "
+        fcb     0
 t_noq   fcc     "MANY TOWNSFOLK NEED HELP. TALK TO THEM."
         fcb     0
 t_done  fcc     "DONE"

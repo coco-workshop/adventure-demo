@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.18.0] - 2026-12-08
+
+### Added
+- A second page to the story at the start, about the four lands.
+- More clues: the keeper of the harbour where you land has something to say before the Sunstone's home, and the journal says which stones you still need.
+
 ## [0.17.0] - 2026-12-08
 
 ### Added

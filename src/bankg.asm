@@ -15,6 +15,7 @@
         jmp     GSail           GSAIL
         jmp     Tale            GTALE
         jmp     Final           GFINAL
+        jmp     Lands           GLANDS
 
 * --- Help: three pages of it
 Help    jsr     TnPage

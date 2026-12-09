@@ -136,7 +136,7 @@ def main():
         for i,q in enumerate(QQ[L]): assert len(q[6])<=19 and len(q[7])<=28,q; o+=fc('sqt%d'%i,q[6])+(fc('sqw%d'%i,q[7]) if q[7] else 'sqw%d\n        fcb     0\n'%i)+lst('sqo%d'%i,q[8])+lst('sqd%d'%i,q[9])
         return o
     o+=gentown.padded(text)
-    import genstory; o+='* chests with the stones\nbosses\n'+''.join('        fcb     %d\n        fdb     stn%d\n'%(chest(d),i) for i,(_,_,d,_) in enumerate(genstory.STONES))+'        fcb     0\n'+''.join(fc('stn%d'%i,x[1]+'!') for i,x in enumerate(genstory.STONES))
+    import genstory; o+='* chests with the stones\nbosses\n'+''.join('        fcb     %d\n        fdb     stn%d\n'%(chest(d),i) for i,(_,_,d,_) in enumerate(genstory.STONES))+'        fcb     0\n'+''.join(fc('stn%d'%i,x[1]) for i,x in enumerate(genstory.STONES))
     # the chest, drawn like a monster
     art=["................"]*7+["...kkkkkkkkkk...","..kbbbbbbbbbbk..",".kbbbbbbbbbbbbk.",".kyyyyyyyyyyyyk.",".kkkkkkkkkkkkkk.",".kykykykykykyyk.",".kbbbbbkkbbbbbk.",".kbbbbbyybbbbbk.",".kbbbbbyybbbbbk.",".kbbbbbbbbbbbbk.",".kyyyyyyyyyyyyk.",".kbbbbbbbbbbbbk.",".kkkkkkkkkkkkkk."]
     o+='chstart\n'+fcb(genmon.strips(genmon.pixels(art)))

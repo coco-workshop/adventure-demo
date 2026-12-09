@@ -93,6 +93,7 @@ GLOAD2  equ     $6018
 GSAIL   equ     $601B
 GTALE   equ     $601E
 GFINAL  equ     $6021
+GLANDS  equ     $6024
 FARE    equ     50              to sail to another land
 OTHERS  equ     $7D00           monsters on the map we're not on
 UNDPG   equ     BNKB+5          2 pages: the dungeons' map
@@ -128,6 +129,8 @@ Begin   lda     #255
         jsr     SndInit
         ldx     #BINTRO         the story so far
         jsr     CallB
+        ldx     #GLANDS
+        jsr     CallG
         ldx     #EHERO          and who you are
         jsr     CallE
         jsr     Leave

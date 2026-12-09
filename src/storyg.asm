@@ -8,3 +8,16 @@ stones
         fcb     6,8
 t_found fcc     "FOUND!"
         fcb     0
+t_hint  fcb     12,17,$EE
+        fcc     "A WORD IN YOUR EAR"
+        fcb     0,36,1,$CC
+        fcc     "THE KEEPER OF THE HARBOUR SAYS: A DRAGON TOOK YOUR"
+        fcb     0,46,1,$CC
+        fcc     "SUNSTONE? THAT'S ODD. WE HAD A STONE, TOO. IT WAS"
+        fcb     0,56,1,$CC
+        fcc     "STOLEN BEFORE I WAS BORN."
+        fcb     0,72,1,$CC
+        fcc     "WHEN YOU HAVE YOURS SAFE AT HOME, COME AND SEE ME."
+        fcb     0,186,1,$77
+        fcc     "PRESS SPACE"
+        fcb     0,255
