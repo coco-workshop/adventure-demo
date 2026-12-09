@@ -7,7 +7,7 @@
 BARH    equ     10              rows: line, gap, 7 of text, gap
 BARPG   equ     $36             8K page for its work space...
 BARSV   equ     $C000           ...the map under it
-BARBUF  equ     $C800           ...and the bar, drawn as 160-byte rows
+BARBUF  equ     $C640           ...and the bar, drawn as 160-byte rows
 BARWT   equ     10              frames standing still before it shows
 
 BarOn   lda     #BARPG

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Roads, dangerous places and things hidden: src/deckf.asm (for bank F: what's put on each land's map when it's loaded), src/hidg.asm (for bank
 G) and src/roadart.asm (for the main program)."""
+import gengfx as G, collections
 import random,math,heapq
 from gengfx import *
 from genmap import around
@@ -79,6 +80,70 @@ def bits(d):
 def drawn():
     """the six, as they're drawn: {(x,y): colour}"""
     return [{(x,23-y if ud else y):c for (x,y),c in spur(u).items()} for u,ud in TURN]
+
+# --- road tiles: whole hexes with the road in, for the commonest ways roads
+#     go through each terrain. They live in page $36, after the status bar's
+#     work space (see roadtile in bankf.asm)
+NRT=17; RTOFF=0x0C80
+def combos(L):
+    M=maps(L); R={h for s in plan(L)[0] for h in s}; c=collections.Counter()
+    for (x,y) in R:
+        t=M[y][x]
+        if t in '~-s.fhm': c[(t,sum(1<<i for i,n in enumerate(around(x,y)) if n in R))]+=1
+    return c
+def tidy(L,t,m):
+    """terrain t's tile, with a road toward the neighbours in mask m; what's on it moved out of the way"""
+    log={}; orig=G.put
+    def put(tt,x,y,pic,key):
+        e=log.setdefault(id(tt),[[r[:] for r in tt],[]]); e[1].append((x,y,pic,key)); orig(tt,x,y,pic,key)
+    G.put=put
+    try: T={x[0]:x for x in G.tiles()}
+    finally: G.put=orig
+    tt=T[t][3]; SP=drawn(); road={}
+    for i in range(6):
+        if m>>i&1: road.update({k:v for k,v in SP[i].items() if 0<=k[0]<32 and 0<=k[1]<24})
+    near=set(road)
+    if id(tt) in log:
+        base,puts=log[id(tt)]; px=[r[:] for r in base]; used=set(); keep=[]; moved=[]
+        F=lambda x,y,pic:{(x+i,y+j) for j,l in enumerate(pic) for i,ch in enumerate(l) if ch!=' '}
+        for x,y,pic,key in puts:
+            f=F(x,y,pic)
+            if f&near: moved.append((x,y,pic,key))
+            else: keep.append((x,y,pic,key)); used|=f
+        for x,y,pic,key in moved:      # somewhere nearby that's clear of the road
+            best=None
+            for ny in range(0,24):
+                for nx in range(0,32):
+                    f=F(nx,ny,pic)
+                    if f&near or sum(G.lies(a,b) for a,b in f)<len(f)*3//4: continue
+                    ov=len(f&used)
+                    if ov>len(f)//2: continue
+                    sc=(nx-x)**2+(ny-y)**2+ov*4
+                    if best is None or sc<best[0]: best=(sc,nx,ny,f)
+            if best: keep.append((best[1],best[2],pic,key)); used|=best[3]
+        keep.sort(key=lambda p:p[1])
+        for x,y,pic,key in keep: orig(px,x,y,pic,key)
+    else: px=[r[:] for r in tt]
+    for (x,y),v in road.items(): px[y][x]=v
+    return px
+def tbytes(px):
+    B=[G.rowbytes(r) for r in px]; b=[]
+    for y in range(24): b+=B[y][4-G.K0[y]:4]
+    for s in(4,8):
+        for y in range(24): b+=B[y][s:s+4]
+    for y in range(24): b+=B[y][12:12+G.K3[y]]
+    return b
+def page36(L):
+    """page $36 from RTOFF: NRT (terrain, ways) keys, 255 if not used; then the tiles"""
+    top=[k for k,_ in combos(L).most_common(NRT)] if L<lands.NSEA else []
+    keep=lands.LAND
+    try:
+        lands.LAND=L; order=[x[0] for x in G.tiles()]
+        keys=[];tl=[]
+        for t,m in top: keys+=[order.index(t),m]; tl+=tbytes(tidy(L,t,m))
+    finally: lands.LAND=keep
+    keys+=[255,255]*(NRT-len(top)); tl+=[0]*(288*(NRT-len(top)))
+    return bytes(RTOFF)+bytes(keys)+bytes(tl)
 def main():
     def deck(L):
         if L>=lands.NSEA: return 'roads   fcb     255,255\n        fcb     255,255\n'

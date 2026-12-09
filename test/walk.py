@@ -6,6 +6,7 @@ S=json.load(open(R+'/test/sym.json'));T=G.tiles();ix={t[0]:t for t in T};ix['@']
 for c_ in '1234': ix[c_]=ix['C']
 ix['X']=ix['Y']=ix['$']
 import genroads; from genmap import around; ROAD={h for p in genroads.plan(0)[0] for h in p}; SPUR=genroads.drawn(); RC=set(genroads.COL[0])
+TOP=[k for k,_ in genroads.combos(0).most_common(genroads.NRT)]; TT={}
 M=open(R+'/src/map.txt').read().split()
 import gendung; UMAP,UIN,UCH,UDOOR,UTRAP=gendung.make(); UM=[''.join(r) for r in UMAP]; OM=M; und=0
 def own(x,y):   # which hex owns map pixel x,y  -> tile pixel
@@ -19,6 +20,10 @@ def own(x,y):   # which hex owns map pixel x,y  -> tile pixel
         if ok:
             v=ix[(UM if und else OM)[r][c]][3][ly][lx]
             if not und and (c,r) in ROAD and OM[r][c] in '~-s.fhm':
+                m=sum(1<<i for i,n in enumerate(around(c,r)) if n in ROAD)
+                if (OM[r][c],m) in TOP:        # a road tile of its own
+                    if (OM[r][c],m) not in TT: TT[OM[r][c],m]=genroads.tidy(0,OM[r][c],m)
+                    return TT[OM[r][c],m][ly][lx]
                 for n,sp in zip(around(c,r),SPUR):
                     if n in ROAD and (lx,ly) in sp: v=sp[lx,ly]
             return v

@@ -19,8 +19,73 @@
         jmp     Tune            FTUNE
         jmp     Light           FLIGHT
         jmp     Deck            FDECK
+        jmp     RTile           FRTILE
 
 QLEN    equ     14
+
+* --- RTile: U = the tile to draw for the hex HexAt has just looked at
+*     (hraw). A road has a tile of its own, in page $36, if it's one of
+*     the commonest ways through (tools/genroads.py chose them). If not,
+*     it's the plain tile, and RdPut adds the road to it. The map's
+*     looked at through the work window, which DrawOne sets again after
+RTPG    equ     $36             (after the status bar's work space there)
+RTKEYS  equ     $CC80           NRT pairs: terrain, the ways it goes
+NRT     equ     17
+RTILES  equ     RTKEYS+2*NRT    and their tiles, 288 bytes each
+RTile   ldb     hraw
+        andb    #15
+        cmpb    #T_TOWN
+        lbhs    rt_pl
+        lda     ovlcur          the map
+        sta     $FFA4
+        inca
+        sta     $FFA5
+        lda     #RTPG
+        sta     $FFA6
+        lda     hrow
+        ldb     #MAPW
+        mul
+        addb    hcol
+        adda    #$80            (no carry: B was 0 or 128)
+        tfr     d,x             X = this hex
+        ldy     #rtwev          the ways, as map offsets
+        lda     hcol
+        lsra
+        bcc     rt_1
+        ldy     #rtwod
+rt_1    ldb     #1              (this way's bit)
+        pshs    b
+        clrb                    B = a bit for each way there's road
+rt_w    pshs    b
+        ldd     ,y++
+        lda     d,x
+        puls    b
+        bita    #$10
+        beq     rt_n
+        orb     ,s
+rt_n    lsl     ,s
+        lda     ,s
+        cmpa    #64
+        blo     rt_w
+        leas    1,s
+rt_key  lda     hraw
+        anda    #15
+        ldx     #RTKEYS
+        ldu     #RTILES
+rt_lp   cmpd    ,x++
+        beq     rt_x
+        leau    288,u
+        cmpx    #RTKEYS+2*NRT
+        blo     rt_lp
+rt_pl   ldb     hraw            not one of those: the plain tile
+        andb    #15
+        lslb
+        ldx     #tiletab
+        ldu     b,x
+rt_x    rts
+rtwev   fdb     -128,-127,1,128,-1,-129     N, NE, SE, S, SW, NW: even columns
+rtwod   fdb     -128,1,129,128,127,-1       and odd
+
 
 * --- Chest: open the one we're on, if we beat what guards it. fres is as
 *     after a battle

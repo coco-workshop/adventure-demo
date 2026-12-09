@@ -179,16 +179,12 @@ ld_fat  lda     ,x+
         clr     dsn
         jsr     NextSec
         lbne    ld_x
-        ldd     sbuf
-        std     dcnt
-        ldd     sbuf+2
-        std     dcnt+2
-        ldd     sbuf+4
-        std     dcnt+4
-        ldd     sbuf+6
-        std     dcnt+6
-        lda     sbuf+8
-        sta     dcnt+8
+        ldx     #sbuf           (how long each is)
+        ldu     #dcnt
+ld_cnt  lda     ,x+
+        sta     ,u+
+        cmpu    #dcnt+NDAT
+        blo     ld_cnt
         clr     dbk
 ld_bank ldx     #dcnt
         ldb     dbk
@@ -255,7 +251,7 @@ uz_x    ldd     #$3C3D
         andcc   #$AF
 ld_nb   inc     dbk
         lda     dbk
-        cmpa    #9
+        cmpa    #NDAT
         lblo    ld_bank
         clra
 ld_x    rts
@@ -285,7 +281,8 @@ dsec    fcb     0
 dname   fdb     0
 dgran   fcb     0
 dsn     fcb     0
-dcnt    fcb     0,0,0,0,0,0,0,0,0
+NDAT    equ     15              banks B to G, the dungeons, and page $36's road tiles
+dcnt    rmb     NDAT
 dbk     fcb     0
 dpg     fcb     0
 dleft   fcb     0

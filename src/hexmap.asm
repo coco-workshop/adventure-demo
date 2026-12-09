@@ -82,6 +82,7 @@ FLOOK   equ     $6018
 FTUNE   equ     $601B
 FLIGHT  equ     $601E
 FDECK   equ     $6021
+FRTILE  equ     $6024
 BNKG    equ     BNKB+7          and into bank G: see bankg.asm
 GHELP   equ     $6000
 GCAST   equ     $6003
@@ -955,10 +956,13 @@ dh_agn  stx     hy
 DrawOne lda     hcol
         ldb     hrow
         jsr     HexAt
+        ldb     hraw
+        bitb    #$10
+        bne     dh_rd
         lsla
         ldx     #tiletab
         ldu     a,x             U = tile data
-        ldd     hy
+dh_go   ldd     hy
         jsr     MapRow
         ldb     hpos+1
         std     tmp             screen address
@@ -986,6 +990,9 @@ dh_mon  tsta
         bpl     dh_x
         jmp     DrawMon         and any monster
 dh_x    rts
+dh_rd   ldx     #FRTILE         a road may have a tile of its own
+        jsr     CallF
+        bra     dh_go
 
 * Big: picture U at X, each pixel 4 x 4
 Big     lda     #4

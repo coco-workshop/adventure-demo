@@ -332,7 +332,9 @@ dm_row  ldd     ,y
 * Roads. While the map scrolls (rqon), a road hex only notes its
 * spurs in rdq, and DrawSome draws them one at a time, as there's
 * time: otherwise they're drawn at once. A = the hex's terrain
-RdPut   anda    #15
+RdPut   cmpu    #$C000          (not if it had a tile of its own)
+        bhs     rp_x
+        anda    #15
         cmpa    #T_TOWN
         bhs     rp_x
         ldb     rqn

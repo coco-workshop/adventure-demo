@@ -11,6 +11,19 @@
         jmp     CaveIn          BCAVE
         jmp     Camp            BCAMP
         jmp     Merch           BMERCH
+* names of the stats, 4 bytes each (also in banks E and G)
+stnam   fcc     "STR"
+        fcb     0
+        fcc     "DEX"
+        fcb     0
+        fcc     "INT"
+        fcb     0
+        fcc     "CON"
+        fcb     0
+        fcc     "WIS"
+        fcb     0
+        fcc     "CHA"
+        fcb     0
         include town.asm
         include battle.asm
         include campb.asm

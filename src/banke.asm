@@ -850,6 +850,19 @@ t_ldd   fcc     "GAME LOADED, SAVED BY "
 t_lold  fcc     "AN OLDER VERSION."
         fcb     0
 
+* names of the stats, 4 bytes each (also in banks B and G)
+stnam   fcc     "STR"
+        fcb     0
+        fcc     "DEX"
+        fcb     0
+        fcc     "INT"
+        fcb     0
+        fcc     "CON"
+        fcb     0
+        fcc     "WIS"
+        fcb     0
+        fcc     "CHA"
+        fcb     0
 * InvKey: wait for all keys up, then for one of keytab's. A = which
 InvKey  jsr     WaitV
         jsr     InvScan

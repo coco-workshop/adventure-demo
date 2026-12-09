@@ -606,7 +606,7 @@ t_intr  fcb     112,20,$EE
         fcb     0,188,1,$77
         fcc     "PRESS SPACE"
         fcb     0,188,46,$77
-        fcc     "V0.21.0"
+        fcc     "V0.21.1"
         fcb     0,255
 t_end   fcb     112,16,$EE
         fcc     "THE SUNSTONE IS HOME!"

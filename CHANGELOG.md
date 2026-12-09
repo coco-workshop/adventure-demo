@@ -5,6 +5,12 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.21.1] - 2026-12-09
+
+### Changed
+- **Road tiles:** the commonest bends of road in each land are now whole tiles of their own, with the trees and hills moved off the road instead of painted over. They're quicker to draw, so steps along roads are smoother.
+- The disk is now full: all 68 granules are used.
+
 ## [0.21.0] - 2026-12-09
 
 ### Added

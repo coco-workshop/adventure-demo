@@ -66,7 +66,7 @@ The 6809 can only see 64K at a time. The GIME's MMU shows it any eight of the ma
 | `$2F` | 8K | **bank G** |
 | `$30-$31` | 16K | the map of the land you're in, a byte for each hex |
 | `$32-$35` | 32K | the zoomed-out map |
-| `$36` | 8K | the status bar, and what's under it |
+| `$36` | 8K | the status bar, and what's under it; this land's road tiles |
 | `$37` | 8K | fog of war, for the land you're in |
 | `$38-$3B` | 32K | the main program, and **bank A** |
 | `$3C-$3F` | 32K | BASIC, kept for its disk routines |
@@ -182,13 +182,13 @@ ul_x    rts
 
 ## Disk
 
-A 35-track floppy has 68 granules of 2,304 bytes. The game uses 64.
+A 35-track floppy has 68 granules of 2,304 bytes. The game uses all of them.
 
 | File | Granules | What | When it's read |
 |---|---|---|---|
 | `DUSK.BIN` | 12 | the main program, bank A, the first map (packed) and start-up code | `LOADM` |
-| `DUSK.DAT` | 17 | banks B to G and the dungeons' map, all packed | once, at the start |
-| `DUSK.LND` | 31 | the lands: a packed map and packed changes for each | when you sail, or load a game from another land |
+| `DUSK.DAT` | 18 | banks B to G, the dungeons' map and the first land's road tiles, all packed | once, at the start |
+| `DUSK.LND` | 34 | the lands: a packed map and packed changes for each | when you sail, or load a game from another land |
 | `DUSK.SAV` | 4 | your saved game, near the directory so the head hasn't far to go | when you save or load |
 
 ### Starting up
@@ -232,7 +232,7 @@ Files are found by name, and followed through the disk's allocation table, so a 
 
 **One byte a hex.** Each map byte's low four bits are the terrain. Bit 4 is a road, bit 6 a dangerous place, bit 7 a monster standing there. Roads and dangerous places aren't in the packed map at all: a short list of road strokes is laid over it after it's unpacked. What's buried is a table, not map bits.
 
-**Roads cost no scrolling.** A road hex is a plain tile plus up to six spurs, one toward each road neighbour; there are three spur shapes, drawn upside down or mirrored for the other three. While the map scrolls, spurs only join a queue and are drawn with what's left of each frame, so the scroll keeps its 12 frames a step.
+**Road tiles.** The commonest ways a road goes through a hex, 17 for each land (about 80-88% of road hexes), are whole tiles of their own, made when the game's built: the trees and hills that would be under the road are moved aside. They live in page $36, after the status bar's work space, and come with each land. Drawing a road hex looks at its six neighbours (fixed offsets in the map, with the map in the work window), finds the tile, and draws it like any other. Rarer bends are a plain tile plus spurs, one toward each road neighbour: three shapes, drawn upside down or mirrored for the other three. While the map scrolls, spurs only join a queue and are drawn with what's left of each frame.
 
 **Random numbers.** A multiply-with-carry generator: one `MUL` by 249, one add. It's stirred while the game waits for a key, so luck depends on your timing.
 

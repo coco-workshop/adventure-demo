@@ -212,16 +212,3 @@ Cap     cmpd    #999
         ldd     #999
 cap_x   rts
 
-* names of the stats, 4 bytes each
-stnam   fcc     "STR"
-        fcb     0
-        fcc     "DEX"
-        fcb     0
-        fcc     "INT"
-        fcb     0
-        fcc     "CON"
-        fcb     0
-        fcc     "WIS"
-        fcb     0
-        fcc     "CHA"
-        fcb     0

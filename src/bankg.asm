@@ -43,6 +43,19 @@ hl_key  jsr     TnKey
         puls    x               (skip the rest)
 hl_x    rts
 
+* names of the stats, 4 bytes each (also in banks B and E)
+stnam   fcc     "STR"
+        fcb     0
+        fcc     "DEX"
+        fcb     0
+        fcc     "INT"
+        fcb     0
+        fcc     "CON"
+        fcb     0
+        fcc     "WIS"
+        fcb     0
+        fcc     "CHA"
+        fcb     0
         include magic.asm
         include finds.asm
         include disk.asm
