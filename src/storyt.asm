@@ -50,29 +50,27 @@ t_seen  fcb     12,19,$EE
 t_fin1  fcb     12,20,$EE
         fcc     "INTO THE DARK"
         fcb     0,36,1,$CC
-        fcc     "THE STAIR GOES DOWN, AND DOWN, UNTIL EVEN THE"
+        fcc     "THE STAIR GOES DOWN, AND DOWN, AND COMES OUT UNDER"
         fcb     0,46,1,$CC
-        fcc     "STONES ARE DIM."
+        fcc     "A BLACK SKY."
         fcb     0,62,1,$CC
         fcc     "A VOICE SAYS: SO YOU ARE THE ONE WHO SLEW MY"
         fcb     0,72,1,$CC
-        fcc     "DRAGON. I HAVE NO MORE DRAGONS. BUT I KEPT ITS"
+        fcc     "DRAGON. COME, THEN. MY GATES ARE SHUT, AND ALL YOU"
         fcb     0,82,1,$CC
-        fcc     "SHADOW..."
+        fcc     "EVER KILLED IS WAITING."
         fcb     0,186,1,$77
         fcc     "PRESS SPACE"
         fcb     0,255
 t_fin2  fcb     12,19,$EE
         fcc     "THE SHADOW KING"
         fcb     0,36,1,$CC
-        fcc     "THE SHADOW OF THE DRAGON COMES APART LIKE SMOKE."
-        fcb     0,46,1,$CC
         fcc     "THE STONES BLAZE IN YOUR HANDS. YOUR WOUNDS CLOSE,"
-        fcb     0,56,1,$CC
+        fcb     0,46,1,$CC
         fcc     "AND MAGIC FILLS YOU."
-        fcb     0,72,1,$CC
+        fcb     0,62,1,$CC
         fcc     "THE SHADOW KING GETS UP FROM HIS THRONE. HE IS VERY"
-        fcb     0,82,1,$CC
+        fcb     0,72,1,$CC
         fcc     "TALL."
         fcb     0,186,1,$77
         fcc     "PRESS SPACE"

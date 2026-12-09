@@ -40,26 +40,35 @@ mtab
         fdb     mname18
         fcb     90,20,180,63,90
         fdb     mname19
-        fcb     220,52,0,0,200
+        fcb     230,56,0,0,200
         fdb     mname20
-        fcb     250,58,200,63,250
+        fcb     250,62,200,63,250
+        fdb     mname21
+        fcb     200,48,100,63,150
+        fdb     mname22
+        fcb     200,36,100,63,150
+        fdb     mname23
+        fcb     215,52,100,63,150
 GROWMN  equ     0
 GROWMX  equ     8
+SKY     equ     $3333
+SKYN    equ     $1111
 K_SDRAG equ     19
+K_SKING equ     20
 * what each looks like
-mart    fcb     0,1,2,3,4,5,6,7,6,2,4,1,2,4,3,3,6,4,2,9,8
+mart    fcb     0,1,2,3,4,5,6,7,6,2,4,1,2,4,3,3,6,4,2,9,8,2,6,2
 mname0  fcc     "WOLF"
-        fcb     0,0,0,0,0,0,0
+        fcb     0,0,0,0,0,0,0,0
 mname1  fcc     "GOBLIN"
-        fcb     0,0,0
+        fcb     0,0,0,0,0,0,0,0
 mname2  fcc     "SKELETON"
-        fcb     0,0,0,0,0
+        fcb     0,0,0,0,0,0,0,0
 mname3  fcc     "TROLL"
-        fcb     0,0,0,0,0,0
+        fcb     0,0,0,0,0,0,0,0
 mname4  fcc     "SPIDER"
-        fcb     0,0,0,0,0,0,0
+        fcb     0,0,0,0,0,0,0,0
 mname5  fcc     "BANDIT"
-        fcb     0,0
+        fcb     0,0,0,0,0,0,0,0
 mname6  fcc     "OGRE"
         fcb     0,0,0,0,0,0,0,0
 mname7  fcc     "DRAGON"
@@ -89,6 +98,12 @@ mname18 fcc     "FIRE LORD"
 mname19 fcc     "SHADOW DRAGON"
         fcb     0
 mname20 fcc     "SHADOW KING"
+        fcb     0
+mname21 fcc     "DARK PHARAOH"
+        fcb     0
+mname22 fcc     "DARK FROST KING"
+        fcb     0
+mname23 fcc     "DARK FIRE LORD"
         fcb     0
 merart
         fcb     $FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$F0,$00,$00,$FF,$00,$00,$00

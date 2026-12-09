@@ -51,6 +51,9 @@ NBASS=[x for a,b,c in (('B2','F#3','B3'),)*4+(('G2','D3','G3'),)*2+(('F#2','C#3'
 # the Ashlands
 ASH="E4:3 R:1 E4:1 F4:1 E4:2  A#4:4 A4:4  E4:3 R:1 E4:1 F4:1 G4:2  F4:4 E4:4  A4:3 R:1 A4:1 A#4:1 A4:2  D#5:4 D5:4  C5:2 A#4:2 A4:2 F4:2  E4:6 R:2"
 ABASS=[x for n in "E2 E2 E2 F2 A2 A#2 F2 E2".split() for x in ((n,1),(n,1),('R',2),(n,1),(n,1),('R',2))]
+# and the Shadow Realm
+REALM="E4:4 F4:2 E4:2  R:4 D#4:4  E4:4 G4:2 F#4:2  F4:4 E4:4  A4:4 A#4:2 A4:2  R:4 G#4:4  A4:4 C5:2 B4:2  A#4:4 A4:4"
+RBASS=[x for n in 'E2 E2 E2 E2 A2 A2 A2 A2'.split() for x in ((n,4),('R',4))]
 def midi(n): return 'C C# D D# E F F# G G# A A# B'.split().index(n[:-1])+12*(int(n[-1])+1)
 def wave(h): 
     w=[sum(a*math.sin(2*math.pi*(k+1)*i/64+p) for k,(a,p) in enumerate(h)) for i in range(64)]; m=max(map(abs,w)); return [round(VOLUME*v/m) for v in w]
@@ -58,7 +61,7 @@ def fcb(b): return ''.join('        fcb     '+','.join(str(v) for v in b[i:i+16]
 import lands
 def parse(t): return [None if x=='|' else (x.split(':')[0],float(x.split(':')[1])) for x in t.split()]
 def tunes(): return [(parse(MEL),BASS,EIGHTH),([None]+parse(TOWN),[None]+TBASS,10),([None]+parse(DUNG),[None]+DBASS,24),([None]+parse(CAMP),[None]+bass(CC,0),20),([None]+parse(BATTLE),[None]+BBASS,10),*OUTDOORS()]
-def OUTDOORS(): return [([None]+parse(SANDS),[None]+SBASS,13),([None]+parse(NORTH),[None]+NBASS,16),([None]+parse(ASH),[None]+ABASS,13)]
+def OUTDOORS(): return [([None]+parse(SANDS),[None]+SBASS,13),([None]+parse(NORTH),[None]+NBASS,16),([None]+parse(ASH),[None]+ABASS,13),([None]+parse(REALM),[None]+RBASS,26)]
 def main():
     T=tunes()
     for m,b,_ in T: tot=[sum(e[1] for e in v[v.index(None)+1:]) for v in(m,b)]; assert tot[0]==tot[1],tot
@@ -76,7 +79,7 @@ def main():
                 n=round(e[1]*e8); assert n<256; by+=[0 if e[0]=='R' else ix[midi(e[0])],n]
             by.append(255); off+=[st,lp]
         byts.append(by); rows.append('        fdb     tune%d,%d,%d,%d,%d\n'%(k if k<5 else 0,len(by),off[1],off[2],off[3])); big=max(big,len(by))
-    o5=[0,5,6,7]; z=max(len(byts[k]) for k in o5); k=o5[lands.LAND]; rows[0]=rows[k]; byts[0]=byts[k]+[0]*(z-len(byts[k]))    # the one for outdoors depends on the land
+    o5=[0,5,6,7,8]; z=max(len(byts[k]) for k in o5); k=o5[lands.LAND]; rows[0]=rows[k]; byts[0]=byts[k]+[0]*(z-len(byts[k]))    # the one for outdoors depends on the land
     f+=''.join(rows[:5]); d=''.join('* note, length in ticks ... 255 = back to the loop point\ntune%d\n'%i+fcb(byts[i]) for i in range(5))
     o+='TUNELEN equ     %d             the longest tune\n'%big
     o+='* one cycle of each voice\'s wave, 64 steps, signed\nwave1\n'+fcb(wave([(1,0),(.3,0)]))+'wave2\n'+fcb(wave([(1,0),(.6,0),(.35,0),(.2,0)]))

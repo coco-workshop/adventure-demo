@@ -1417,6 +1417,7 @@ gvid    rmb     1
 gvty    rmb     1
 wclr    rmb     2
 dstep   rmb     1
+allies  rmb     1               how many stand by us at the end
 sail    rmb     1               where to, and 1
 ldund   rmb     1
 mpmax   rmb     1

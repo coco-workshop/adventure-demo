@@ -13,13 +13,14 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 ![The Burning Sands](docs/images/desert.png)
 ![The Frozen North](docs/images/north.png)
 ![The Ashlands](docs/images/ash.png)
+![The Shadow Realm](docs/images/realm.png)
 ![A merchant](docs/images/merchant.png)
 ![The island, partly explored](docs/images/fog.png)
 
 ## What it is
 
 - **Graphics:** 320×200, 16 colours. The hardware does the scrolling, so walking uses about half the CPU with music playing.
-- **The quest:** talk to the folk of Millbrook, where you start, to learn where to go first. The inventory screen reminds you. When the Sunstone is home, talk to the elder again: there are three more stones to find, one in each of the other lands, and then whoever sent the dragon.
+- **The quest:** talk to the folk of Millbrook, where you start, to learn where to go first. The inventory screen reminds you. When the Sunstone is home, talk to the elder again: there are three more stones to find, one in each of the other lands, and then whoever sent the dragon, in a land of shadows. Those you've helped will help you there: every two side quests you finish make the last enemy weaker.
 - **The island:** 128×128 hexes, sea included, of sand, grass, forest, hills, mountains and water. Water can't be crossed. Mountains take 5 hours, hills 3, sand and forest 2, grass and towns 1. In the mountains, 1 time in 4 you slip and lose a point of health.
 - **Fog of war:** the zoomed-out map shows only what you have seen.
 - **Towns:** twenty: villages, harbours and hill forts. Rest at the inn (restores health, with supper, and sleeps until 8 AM), shop, or hear which way another town lies. All sell potions; villages have simple gear, harbours cloaks, boots and charms, and forts the best weapons and armor.
@@ -76,7 +77,7 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 - **Camping:** 8 hours' sleep, anywhere but a town or a way into a dungeon. With a ration for supper, it restores half your health; without, a quarter. There's a 25% chance of being attacked in the night, or 40% in forest, hills and mountains, less 5% for each point of WIS bonus.
 - **Battles:** with no bonuses you hit 75% of the time and monsters 65%, though never less than 20%. Running away works 60% of the time, but never from the dragon, which is also better at hitting. 1 time in 3, when they hit, spiders poison you (1 to 5 health a turn for the rest of the battle), bandits steal 8 gold, ogres hit twice as hard, and the dragon breathes fire, which armor can't stop. Trolls heal 1 to 5 health a turn. 1 monster in 5 may have treasure, except wolves. If you lose, you wake in Millbrook (or the port you came to) next morning with half your gold.
 - **Levels:** twenty. You need 10, 25, 45, 75, 115, 165, 225, 300 and 400 experience for levels 2 to 10, then 510, 640, 800, 1000, 1250, 1550, 1850, 2250, 2700 and 3300. Each adds 4 health, or 2 after the tenth. Even levels let you raise a stat by 1, and odd ones add 1 to your damage.
-- **How monsters grow:** with each level you gain after the second, they get a quarter more of the health, damage and experience listed above, and 3% more chance to hit. But each land has its limits: from 0 to 8 times on the Green Isle, 8 to 11 in the Burning Sands, 11 to 14 in the Frozen North and 14 to 17 in the Ashlands. Those that guard dungeons grow half as much.
+- **How monsters grow:** with each level you gain after the second, they get a quarter more of the health, damage and experience listed above, and 3% more chance to hit. But each land has its limits: from 0 to 8 times on the Green Isle, 8 to 11 in the Burning Sands, 11 to 14 in the Frozen North and 14 to 17 in the Ashlands, and 15 to 18 in the Shadow Realm. Those that guard dungeons grow half as much.
 - **Sound:** two-voice music (one tune outdoors, and others for towns, dungeons, camping and battles) and eight effects, played through the DAC from the GIME's timer interrupt.
 - **Saved games:** one, in `HEXMAP.SAV` on the game disk. Your position, stats and belongings are saved, the monsters, and what you have explored.
 
@@ -162,7 +163,7 @@ python3 test/walk.py                  # random walks, checking the screens
 
 | To change | Edit |
 |---|---|
-| the maps | [src/map.txt](src/map.txt) and [src/desert.txt](src/desert.txt), [north.txt](src/north.txt) and [ash.txt](src/ash.txt) (128×128, as below), or make new ones with `python3 tools/genmap.py SEED`, or `desert`, `north` or `ash` before the seed |
+| the maps | [src/map.txt](src/map.txt) and [src/desert.txt](src/desert.txt), [north.txt](src/north.txt), [ash.txt](src/ash.txt) and [realm.txt](src/realm.txt) (128×128, as below), or make new ones with `python3 tools/genmap.py SEED`, or `desert`, `north`, `ash` or `realm` before the seed |
 | what lands there are | [tools/lands.py](tools/lands.py) |
 | tiles, the player, time to cross each terrain | [tools/gengfx.py](tools/gengfx.py) |
 | monsters | [tools/genmon.py](tools/genmon.py); how they behave: [src/mon.asm](src/mon.asm); battles: [src/battle.asm](src/battle.asm) |
@@ -175,7 +176,7 @@ python3 test/walk.py                  # random walks, checking the screens
 | levels | `xptab` in [src/status.asm](src/status.asm), and [src/battle.asm](src/battle.asm) |
 | music and effects | [tools/genmusic.py](tools/genmusic.py) and [tools/gensfx.py](tools/gensfx.py) |
 
-In `map.txt`: `~` deep water, `-` shallows, `s` sand, `.` grass, `f` forest, `h` hills, `m` mountain, `T` town, `@` the town you start in, `W` the warden's town, `C` the dragon's lair, `1` to `4` the other dungeons (one each of those), `+` a shrine, `X` a treasure (six each). In the others, there's no `W` or `C`, `@` is the port, and there are three each of `+` and `X`. The dungeons are `5` to `7` in `desert.txt`, `8` and `9` in `north.txt`, and `A` and `B` in `ash.txt`, where `-` is lava. The edge must be water.
+In `map.txt`: `~` deep water, `-` shallows, `s` sand, `.` grass, `f` forest, `h` hills, `m` mountain, `T` town, `@` the town you start in, `W` the warden's town, `C` the dragon's lair, `1` to `4` the other dungeons (one each of those), `+` a shrine, `X` a treasure (six each). In the others, there's no `W` or `C`, `@` is the port, and there are three each of `+` and `X`. The dungeons are `5` to `7` in `desert.txt`, `8` and `9` in `north.txt`, and `A` and `B` in `ash.txt`, where `-` is lava. In `realm.txt`, `-` is the void, and the `+`s are, from the top, the Shadow King, four gates and the stair back. The edge must be water.
 
 The `.asm` files that say "Generated" at the top are rewritten by every build.
 

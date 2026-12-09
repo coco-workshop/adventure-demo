@@ -1,5 +1,8 @@
 * --- Find: the shrine or treasure we've come to
-Find    ldx     #shrs
+Find    lda     land
+        cmpa    #NLAND
+        lbeq    Realm
+        ldx     #shrs
         clr     gi
 fi_sh   ldd     pcol
         cmpd    ,x
@@ -191,7 +194,12 @@ GSync   lda     ovlcur
         pshs    a
         lda     #MAPPG
         sta     ovlcur
-        ldy     #trez
+        lda     land
+        cmpa    #NLAND
+        bne     gy_0
+        jsr     ReSync
+        bra     gy_end
+gy_0    ldy     #trez
         clr     gnum
 gy_lp   lda     4,y             (only this land's)
         cmpa    land
@@ -214,7 +222,7 @@ gy_nx   leay    5,y
         inc     gnum
         cmpy    #trez+5*NTREZ
         blo     gy_lp
-        puls    a
+gy_end  puls    a
         sta     ovlcur
         rts
 

@@ -11,7 +11,7 @@ def build(L):
     lands.LAND=L; mapz=gengfx.main()
     for g in(genmusic,gensfx,genfont,gentown,genmon,genitems,gendung,genfinds,genstory): g.main()
     pics=gentown.pictures(); mem,S,exe=assemble(load(S_+'hexmap.asm'))
-    assert S['ramend']<0x5000 and S['sndend']<=0xF00 and max(mem)<0x8000 and max(a for a in mem if a<0x6000)<0x5EB0 and S['ovlend']<0x7C00 and S['monend']<=0x7D00 and S['statend']-S['day']==S['STATS'] and 8+S['STATS']<=254 and S['NMON']*5//2<=256 and S['UNMON']<=S['NMON'] and S['NLAND']==len(lands.MAPS)
+    assert S['ramend']<0x5000 and S['sndend']<=0xF00 and max(mem)<0x8000 and max(a for a in mem if a<0x6000)<0x5EB0 and S['ovlend']<0x7C00 and S['monend']<=0x7D00 and S['statend']-S['day']==S['STATS'] and 8+S['STATS']<=254 and S['NMON']*5//2<=256 and S['UNMON']<=S['NMON'] and S['NLAND']==lands.NSEA
     # HEXMAP.DAT: bank B (code: see bankb.asm), two banks of pictures, and banks E, F and G (code)
     art=genmon.bigart(); bankc=pics[0]+pics[2]; m,tale,_=assemble('        org     %d\n'%(0x8000+len(bankc))+load(S_+'storyt.asm')); bankc=bankc+[m[x] for x in sorted(m)]; bankd=pics[1]+art+pics[3]; m2,t2,_=assemble('        org     %d\n'%(0x8000+len(bankd))+load(S_+'storyi.asm')); bankd=bankd+[m2[x] for x in sorted(m2)]; tale.update(t2); BB=S['BNKB']
     where=[(BB+1,0x6000),(BB+2,0x6000),(BB+1,0x6000+len(pics[0])),(BB+2,0x6000+len(pics[1]+art))]; assert len(bankc)<=8192 and len(bankd)<=8192,(len(bankc),len(bankd))
@@ -51,7 +51,7 @@ P=[image(x) for x in B]
 for x,p in zip(B,P):
     assert p.keys()==P[0].keys(),'the lands have to be the same size'
     for t in('S','SB','SE','SF','SG'):
-        ok=lambda k,v:k.startswith(('tn','trum','t_sail','dests','sqt','sqw','sqo','sqd','NQ','SQ0','BOATT','GROWM','QXP','CAVE','PORT','START','T_BARE','DEST','WARDEN','MAPID')) or 0x5000<=v<0x6000
+        ok=lambda k,v:k.startswith(('tn','trum','t_sail','dests','sqt','sqw','sqo','sqd','NQ','SQ0','BOATT','GROWM','QXP','SKY','LMON','CAVE','PORT','START','T_BARE','DEST','WARDEN','MAPID')) or 0x5000<=v<0x6000
         bad=[k for k,v in x[t].items() if v!=b[t].get(k) and not ok(k,v)]; assert not bad,'these move about: %s'%bad
 diff=sorted(k for k in P[0] if any(p[k]!=P[0][k] for p in P)); runs=[]
 for pg,a in diff:
@@ -65,6 +65,7 @@ for x,p in zip(B,P):
     d=bytes(x['mapz']); d=bytes([len(d)>>8,len(d)&255])+d; assert len(d)<0x3F00
     part=[b'']
     for pg,a,z in runs:
+        if len(packs)>=lands.NSEA and pg==S['BNKB']+1: continue     # (the last needs no pictures of towns)
         n=z-a+1; r=bytes([pg,0x80+(a>>8),a&255,n>>8,n&255])+bytes(p[pg,x] for x in range(a,z+1))
         if len(part[-1])+len(r)>8000: part.append(b'')
         part[-1]+=r

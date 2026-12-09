@@ -72,17 +72,27 @@ c2_lp   lda     ,x+
         rts
 
 * FogOut: put this land's fog with the others. FogIn: get it
-FogOut  bsr     FogSet
+FogOut  lda     land            (not the last one's)
+        cmpa    #NLAND
+        bhs     fg_x
+        bsr     FogSet
 fo_lp   ldd     ,x++
         std     ,u++
         cmpx    #FOG+FOGSIZ
         blo     fo_lp
         rts
 FogIn   bsr     FogSet
+        lda     land
+        cmpa    #NLAND
+        bhs     fi_none
 fi_lp   ldd     ,u++
         std     ,x++
         cmpx    #FOG+FOGSIZ
         blo     fi_lp
+fg_x    rts
+fi_none clr     ,x+
+        cmpx    #FOG+FOGSIZ
+        blo     fi_none
         rts
 FogSet  lda     #FOGPG
         sta     $FFA6
@@ -119,7 +129,9 @@ GLoad   jsr     DskOn
         lbne    gv_x
         jsr     Check           is it a saved game?
         lda     #4
-        bcs     gv_x
+        bcc     gd_sav
+        jmp     gv_x
+gd_sav
         ldx     #sbuf
         ldu     #hbuf
         jsr     Cp256

@@ -148,8 +148,33 @@ def other(kind,seed):
     for ch in '+++XXX':
         p=max(rnd.sample(c,60),key=lambda q:min([math.dist(q,z) for z in got]+[math.dist(q,port)])); got.append(p); m[p[1]][p[0]]=ch
     return m,towns,land
+def realm(seed):
+    """the Shadow Realm: four islands in the void and a castle, in a row, each joined to the next by a gate. The +s, from the top: the king,
+    four gates, and the stair back"""
+    rnd=random.Random(seed); w=[noise(rnd,c) for c in(9,5)]; e=[noise(rnd,c) for c in(8,4)]; m=[['-']*N for _ in range(N)]; cy=[26,46,66,86,106]
+    for k,y0 in enumerate(cy[1:]):
+        for y in range(y0-8,y0+9):
+            for x in range(36,92):
+                d=math.hypot((x-64)/24,(y-y0)/8)+.5*(e[0](x,y)-.5)+.3*(e[1](x,y)-.5)
+                if d<.9 and abs(y-y0)<=7: f=.6*w[0](x,y)+.4*w[1](x,y); m[y][x]='f' if f>.6 else '.' if f>.42 else 'h' if f>.28 else 'm'
+    for y in range(cy[0]-7,cy[0]+8):            # the castle
+        for x in range(52,77): d=math.hypot((x-64)/12,(y-cy[0])/7); m[y][x]='#' if .78<d<=1.02 else '.' if d<=.78 else m[y][x]
+    for x in(58,70):
+        for y in range(cy[0]-3,cy[0]+4,2): m[y][x]='#'
+    for y0,y1 in zip(cy,cy[1:]):                # ways between, with a gate in each
+        for y in range(y0,y1+1):
+            if m[y][64] in '-#' : m[y][64]='.'
+        g=[y for y in range(y0+1,y1) if all(m[b][a] in '-#' for a,b in around(64,y) if a!=64)]; y=g[len(g)//2]; m[y][64]='+'
+    m[cy[0]-2][64]='+'; m[cy[-1]+4][64]='+'; m[cy[-1]+2][64]='@'
+    for y in(3,4): m[cy[-1]+y][64]='.' if y==3 else m[cy[-1]+y][64]
+    s=(64,cy[-1]+2); seen={s}; q=[s]; gates=[(64,y) for y in range(N) if m[y][64]=='+'][1:5]
+    for p in q:                                 # (nothing to be got to without opening them)
+        for a,b in around(*p):
+            if (a,b) not in seen and m[b][a] not in '-#~' and (a,b) not in gates: seen.add((a,b)); q.append((a,b))
+    assert all(y>cy[-2]+7 for _,y in seen),sorted(seen,key=lambda p:p[1])[0]
+    return m,[],seen
 if __name__=='__main__':
-    # python3 tools/genmap.py [seed], or python3 tools/genmap.py desert (or north, or ash) [seed]
+    # python3 tools/genmap.py [seed], or python3 tools/genmap.py desert (or north, ash or realm) [seed]
     k=sys.argv[1] if sys.argv[1:] and not sys.argv[1].isdigit() else 'map'; a=sys.argv[2:] if k!='map' else sys.argv[1:]; seed=int(a[0]) if a else 1
-    m,t,land=gen(seed) if k=='map' else desert(seed) if k=='desert' else other(k,seed)
+    m,t,land=gen(seed) if k=='map' else desert(seed) if k=='desert' else realm(seed) if k=='realm' else other(k,seed)
     open(os.path.join(R,'src',k+'.txt'),'w').write('\n'.join(''.join(r) for r in m)+'\n'); print(len(t),'towns;',len(land),'hexes to walk')

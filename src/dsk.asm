@@ -10,5 +10,5 @@ DEFDRV  equ     $095A           BASIC's default drive
 DRGRAM  equ     $0986           what BASIC last put in...
 DSKREG  equ     $FF40           ...the drive control register
 STATS   equ     89              bytes of stats, from day on (see disk.asm)
-VERID   equ     1152               set by tools/build.py: which version this is
+VERID   equ     1216               set by tools/build.py: which version this is
 NLAND   equ     4               lands there are

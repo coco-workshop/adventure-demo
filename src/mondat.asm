@@ -15,6 +15,7 @@ mhome
         fcb     0,0,0,0
         fcb     4,2,3,6
         fcb     0,0,0,0
+LMON    equ     66              how many monsters there are above ground
 * pictures, laid out like the player (sprdat)
 monart
 * wolf

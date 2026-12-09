@@ -179,7 +179,7 @@ def picture(kind=0):
             for x in range(W_):
                 p[y][x]=sub.get(p[y][x],p[y][x])
                 if kind==0 and 34<=y<64 and 156<=x<=212 and abs(x-184)<=(y-34)*.95 and p[y][x] not in (SAND,TAN,SKIN,BRN,BLK,YEL): p[y][x]=SKIN if x<184 else BRN
-    if lands.LAND>1 and kind<3:         # snow on everything; or ash, under a dark sky
+    if lands.LAND in(2,3) and kind<3:         # snow on everything; or ash, under a dark sky
         sub=(({GRN:WHT,DGR:LGY,RED:WHT,TAN:LGY},{DGR:WHT,TAN:LGY,RED:BRN},{TAN:WHT,DGR:WHT,RED:SKIN}),({GRN:DGY,DGR:BRN,LBL:BRN,WHT:RED},{DGR:DGY,LBL:BRN,WHT:LGY},{LBL:BRN,DGR:BLK,TAN:DGY,WHT:RED}))[lands.LAND-2][kind]
         for q in p: q[:]=[sub.get(c,c) for c in q]
     # and you
@@ -213,12 +213,12 @@ def sort(M,p,sea='~-'):
 def land(L):
     """towns, names, sorts and rumours of a land. In others than the first, town 0 isn't on the map: it's just the name of
     the one you're taken to if you lose a battle"""
-    M=open(SRC+lands.MAPS[L]).read().split(); t=towns(M); nm=[NAMES,DNAMES,NNAMES,ANAMES][L][:len(t)]; assert len(nm)==len(t),'too many towns for the names in gentown.py'
+    M=open(SRC+lands.MAPS[L]).read().split(); t=towns(M); nm=[NAMES,DNAMES,NNAMES,ANAMES,['THE DARK']][L][:len(t)]; assert len(nm)==len(t),'too many towns for the names in gentown.py'
     ru=rumours(t); w=[(l.index('W'),y) for y,l in enumerate(M) if 'W' in l]
     kinds=[2 if p in w else sort(M,p,'~' if L==3 else '~-') for p in t]; tell=['%s LIES %sTO THE %s.'%(nm[ru[i][0]],'FAR ' if ru[i][2]>700 else '',ru[i][1]) for i in range(len(t))]
     if L: t=[(255,255)]+t; nm=nm[:1]+nm; kinds=[0]+kinds; tell=['']+tell
     port=t[1] if L else min((p for p,k in zip(t,kinds) if k==1),key=lambda p:math.dist(p,t[0]))
-    if L: assert kinds[1]==1,'the port has to be a harbour'
+    if 0<L<lands.NSEA: assert kinds[1]==1,'the port has to be a harbour'
     return t,nm,kinds,tell,port
 def wrap(ls):
     """lines of a message, filled out to the width of the screen. One that ends with a question mark ends its line"""
@@ -268,7 +268,7 @@ def main():
         t,nm,kinds,tell,_=T[L]; o=''
         for i in range(NT): k=min(i,len(t)-1); x,y=t[i] if i<len(t) else (255,255); o+='        fcb     %d,%d\n        fdb     tnam%d,trum%d\n        fcb     %d\n'%(x,y,k,k,kinds[k])
         for i in range(len(t)): assert len(tell[i])<=51,tell[i]; o+=fc('tnam%d'%i,nm[i])+(fc('trum%d'%i,tell[i]) if tell[i] else 'trum%d\n        fcb     0\n'%i)
-        to=[k for k in range(len(lands.MAPS)) if k!=L]
+        to=[k for k in range(lands.NSEA) if k!=L][:3]
         return o+lst('t_sail','PAY 50 GOLD, AND SAIL WHERE?',' '.join('%d %s'%(i+1,lands.NAMES[k]) for i,k in enumerate(to))+' %d STAY'%(len(to)+1))+'dests   fcb     '+','.join(map(str,to))+'\n'
     o+=padded(town)
     o+=lst('q_home','THE ELDER SAYS: FIND THE WARDEN OF','%s, %sTO THE %s.'%(nm[wi],'FAR ' if d>700 else '',hd))

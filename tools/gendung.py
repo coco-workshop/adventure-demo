@@ -123,8 +123,8 @@ def main():
         o+='        fcb     %d,%d,%d,%d,%d\n'%(x,y,g,ty,v)
     o+='NDOOR   equ     %d\nsdoors\n'%len(doors)+''.join('        fcb     %d,%d\n'%d for d in doors)+'* what\'s behind them, and which\nNHID    equ     %d\nhid\n'%len(HID)+''.join('        fcb     %d,%d,%d\n'%d for d in HID)+'NTRAP   equ     %d\ntraps\n'%len(traps)+''.join('        fcb     %d,%d\n'%d for d in traps)
     assert len(ch)<=64 and len(doors)<=16 and len(traps)<=48
-    QQ=[quests(L) for L in range(len(lands.MAPS))]; at=sum(len(q) for q in QQ[:lands.LAND]); assert [len(q) for q in QQ]==[8,4,4,4]
-    o+='NQ      equ     %d\nSQ0     equ     %d               which is the first of this land\'s\nQXP     equ     %d              experience for one\n'%(len(QQ[lands.LAND]),at,(15,40,60,80)[lands.LAND])
+    QQ=[quests(min(L,3)) for L in range(len(lands.MAPS))]; at=sum(len(q) for q in QQ[:min(lands.LAND,3)]); assert [len(q) for q in QQ]==[8,4,4,4,4]
+    o+='NQ      equ     %d\nSQ0     equ     %d               which is the first of this land\'s\nQXP     equ     %d              experience for one\n'%(len(QQ[lands.LAND]),at,(15,40,60,80,80)[lands.LAND])
     o+='* side quests: town that gives it; 0 kill, 1 fetch or 2 deliver; what (a\n* kind, chest or town); how many; gold; thing (or 0); title, what to do,\n* offer, thanks\nqsts\n'
     def lst(n,ls):
         o=n.ljust(8)

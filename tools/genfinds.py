@@ -14,7 +14,7 @@ def boat():
             c=l[s*4:s*4+4]; b+=rowbytes([15 if x=='.' else 0 for x in c])+rowbytes([K.get(x,0) for x in c])
     return b
 def main():
-    MM=[open(SRC+f).read().split() for f in lands.MAPS]; at=lambda c:[(x,y,k) for k,M in enumerate(MM) for y,l in enumerate(M) for x,d in enumerate(l) if d==c]
+    MM=[open(SRC+f).read().split() for f in lands.MAPS[:lands.NSEA]]; at=lambda c:[(x,y,k) for k,M in enumerate(MM) for y,l in enumerate(M) for x,d in enumerate(l) if d==c]
     sh,tr=at('+'),at('X'); assert len(sh)==15 and len(tr)==len(TREZ),(len(sh),len(tr))
     assert len({p[:2] for p in sh+tr})==len(sh+tr),'no two can be in the same place, even in different lands'
     I={x[0]:i+1 for i,x in enumerate(genitems.ITEMS)}

@@ -39,7 +39,7 @@ LodGame ldx     #s_askl
         jsr     Ask
         bne     sg_no
         ldx     #s_busy
-        bsr     Msg
+        jsr     Msg
         ldx     #GLOAD
         jsr     CallG
         tsta
@@ -105,23 +105,43 @@ NewLand clr     terr
 
 * GoSail: from a harbour, to another land
 GoSail  deca
-        ldx     #GSAIL
-        sta     ldund
-        jsr     CallG
-        tsta
+        bsr     ToLand
         bne     gl_err
-        ldd     #PORTC*256+PORTR
-        std     pcol
         lda     #24             two days, with meals
         jsr     AddHrs
         lda     #24
         jsr     AddHrs
         clr     hunger
+Arrive  ldd     #PORTC*256+PORTR
+arr_at  std     pcol
         jsr     Black
         jsr     Reveal
         jsr     FogAll
         jsr     MonInit
-        bra     NewLand
+        jmp     NewLand
+* ToLand: get land A. Z set if we can
+ToLand  sta     ldund
+        ldx     #GSAIL
+        jsr     CallG
+        tsta
+        rts
+* GoDark2: down the stair to the Shadow Realm. GoOut: back to the isle
+GoDark2 jsr     Swap
+        lda     #NLAND
+        bsr     ToLand
+        beq     Arrive
+        pshs    a
+        jsr     Swap
+        bra     go_no
+GoOut   clra
+        bsr     ToLand
+        bne     go_err
+        ldd     #CAVEC*256+CAVER
+        bra     arr_at
+go_err  pshs    a
+go_no   jsr     Redraw
+        puls    a
+        jmp     DskErr
 gl_err  pshs    a
         ldd     gold            your money back
         addd    #FARE
@@ -132,7 +152,7 @@ gl_err  pshs    a
         jmp     DskErr
 
 * Ask: question X. Z set for yes
-Ask     bsr     Msg
+Ask     jsr     Msg
 ak_lp   jsr     WaitV
         lda     #$FD            Y
         jsr     KeyCol

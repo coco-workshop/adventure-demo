@@ -112,10 +112,7 @@ GoStep  tst     under
         jsr     BarOff
         ldx     #GFINAL
         jsr     CallG
-        lda     fres
-        cmpa    #2
-        lbeq    GoHome
-        jmp     Redraw
+        jmp     GoDark2
 gs_st
         ldx     #FSTEP
 gs_go   jsr     CallF

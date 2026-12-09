@@ -10,7 +10,7 @@ MSTUN   equ     4               turns one misses if you get away
 * MonInit: place all the monsters
 MonIniU ldx     #mons+4*UNMON
         bra     mi_go
-MonInit ldx     #monend
+MonInit ldx     #mons+4*LMON
 mi_go   stx     monlim
         ldx     #0
         stx     fight
@@ -151,6 +151,9 @@ mt_1    stx     mfirst
         bne     mt_lp
         tst     under           (but not in dungeons)
         bne     mt_lp
+        lda     land            (or the Shadow Realm)
+        cmpa    #NLAND
+        bhs     mt_lp
         jsr     Spawn
         ldx     mfirst
 mt_lp   lda     ,x              near? (this has to be quick)

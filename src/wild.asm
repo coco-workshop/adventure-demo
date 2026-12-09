@@ -28,6 +28,9 @@ ow_2    jsr     LightNow        has it got dark, or light?
         blo     ow_x
         cmpa    #T_TOWN
         bhs     ow_x
+        lda     land            (none in the Shadow Realm)
+        cmpa    #NLAND
+        bhs     ow_x
         tst     light           1 step in 90 by day, a travelling
         bne     ow_x            merchant
         lda     #90
@@ -42,6 +45,13 @@ ow_find jsr     BarOff
         ldx     #GFIND
         jsr     CallG
         clr     terr
+        ldb     land            in the Shadow Realm, 2 is if we lost, and
+        cmpb    #NLAND          3 if we're leaving
+        lbne    Redraw
+        cmpa    #2
+        lbeq    GoHome
+        cmpa    #3
+        lbeq    GoOut
         jmp     Redraw
 ow_x    rts
 

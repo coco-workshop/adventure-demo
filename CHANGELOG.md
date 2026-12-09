@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.19.0] - 2026-12-08
+
+### Added
+- **The Shadow Realm:** the stair under the dragon's hoard now leads to a land of its own. Four gates bar the way to the Shadow King, each opened by a stone and guarded by the shadow of someone you've beaten.
+- **Allies:** for every two side quests you've finished, the Shadow King is a little weaker.
+
 ## [0.18.0] - 2026-12-08
 
 ### Added

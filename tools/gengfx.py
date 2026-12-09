@@ -99,6 +99,18 @@ def tiles():
         t,o=base(BRN,BLK); speck(t,5,12,[DGY]); put(t,9,6,town,{'r':BLK,'w':LGY,'b':RED,'y':YEL}); new['T']=('town',t,o)
         t,o=ash(); put(t,7,5,mtn,{'w':LGY,'l':LGY,'g':BRN}); put(t,12,12,mouth,{'b':BLK,'k':RED,'r':YEL}); new['C']=('cave',t,o)
         t,o=ash(); put(t,9,3,shr,{'k':BLK,'y':YEL,'w':WHT,'l':LGY}); new['+']=('shrine',t,o)
+    if lands.LAND==4:       # the Shadow Realm
+        def gloom(): t,o=base(DBL,BLU); speck(t,4,14,[BLU]); return t,o
+        new={'.':('gloom',)+gloom()}
+        t,o=base(BLK,DBL); speck(t,7,5,[BLU,LGY]); new['-']=('void',t,o)
+        t,o=gloom()
+        for x,y in((10,2),(4,9),(18,8),(11,13)): put(t,x,y,["b  b  b"," b b b "," bbbb b","   bbb ","   bb  ","   bb  ","  bbbb "],{'b':LGY})
+        new['f']=('deadwood',t,o)
+        t,o=gloom()
+        for x,y in((10,4),(4,10),(17,9),(11,16)): put(t,x,y,hill,{'t':DGY,'h':LGY,'b':BLK})
+        new['h']=('barrows',t,o)
+        t,o=gloom(); put(t,7,5,["   b         b    ","   bd        bd   ","   bd   b    bd   ","  bbdd  bd  bbdd  ","  bbdd  bd  bbdd  ","  bbdd bbdd bbdd  "," bbbdddbbdd bbddd "," bbbdddbbddbbbddd "," bbbdddbbddbbbddd ","bbbbddbbbdddbbdddd","bbbbddbbbdddbbdddd"],{'b':LGY,'d':DGY}); new['m']=('spires',t,o)
+        t,o=gloom(); put(t,9,3,["    kkkkkk    ","   kddddddk   ","  kddkkkkddk  "," kddkrrrrkddk "," kdkrrrrrrkdk "," kdkrkrrkrkdk "," kdkrkrrkrkdk "," kdkkkkkkkkdk "," kdkrkrrkrkdk "," kdkrkrrkrkdk "," kdkrkrrkrkdk "," kdkrkrrkrkdk "," kdkrkrrkrkdk ","kddkrkrrkrkddk","kkkkkkkkkkkkkk"],{'k':BLK,'d':LGY,'r':RED}); new['+']=('gate',t,o)
     if lands.LAND>1: T=[(ch,new[ch][0],p,new[ch][1],new[ch][2]) if ch in new else (ch,nm,p,t,o) for ch,nm,p,t,o in T]
     for ch,nm,p,t,o in T:
         for x in range(8,24): t[0][x]=o                     # top edge
@@ -145,7 +157,7 @@ def main():
     g+='T_GRASS equ     %d\n'%[t[0] for t in T].index('.')
     g+='T_MTN   equ     %d\n'%[t[0] for t in T].index('m')
     g+='* names, for the status bar\nnametab fdb     '+','.join('name%d'%i for i in range(len(T)))+'\n'+''.join('name%-4dfcc     "%s"\n        fcb     0%s\n'%(i,t[1].upper(),',0'*(8-len(t[1]))) for i,t in enumerate(T) if t[2] or i<2)+''.join('name%-4dequ     name2\n'%i for i,t in enumerate(T) if not t[2] and i>1)
-    g+='* zoomed-out colours, two pixels each\nminis\n'+fcb([int({**MINI,**({},{'h':'7f','m':'d9'},{'.':'cc','s':'3c','f':'4c','h':'cb','m':'2c','T':'dd'},{'-':'ed','s':'aa','.':'99','f':'a0','h':'ab','m':'d0','C':'ee'})[lands.LAND]}[t[0]],16) for t in T])
+    g+='* zoomed-out colours, two pixels each\nminis\n'+fcb([int({**MINI,**({},{'h':'7f','m':'d9'},{'.':'cc','s':'3c','f':'4c','h':'cb','m':'2c','T':'dd'},{'-':'ed','s':'aa','.':'99','f':'a0','h':'ab','m':'d0','C':'ee'},{'-':'00','.':'11','f':'10','h':'1a','m':'12','+':'dd','#':'aa'})[lands.LAND]}[t[0]],16) for t in T])
     for i,(ch,nm,p,t,o) in enumerate(T):
         B=[rowbytes(r) for r in t]; b=[]
         for y in range(H): b+=B[y][4-K0[y]:4]
@@ -167,12 +179,13 @@ def main():
     ch={t[0]:i for i,t in enumerate(T)}; ch['@']=ch['W']=ch['T']
     for c in '123456789AB': ch[c]=ch['C']
     ch['X']=ch['$']
+    if lands.LAND==4: ch['@']=ch['.']
     st=[(l.index('@'),y) for y,l in enumerate(M) if '@' in l]
     assert len(M)==N and all(len(l)==N for l in M) and len(st)==1,'map.txt must be 128x128 with one @'
     edge=M[0]+M[-1]+''.join(l[0]+l[-1] for l in M)
     assert all(c in '~-' for c in edge),'the edge of map.txt must be water'
-    o='* Generated from map.txt by tools/gengfx.py\nSTARTC  equ     %d\nSTARTR  equ     %d\nT_BARE  equ     %d               where a treasure was\n'%(*st[0],ch['.s.s'[lands.LAND]])+'BOATT   equ     %d               a boat can go on terrain below this: not lava\n'%(1 if lands.LAND==3 else 2)
-    import zlib; o+='* so that a game saved on another map isn\'t loaded\nMAPID   equ     %d\n'%(zlib.crc32('\n'.join(open(SRC+f).read() for f in lands.MAPS).encode())&0xFFFF)
+    o='* Generated from map.txt by tools/gengfx.py\nSTARTC  equ     %d\nSTARTR  equ     %d\nT_BARE  equ     %d               where a treasure was\n'%(*st[0],ch['.s.s.'[lands.LAND]])+'BOATT   equ     %d               a boat can go on terrain below this: not lava\n'%(2,2,2,1,0)[lands.LAND]
+    import zlib; o+='* so that a game saved on another map isn\'t loaded\nMAPID   equ     %d\n'%(zlib.crc32('\n'.join(open(SRC+f).read() for f in lands.MAPS[:lands.NSEA]).encode())&0xFFFF)
     open(SRC+'map.asm','w').write(o)
     z=pack([ch[c] for l in M for c in l],N); assert len(z)<=4096,'map.txt is too complicated: it packs to %d bytes, and 4096 is the most'%len(z)
     open(SRC+'mapz.asm','w').write('* Generated from map.txt by tools/gengfx.py: the map, packed (see\n* tools/pack.py). It\'s loaded where the wave tables will go, and unpacked\n* before they are built.\n        org     WAVES\nmapz\n'+fcb(z))

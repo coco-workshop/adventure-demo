@@ -124,37 +124,109 @@ PageX   pshs    x               (or if it's here)
         jsr     PutList
         jmp     TnShow
 
-* Final: down the stair. fres is as after a battle
+* Final: down the stair
 Final   ldx     #t_fin1
-        jsr     Page
+        bsr     Page
+        jmp     SpcKey
+
+* Realm: a gate, or something, in the Shadow Realm. A = 0, or 2 if we lost,
+* or 3 if we're leaving
+Realm   ldx     #gates
+        clr     gi
+re_lp   ldd     ,x++
+        cmpd    pcol
+        beq     re_got
+        leax    1,x
+        inc     gi
+        bra     re_lp
+re_got  lda     ,x
+        lbeq    re_out          the stair
+        ldb     gi
+        beq     re_king
+        pshs    a
+        ldx     #t_gate
+        jsr     PageX
         jsr     SpcKey
-        lda     #K_SDRAG
-        bsr     Foe
-        bne     fn_x
-        lda     hpmax
+        puls    a
+        jsr     Foe
+        bne     re_lost
+        ldb     gi              that's open
+        ldx     #gbits+3
+        abx
+        lda     ,x
+        ora     doors+1
+        sta     doors+1
+        jsr     GSync
+        clra
+        rts
+re_lost lda     fres
+        bne     re_x
+        ldd     #PORTC*256+PORTR
+        std     pcol            (ran away: to the start)
+        clra
+re_x    rts
+re_king lda     hpmax
         sta     hp
         lda     mpmax
         sta     mp
+        ldx     #sq             everyone we've helped helps us
+        clr     allies
+        ldb     #20
+re_al   lda     ,x+
+        inca
+        bne     re_an
+        inc     allies
+re_an   decb
+        bne     re_al
         ldx     #t_fin2
         jsr     Page
-        jsr     SpcKey
+        lda     allies
+        beq     re_go
+        lda     #110
+        jsr     Yell
+        clra
+        ldb     allies
+        jsr     PutNum
+        ldx     #t_ally
+        jsr     PutStr
+re_go   jsr     SpcKey
         lda     #K_SKING
-        bsr     Foe
-        bne     fn_x
+        jsr     Foe
+        bne     re_lost
         inc     quest
-        ldx     #FSYNC
-        jsr     CallF
         lda     #FXCHIM
         jsr     Sfx
         ldx     #t_fin3
         jsr     Page
-        jmp     SpcKey
+        jsr     SpcKey
+re_out  lda     #3
+        rts
+
+* ReSync: take away gates that are open
+ReSync  ldy     #gates+3
+        lda     #$10
+        sta     grow
+rs_lp   lda     grow
+        bita    doors+1
+        beq     rs_nx
+        ldd     ,y
+        jsr     HexAt
+        lda     hraw
+        anda    #$80
+        ora     #T_GRASS
+        jsr     SetHex
+rs_nx   leay    3,y
+        lsl     grow
+        bne     rs_lp
+        rts
+t_ally  fcc     " OF THOSE YOU HELPED HAVE COME TO FIGHT BY YOU!"
+        fcb     0
 Foe     sta     mkind
         ldx     #BBATTLE
         jsr     CallB
         lda     fres
         cmpa    #1
-fn_x    rts
+        rts
 t_did   fcc     "YOU DID IT IN "
         fcb     0
 t_days  fcc     " DAYS, AT LEVEL "

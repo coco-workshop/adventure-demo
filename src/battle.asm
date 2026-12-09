@@ -5,7 +5,8 @@
 DRAGON  equ     7
 DRAGSK  equ     6               it's this much better at hitting you
 GUARDSK equ     3               those that guard dungeons (and it) are, too
-LASTSK  equ     13              and the last two
+LASTSK  equ     13              and those at the end
+KINGSK  equ     17              and the last, unless you've friends
 
 Battle  ldb     mkind           its numbers
         lda     #7
@@ -76,7 +77,26 @@ Harder  clr     mgrow
         lda     #LASTSK
         sta     macc
         ldb     mkind
-        cmpb    #K_SDRAG
+        cmpb    #K_SKING        everyone who's with you makes the Shadow
+        bne     hd_0            King weaker
+        lda     allies
+        lsra
+        sta     allies
+        nega
+        tfr     a,b
+        adda    mrow+3
+        sta     mrow+3
+        lslb
+        lslb
+        addb    mrow+2
+        stb     mrow+2
+        lda     #KINGSK*4
+        suba    allies
+        lsra
+        lsra
+        sta     macc
+        rts
+hd_0    cmpb    #K_SDRAG
         bhs     hd_x
         lda     level
         cmpb    #DRAGON
@@ -126,8 +146,8 @@ gw_1    stb     ,x
 hd_x    rts
 
 * Outdoor: sky, ground and you
-Outdoor ldd     #$3333
-        ldx     #$1111          (dark at night)
+Outdoor ldd     #SKY
+        ldx     #SKYN           (dark at night)
         tst     light
         beq     od_1
         tfr     x,d
