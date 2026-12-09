@@ -139,13 +139,17 @@ bf_x    rts
 
 * PutClock, PutWlth: the day and hour; health and gold
 PutClock
-        lda     #11             DAY n
+        lda     #10             DAY n
         sta     tcol
         ldx     #s_day
-        jsr     PutStr
+        ldd     day
+        cmpd    #100            (from day 100, there's no room for a
+        blo     pk_1            space)
+        ldx     #s_day2
+pk_1    jsr     PutStr
         ldd     day
         jsr     PutNum
-        lda     #18             hour, as 8AM
+        lda     #17             hour, as 8AM
         sta     tcol
         clra
         ldb     hour
@@ -165,8 +169,13 @@ bn_ap   jsr     PutStr
         rts
 PutWlth
         lda     #23             HP n/n
-        sta     tcol
         ldx     #s_hp
+        ldb     hpmax           (nor with that much health)
+        cmpb    #100
+        blo     pw_1
+        deca
+        ldx     #s_hp2
+pw_1    sta     tcol
         jsr     PutStr
         clra
         ldb     hp
@@ -287,6 +296,10 @@ s_strv  fcc     "STARVING"
 xptab   fdb     10,25,45,75,115,165,225,300,400
         fdb     500,620,760,920,1100,1300,1520,1760,2020,2300
 s_day   fcc     "DAY "
+        fcb     0
+s_day2  fcc     "DAY"
+        fcb     0
+s_hp2   fcc     "HP"
         fcb     0
 s_am    fcc     "AM"
         fcb     0

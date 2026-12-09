@@ -466,7 +466,7 @@ Say     pshs    x
         jsr     TextY
         lda     #$CC
         sta     tclr
-        lda     #1
+        clra
         sta     tcol
         ldx     #s_pots
         jsr     PutStr

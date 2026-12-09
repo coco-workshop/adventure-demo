@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.14.3] - 2026-12-08
+
+### Fixed
+- From day 100, the day ran into the hour, and with 100 health or more, that would have run into your gold.
+
 ## [0.14.2] - 2026-12-08
 
 ### Fixed
