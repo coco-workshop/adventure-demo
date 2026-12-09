@@ -93,8 +93,8 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
             if bad and any(k=='Y' and 0<fr-q<150 for q,k in ev): continue
             if bad: print('ZOOM MISMATCH',seed,fr,tr[fr],bad[:5]); sys.exit(1)
             nov+=1; continue
-        if d[32000] in(0,0x48) and d[32001]==20: nfight+=1; continue     # shaking
-        if d[32000] in(0,0x48) and d[32001]==0 and d[32002]==0:
+        if d[32000] in(0,0x40) and d[32001]==20: nfight+=1; continue     # shaking
+        if d[32000] in(0,0x40) and d[32001]==0 and d[32002]==0:
             if d[:64*160]==b'\x33'*0 or (d[:160] in(b'\x33'*160,b'\x11'*160) and not any(d[:108*160]==t for t in TP)): nfight+=1; continue
             if d[:160]==bytes(160): ninv+=1; continue       # inventory, journal, menu, help, and anything underground
             if not any(d[:108*160]==t for t in TP): print('TOWN PICTURE',seed,fr); sys.exit(1)
