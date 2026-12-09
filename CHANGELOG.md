@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.20.0] - 2026-12-08
+
+### Changed
+- **The game's called The Long Dusk**, and the story now tells you why. Type `LOADM"DUSK"` to play. Its files are `DUSK.BIN`, `.DAT`, `.LND` and `.SAV`, but it can still use a saved game called `HEXMAP.SAV`.
+
 ## [0.19.0] - 2026-12-08
 
 ### Added

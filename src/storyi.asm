@@ -22,11 +22,11 @@ t_lands fcb     12,19,$EE
         fcb     0,104,20,$CC
         fcc     "RIVERS OF FIRE"
         fcb     0,126,1,$CC
-        fcc     "SHIPS GO THERE FROM EVERY HARBOUR. EACH LAND, SHE"
+        fcc     "IT TOOK FOUR STONES, SHE SAID, TO END THE LONG"
         fcb     0,136,1,$CC
-        fcc     "SAID, HAD A MAGIC STONE LIKE OURS, ONCE. BUT THAT"
+        fcc     "DUSK: ONE FROM EACH LAND. BUT THAT WAS ONLY A"
         fcb     0,146,1,$CC
-        fcc     "WAS ONLY A STORY."
+        fcc     "STORY. SHIPS GO TO THEM ALL."
         fcb     0,186,1,$77
         fcc     "PRESS SPACE"
         fcb     0,255

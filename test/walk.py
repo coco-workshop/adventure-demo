@@ -49,7 +49,7 @@ def ov():
     return g
 import gentown; TP=[bytes(b for r in gentown.picture(k) for b in G.rowbytes(r)) for k in range(4)]; ntown=0; nfight=0; ninv=0; nmon=0; nhalf=0; nund=0
 OV=ov(); nov=0; nbar=0
-img=sys.argv[1] if len(sys.argv)>1 else 'HEXMAP.BIN'; good=mid=0; seen=set(); ext=[999,0,999,0]; cl=set()
+img=sys.argv[1] if len(sys.argv)>1 else 'DUSK.BIN'; good=mid=0; seen=set(); ext=[999,0,999,0]; cl=set()
 for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
     UM[:]=[''.join(r) for r in UMAP]; cache.clear() if 0 else None
     DP=None
@@ -66,7 +66,7 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
             f+=60
         k=rnd.choice(['W','A','S','D','Q','E','^','v','<','>','<^','<v','>^','>v','-','M','Z','T','T','N','_','_','I','I','I','H','F','4','1','1','1','3','3',bias,bias,bias]).replace('><','>'); ev.append((f,k)); f+=rnd.randint(10,150)
     ev+=[(x,'!') for x in range(260 if DP else 135,NF-1,int(os.environ.get("EVERY","11")))]; ev.sort()
-    import shutil; shutil.copy(R+'/release/HEXMAP.dsk','/tmp/walk.dsk')
+    import shutil; shutil.copy(R+'/release/DUSK.dsk','/tmp/walk.dsk')
     open('/tmp/w.txt','w').write(''.join('%d %s\n'%e for e in ev))
     for p in glob.glob('/tmp/w0*.raw'): os.remove(p)
     out=subprocess.run([R+'/test/emu',R+'/release/'+img,str(NF),'/tmp/w.txt','/tmp/w','%x'%S['pcol']],capture_output=True,text=True,env={**({'DSK':'/tmp/walk.dsk'} if not os.environ.get('KEYS') else {}),**({'NOFIGHT':'%x'%S['fight']} if os.environ.get('NOFIGHT') else {}),'UND':str(0x38*8192+S['under']),**({'POKE':','.join('120:%d:%d'%(0x38*8192+S['pcol']+i,v) for i,v in enumerate(DP))+',200:%d:196'%(0x38*8192+S['smod']+4)} if DP else {}),'MON':'%x,%d'%(S['mons'],S['monend']-S['mons'])}).stdout

@@ -1,5 +1,5 @@
 ********************************************************************
-* HEXMAP.ASM - a hex-map adventure game for the CoCo 3 (512K)
+* DUSK.ASM - a hex-map adventure game for the CoCo 3 (512K)
 * SPDX-License-Identifier: GPL-3.0-or-later
 *
 * 320x200, 16 colours, GIME hardware scrolling in both directions.
@@ -49,14 +49,14 @@
 *                  frame) or coarse (every second; the default)
 *
 * Build: python3 tools/build.py
-* Run:   LOADM"HEXMAP":EXEC        Exit: RESET
+* Run:   LOADM"DUSK":EXEC        Exit: RESET
 ********************************************************************
 STRIDE  equ     160
 LINES   equ     200             screen height
 MAPW    equ     128             map size in hexes, both ways
 MAPPG   equ     $30             8K pages the map is in
 OVLPG   equ     $3B             the page at $6000 the rest of the time,
-BNKB    equ     $28             or this: bank B, loaded from HEXMAP.DAT
+BNKB    equ     $28             or this: bank B, loaded from DUSK.DAT
 *                               with those after it, which hold pictures
 BTOWN   equ     $6000           ways into bank B: see bankb.asm
 BBATTLE equ     $6003

@@ -393,6 +393,14 @@ Intro   jsr     TnPage
         ldx     #t_intr
         jsr     PutList
         jsr     TnShow
+        lda     #255            at dusk: no smoke, a purple sky and dark
+        sta     anpic           grass
+        ldd     #5*256+2
+        sta     $FFB1
+        sta     $FFB2
+        sta     $FFB3
+        sta     $FFB6
+        stb     $FFB5
         jmp     SpcKey
 
 Ending  lda     #4
@@ -584,17 +592,19 @@ t_full  fcb     MSGY,1,$77
         fcc     "YOU CAN'T CARRY ANY MORE."
         fcb     0,255
 t_intr  fcb     112,20,$EE
-        fcc     "THE SUNSTONE"
-        fcb     0,126,1,$CC
-        fcc     "FOR A HUNDRED YEARS THE SUNSTONE KEPT THIS ISLAND"
-        fcb     0,136,1,$CC
-        fcc     "SAFE. NOW A DRAGON HAS STOLEN IT, AND MONSTERS ROAM"
-        fcb     0,146,1,$CC
-        fcc     "THE LAND."
-        fcb     0,161,1,$CC
-        fcc     "THE FOLK OF MILLBROOK NEED A HERO."
-        fcb     0,181,1,$77
-        fcc     "PRESS SPACE TO BEGIN."
+        fcc     "THE LONG DUSK"
+        fcb     0,124,1,$CC
+        fcc     "ONCE, THE SUN NEVER ROSE. THE OLD FOLK CALL THAT"
+        fcb     0,134,1,$CC
+        fcc     "TIME THE LONG DUSK. THEN THE SUNSTONE WAS LIT, AND"
+        fcb     0,144,1,$CC
+        fcc     "THERE WAS DAY. NOW A DRAGON HAS STOLEN IT. THE"
+        fcb     0,154,1,$CC
+        fcc     "SHADOWS ARE GROWING, AND MONSTERS ROAM THE LAND."
+        fcb     0,172,1,$CC
+        fcc     "MILLBROOK NEEDS A HERO, WHILE THERE IS LIGHT."
+        fcb     0,188,1,$77
+        fcc     "PRESS SPACE"
         fcb     0,255
 t_end   fcb     112,16,$EE
         fcc     "THE SUNSTONE IS HOME!"

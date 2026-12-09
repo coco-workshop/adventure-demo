@@ -4,7 +4,7 @@
 * looked for in the directory, so nothing else on a disk can be written
 * over.
 *
-* HEXMAP.SAV, the saved game, is already on the disk. Its first sector is
+* DUSK.SAV, the saved game, is already on the disk. Its first sector is
 * HXSA, MAPID, position, stats, ..., sum of all that. Then there are 8
 * sectors of fog for each land, and one of monsters. (Versions 0.14 and
 * 0.15 had HXS9, two lands, shorter lists of what's been done, and the
@@ -12,7 +12,7 @@
 OLDID   equ     5270            their MAPID
 MONSEC  equ     8*NLAND+1
 *
-* HEXMAP.LND has the lands. Its first sector gives the first sector and
+* DUSK.LND has the lands. Its first sector gives the first sector and
 * length of each. A land is its map, packed, and then changes to make to
 * memory, in parts: 1, and then, packed, pages, addresses (as if they're at
 * $8000), lengths and bytes, to a page of 255. Then 0. (tools/build.py makes the changes, by building the game for each
@@ -24,8 +24,7 @@ STAGE   equ     $08             pages to read a land into: screen memory
 
 GSave   bsr     FogOut
         jsr     DskOn
-        ldx     #s_sav
-        jsr     Open
+        jsr     OpenSav
         lbne    gv_x
         lda     #2              long enough? (it may be an old one)
         sta     DCOPC
@@ -119,8 +118,7 @@ FogSec  lda     #FOGS
 
 * GLoad: read the saved game. GLoad2: use it
 GLoad   jsr     DskOn
-        ldx     #s_sav
-        jsr     Open
+        jsr     OpenSav
         lbne    gv_x
         lda     #2
         sta     DCOPC
@@ -517,6 +515,11 @@ DskOff  orcc    #$50
 df_1    andcc   #$BF
         rts
 
+* OpenSav: find the saved game
+OpenSav ldx     #s_sav
+        bsr     Open
+        beq     op_x
+        ldx     #s_osav
 * Open: find the file named X. Z set, A = 0 if it's there
 Open    bsr     FindFil
         bne     op_x
@@ -561,5 +564,6 @@ rw_1    lda     rgran
 rw_no   lda     #2
         rts
         include findfil.asm
-s_sav   fcc     "HEXMAP  SAV"
-s_lnd   fcc     "HEXMAP  LND"
+s_sav   fcc     "DUSK    SAV"
+s_osav  fcc     "HEXMAP  SAV"     (what it was called, up to 0.19)
+s_lnd   fcc     "DUSK    LND"

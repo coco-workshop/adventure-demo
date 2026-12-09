@@ -154,7 +154,7 @@ st_fog  std     ,x++
         clr     anoff2
         jmp     Begin
 
-* --- LoadDat: load HEXMAP.DAT into the banks from BNKB up. Its first
+* --- LoadDat: load DUSK.DAT into the banks from BNKB up. Its first
 *     sector says how many more there are for each. A = 0 if all's well.
 *     This is called by BASIC, before the game has touched anything.
 LoadDat ldx     #s_dat
@@ -244,8 +244,8 @@ ns_1    lda     dgran
         ldx     #sbuf
         jmp     Sector
 
-s_dat   fcc     "HEXMAP  DAT"
-s_nodat fcc     "CAN'T LOAD HEXMAP.DAT"
+s_dat   fcc     "DUSK    DAT"
+s_nodat fcc     "CAN'T LOAD DUSK.DAT"
         fcb     13,0
         include findfil.asm
 dsec    fcb     0

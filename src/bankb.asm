@@ -1,6 +1,6 @@
 ********************************************************************
 * Bank B: towns, battles and the quest. This is a separate assembly,
-* loaded from HEXMAP.DAT into its own 8K page, and run at $6000 in
+* loaded from DUSK.DAT into its own 8K page, and run at $6000 in
 * place of fog.asm, save.asm and mon.asm. It can use the main program
 * ($0E00-$4FFF), but nothing of theirs. See CallB in hexmap.asm.
 ********************************************************************

@@ -1,7 +1,8 @@
-# HEXMAP — a hex-map adventure demo for the Tandy Color Computer 3
+# The Long Dusk — a hex-map adventure for the Tandy Color Computer 3
 
-A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, fight what you meet on the way, and bring the stone home. Written in 6809 assembly for the CoCo 3, in conversation with Claude AI.
+Once, the sun never rose: the Long Dusk. Then the Sunstone was lit, and there was day. Now a dragon has stolen it. Explore an island of hexes, visit its towns, fight what you meet on the way, and bring the stone home. Written in 6809 assembly for the CoCo 3, in conversation with Claude AI.
 
+![The story so far](docs/images/intro.png)
 ![Monsters near a town](docs/images/map.png)
 ![A town](docs/images/town.png)
 ![A hill fort](docs/images/fort.png)
@@ -79,7 +80,7 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 - **Levels:** twenty. You need 10, 25, 45, 75, 115, 165, 225, 300 and 400 experience for levels 2 to 10, then 510, 640, 800, 1000, 1250, 1550, 1850, 2250, 2700 and 3300. Each adds 4 health, or 2 after the tenth. Even levels let you raise a stat by 1, and odd ones add 1 to your damage.
 - **How monsters grow:** with each level you gain after the second, they get a quarter more of the health, damage and experience listed above, and 3% more chance to hit. But each land has its limits: from 0 to 8 times on the Green Isle, 8 to 11 in the Burning Sands, 11 to 14 in the Frozen North and 14 to 17 in the Ashlands, and 15 to 18 in the Shadow Realm. Those that guard dungeons grow half as much.
 - **Sound:** two-voice music (one tune outdoors, and others for towns, dungeons, camping and battles) and eight effects, played through the DAC from the GIME's timer interrupt.
-- **Saved games:** one, in `HEXMAP.SAV` on the game disk. Your position, stats and belongings are saved, the monsters, and what you have explored.
+- **Saved games:** one, in `DUSK.SAV` on the game disk. Your position, stats and belongings are saved, the monsters, and what you have explored.
 
 ## Running it
 
@@ -87,10 +88,10 @@ The game needs a **CoCo 3 with 512K** and a disk drive, CoCoSDC or emulator. An 
 
 | File | Use |
 |---|---|
-| [release/HEXMAP.dsk](release/HEXMAP.dsk) | RS-DOS disk. Type `LOADM"HEXMAP"`, and the game starts by itself. |
-| [release/HEXMAP.BIN](release/HEXMAP.BIN) | The main program as a plain DECB binary. It needs `HEXMAP.DAT` and `HEXMAP.LND` from the disk above, and `HEXMAP.SAV` for saving. |
+| [release/DUSK.dsk](release/DUSK.dsk) | RS-DOS disk. Type `LOADM"DUSK"`, and the game starts by itself. |
+| [release/DUSK.BIN](release/DUSK.BIN) | The main program as a plain DECB binary. It needs `DUSK.DAT` and `DUSK.LND` from the disk above, and `DUSK.SAV` for saving. |
 
-On a CoCoSDC, first type `DRIVE 0,"HEXMAP.DSK"`. RESET quits the game and starts BASIC afresh.
+On a CoCoSDC, first type `DRIVE 0,"DUSK.DSK"`. RESET quits the game and starts BASIC afresh.
 
 ### Keys
 
@@ -125,10 +126,10 @@ The right joystick also walks, once you have pressed its button, which zooms too
 - **Town and battle screens:** drawn on four pages of the map's screen memory that are far from the view, and so free.
 - **Fog of war:** walking only notes what has been seen, a bit for each hex. The zoomed-out map is brought up to date when you zoom.
 - **Saving:** done with Disk BASIC's own disk routine (DSKCON), so it should work with any drive BASIC can use. BASIC stays in memory in pages `$3C-$3F`, and the game leaves its variables alone.
-- **Lands:** `HEXMAP.LND` holds each land's packed map, and everything else that's different there: tiles, names, monsters, pictures, the tune. The build makes the whole game once for each land, finds the bytes that differ, and those are what's loaded over the top when you sail.
+- **Lands:** `DUSK.LND` holds each land's packed map, and everything else that's different there: tiles, names, monsters, pictures, the tune. The build makes the whole game once for each land, finds the bytes that differ, and those are what's loaded over the top when you sail.
 - **Monsters:** a monster's hex has bit 7 set in the map, so it is drawn along with its hex.
 - **Starting up:** the last thing `LOADM` loads is a jump to the game, in a RAM hook that BASIC calls to print `OK`.
-- **Banks:** towns, battles, the inventory, dungeons and pictures are in `HEXMAP.DAT`. The game's first act is to load it, through DSKCON, into pages of its own, and it swaps them in at `$6000` as needed.
+- **Banks:** towns, battles, the inventory, dungeons and pictures are in `DUSK.DAT`. The game's first act is to load it, through DSKCON, into pages of its own, and it swaps them in at `$6000` as needed.
 - **Memory:**
 
   | Where | What |

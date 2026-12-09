@@ -2,14 +2,12 @@
 t_four  fcb     12,19,$EE
         fcc     "THE FOUR STONES"
         fcb     0,36,1,$CC
-        fcc     "THE ELDER SAYS: THE SUNSTONE IS FADING! IT WAS ONE"
+        fcc     "THE ELDER SAYS: THE SUNSTONE IS FADING! YOUR"
         fcb     0,46,1,$CC
-        fcc     "OF FOUR, AND WITHOUT THE OTHERS ITS LIGHT WILL DIE."
+        fcc     "GRANDMOTHER WAS RIGHT. IT TOOK FOUR STONES TO END"
         fcb     0,56,1,$CC
-        fcc     "THEN THE MONSTERS WILL COME BACK, AND THIS TIME"
-        fcb     0,66,1,$CC
-        fcc     "THEY'LL STAY."
-        fcb     0,82,1,$CC
+        fcc     "THE LONG DUSK. ONE CAN'T HOLD IT BACK."
+        fcb     0,72,1,$CC
         fcc     "TAKE SHIP FROM ANY HARBOUR, AND BRING ME THE REST:"
         fcb     0,186,1,$77
         fcc     "PRESS SPACE"
@@ -37,12 +35,14 @@ t_seen  fcb     12,19,$EE
         fcb     0,56,1,$CC
         fcc     "THE HOARD."
         fcb     0,72,1,$CC
-        fcc     "BELOW, ON A BLACK THRONE, SITS THE SHADOW KING. IT"
+        fcc     "BELOW, ON A BLACK THRONE, SITS THE SHADOW KING. HE"
         fcb     0,82,1,$CC
-        fcc     "WAS HE WHO SENT THE DRAGON."
-        fcb     0,98,1,$CC
-        fcc     "THE ELDER SAYS: GO BACK TO THE LAIR, AND TAKE THE"
+        fcc     "RULED IN THE LONG DUSK. HE HAD THE STONES STOLEN,"
+        fcb     0,92,1,$CC
+        fcc     "ONE BY ONE, TO BRING IT BACK."
         fcb     0,108,1,$CC
+        fcc     "THE ELDER SAYS: GO BACK TO THE LAIR, AND TAKE THE"
+        fcb     0,118,1,$CC
         fcc     "STONES WITH YOU. NOTHING ELSE CAN HURT HIM."
         fcb     0,186,1,$77
         fcc     "PRESS SPACE"
@@ -90,8 +90,8 @@ t_fin3  fcb     12,22,$EE
         fcb     0,186,1,$77
         fcc     "PRESS SPACE"
         fcb     0,255
-t_last  fcb     12,14,$EE
-        fcc     "THE FOUR STONES ARE HOME!"
+t_last  fcb     12,16,$EE
+        fcc     "THE LONG DUSK IS OVER"
         fcb     0,36,1,$CC
         fcc     "THE ELDER SETS THE STONES IN THE OLD TOWER, AND"
         fcb     0,46,1,$CC
