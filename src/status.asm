@@ -71,7 +71,7 @@ bn_cav  jsr     DungNam
         bra     bn_in
 bn_twn  jsr     TownNam         a town: its name, and how to go in
 bn_in   jsr     PutStr
-        lda     #11
+        lda     #14
         sta     tcol
         ldx     #s_ent
         jsr     PutStr
@@ -139,17 +139,13 @@ bf_x    rts
 
 * PutClock, PutWlth: the day and hour; health and gold
 PutClock
-        lda     #10             DAY n
+        lda     #14             DAY n
         sta     tcol
         ldx     #s_day
-        ldd     day
-        cmpd    #100            (from day 100, there's no room for a
-        blo     pk_1            space)
-        ldx     #s_day2
-pk_1    jsr     PutStr
+        jsr     PutStr
         ldd     day
         jsr     PutNum
-        lda     #17             hour, as 8AM
+        lda     #23             hour, as 8AM
         sta     tcol
         clra
         ldb     hour
@@ -168,14 +164,9 @@ bn_hr   jsr     PutNum
 bn_ap   jsr     PutStr
         rts
 PutWlth
-        lda     #23             HP n/n
+        lda     #30             HP n/n
+        sta     tcol
         ldx     #s_hp
-        ldb     hpmax           (nor with that much health)
-        cmpb    #100
-        blo     pw_1
-        deca
-        ldx     #s_hp2
-pw_1    sta     tcol
         jsr     PutStr
         clra
         ldb     hp
@@ -185,7 +176,7 @@ pw_1    sta     tcol
         clra
         ldb     hpmax
         jsr     PutNum
-        lda     #32             GOLD n
+        lda     #44             GOLD n
         sta     tcol
         ldx     #s_gold
         jsr     PutStr
@@ -251,7 +242,7 @@ pc_got  lda     #7
         tfr     d,u
         lda     tcol
         inc     tcol
-        ldb     #4
+        ldb     #3
         mul
         addd    tbase
         tfr     d,x
@@ -261,19 +252,18 @@ pc_got  lda     #7
 pc_row  lda     ,u              left four pixels
         lsra
         lsra
-        lsra
         anda    #$1E
         ldd     a,y
         anda    tclr
         andb    tclr
         std     ,x
-        lda     ,u+             right four
-        anda    #$0F
+        lda     ,u+             right two
+        anda    #6
         lsla
-        ldd     a,y
+        lsla
+        lda     a,y
         anda    tclr
-        andb    tclr
-        std     2,x
+        sta     2,x
         leax    STRIDE,x
         dec     cnt
         bne     pc_row
@@ -296,10 +286,6 @@ s_strv  fcc     "STARVING"
 xptab   fdb     10,25,45,75,115,165,225,300,400
         fdb     500,620,760,920,1100,1300,1520,1760,2020,2300
 s_day   fcc     "DAY "
-        fcb     0
-s_day2  fcc     "DAY"
-        fcb     0
-s_hp2   fcc     "HP"
         fcb     0
 s_am    fcc     "AM"
         fcb     0

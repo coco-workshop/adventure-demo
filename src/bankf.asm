@@ -574,7 +574,7 @@ jo_lp   stx     qptr
         ldx     qptr
         ldx     6,x
         jsr     PutStr
-        lda     #19
+        lda     #22
         sta     tcol
         lda     #$CC
         sta     tclr
@@ -655,7 +655,7 @@ Menu    jsr     TnPage
         jsr     PutList
 me_put  lda     #116
         jsr     Line
-        lda     #16
+        lda     #18
         sta     tcol
         ldx     #t_mon
         tst     muson
@@ -664,7 +664,7 @@ me_put  lda     #116
 me_1    jsr     PutStr
         lda     #132
         jsr     Line
-        lda     #20
+        lda     #22
         sta     tcol
         ldx     #t_fast
         tst     coarse
@@ -741,21 +741,21 @@ Line    jsr     TextY
         sta     tclr
         rts
 
-t_menu  fcb     20,15,$EE
+t_menu  fcb     20,22,$EE
         fcc     "GAME MENU"
-        fcb     0,52,6,$CC
+        fcb     0,52,8,$CC
         fcc     "1  SAVE YOUR GAME"
-        fcb     0,68,6,$CC
+        fcb     0,68,8,$CC
         fcc     "2  LOAD YOUR SAVED GAME"
-        fcb     0,84,6,$CC
+        fcb     0,84,8,$CC
         fcc     "3  HELP"
-        fcb     0,100,6,$CC
+        fcb     0,100,8,$CC
         fcc     "4  JOURNAL"
-        fcb     0,116,6,$CC
+        fcb     0,116,8,$CC
         fcc     "5  MUSIC:"
-        fcb     0,132,6,$CC
+        fcb     0,132,8,$CC
         fcc     "6  SCROLLING:"
-        fcb     0,170,6,$77
+        fcb     0,170,8,$77
         fcc     "SPACE: BACK TO THE GAME"
         fcb     0,255
 t_mon   fcc     "ON "
@@ -786,11 +786,11 @@ t_full  fcc     "YOUR PACK'S FULL. YOU LEAVE IT THERE."
 t_and   fcc     "AND, BESIDE IT, "
         fcb     0
 t_come  fcb     171,1,$77
-        fcc     "WELL DONE! BUT YOUR PACK IS FULL. MAKE"
+        fcc     "WELL DONE! BUT YOUR PACK IS FULL. MAKE ROOM, AND"
         fcb     0,181,1,$77
-        fcc     "ROOM, AND COME BACK FOR YOUR REWARD."
+        fcc     "COME BACK FOR YOUR REWARD."
         fcb     0,255
-t_jour  fcb     6,16,$EE
+t_jour  fcb     6,23,$EE
         fcc     "JOURNAL"
         fcb     0,186,1,$77
         fcc     "PRESS SPACE"
@@ -801,7 +801,7 @@ t_done  fcc     "DONE"
         fcb     0
 t_togo  fcc     " TO GO"
         fcb     0
-t_back  fcc     "BACK TO "
+t_back  fcc     "GO BACK TO "
         fcb     0
         include dungf.asm
         include tunes.asm

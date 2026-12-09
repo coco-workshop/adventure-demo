@@ -4,6 +4,7 @@ src/dung.asm (for the main program) and src/dungf.asm (for bank F)."""
 import random,math
 from gengfx import *
 from genmap import around
+from gentown import wrap
 import gentown,genitems,genmon,lands
 N=128; SEED=3; HID=[]      # HID: secret rooms, which are rock until their doors are found: (col,row,which door)
 #      sign in map.txt, name on the status bar, what it's called, what guards the treasure (a boss in genmon.py)
@@ -119,7 +120,7 @@ def main():
     for i,q in enumerate(Q): o+='        fcb     %d,%d,%d,%d,%d,%d\n        fdb     sqt%d,sqw%d,sqo%d,sqd%d\n'%(*q[:6],i,i,i,i)
     def lst(n,ls):
         o=n.ljust(8)
-        for i,x in enumerate(ls): assert len(x)<=38,x; o+=('' if i==0 else '        ')+'fcb     %s171+%d,1,$77\n        fcc     "%s"\n'%('0,' if i else '',10*i,x)
+        for i,x in enumerate(wrap(ls)): assert len(x)<=51,x; o+=('' if i==0 else '        ')+'fcb     %s171+%d,1,$77\n        fcc     "%s"\n'%('0,' if i else '',10*i,x)
         return o+'        fcb     0,255\n'
     for i,q in enumerate(Q): assert len(q[6])<=17 and len(q[7])<=20,q; o+=fc('sqt%d'%i,q[6])+(fc('sqw%d'%i,q[7]) if q[7] else 'sqw%d\n        fcb     0\n'%i)+lst('sqo%d'%i,q[8])+lst('sqd%d'%i,q[9])
     # the chest, drawn like a monster

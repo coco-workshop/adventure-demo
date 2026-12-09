@@ -92,9 +92,9 @@ cp_amb  lda     #CAMPHRS-2      they wake you in the night
         jsr     TuneHere
         jmp     Battle
 
-c_camp  fcb     TITLEY,12,$EE
+c_camp  fcb     TITLEY,20,$EE
         fcc     "YOU MAKE CAMP"
-        fcb     0,MENUY,6,$CC
+        fcb     0,MENUY,8,$CC
         fcc     "PRESS SPACE"
         fcb     0,255
 c_eat   fcb     MSGY,1,$77

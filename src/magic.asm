@@ -30,7 +30,7 @@ Cast    lda     #1
         lda     #126
         sta     grow
         lda     #156
-        ldb     #23
+        ldb     #30
         bra     sp_go
 Book    lda     #2
         sta     gmode
@@ -43,7 +43,7 @@ Book    lda     #2
         lda     #60
         sta     grow
         lda     #34
-        ldb     #6
+        ldb     #8
 sp_go   jsr     GLine           MP n/n
         ldx     #t_mp0
         jsr     PutStr
@@ -71,7 +71,7 @@ sp_lp   stx     gptr
         sta     b,u
         inc     gnum
         lda     grow
-        ldb     #6
+        ldb     #8
         jsr     GLine
         lda     gnum
         adda    #$30
@@ -81,7 +81,7 @@ sp_lp   stx     gptr
         ldx     gptr
         ldx     ,x
         jsr     PutStr
-        lda     #23
+        lda     #30
         sta     tcol
         ldx     gptr
         clra
@@ -103,7 +103,7 @@ sp_nx   ldx     gptr
         cmpa    #NSPELL
         blo     sp_lp
         lda     grow
-        ldb     #6
+        ldb     #8
         jsr     GLine
         ldx     #t_bk
         jsr     PutStr
@@ -163,12 +163,12 @@ GLine   stb     tcol
         ldb     #$CC
         stb     tclr
         jmp     TextY
-t_book  fcb     12,15,$EE
+t_book  fcb     12,22,$EE
         fcc     "SPELLBOOK"
         fcb     0,150,1,$77
-        fcc     "YOU LEARN MORE SPELLS AS YOU GO UP IN"
+        fcc     "YOU LEARN MORE SPELLS AS YOU GO UP IN LEVEL. SLEEP"
         fcb     0,160,1,$77
-        fcc     "LEVEL. SLEEP TO REGAIN YOUR MAGIC."
+        fcc     "TO REGAIN YOUR MAGIC."
         fcb     0,255
 t_mp0   fcc     "MAGIC "
         fcb     0

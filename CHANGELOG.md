@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.15.0] - 2026-12-08
+
+### Changed
+- Tighter text, 53 letters to a line rather than 40, and every screen laid out again to suit.
+
 ## [0.14.3] - 2026-12-08
 
 ### Fixed

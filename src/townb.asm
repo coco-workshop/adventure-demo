@@ -145,29 +145,29 @@ tnam19  fcc     "WINDRUSH"
 trum19  fcc     "TALLOWAY LIES FAR TO THE EAST."
         fcb     0
 t_sail  fcb     MSGY+0,1,$77
-        fcc     "SAIL TO THE BURNING SANDS, 50 GOLD?"
+        fcc     "SAIL TO THE BURNING SANDS, FOR 50 GOLD?"
         fcb     0,MSGY+10,1,$77
         fcc     "1: YES   2: NO"
         fcb     0,255
 q_home  fcb     MSGY+0,1,$77
-        fcc     "THE ELDER SAYS: FIND THE WARDEN OF"
+        fcc     "THE ELDER SAYS: FIND THE WARDEN OF GREYWATER, FAR"
         fcb     0,MSGY+10,1,$77
-        fcc     "GREYWATER, FAR TO THE EAST."
+        fcc     "TO THE EAST."
         fcb     0,255
 q_hcav  fcb     MSGY+0,1,$77
-        fcc     "THE ELDER SAYS: THE DRAGON'S CAVE IS"
+        fcc     "THE ELDER SAYS: THE DRAGON'S CAVE IS IN THE"
         fcb     0,MSGY+10,1,$77
-        fcc     "IN THE MOUNTAINS TO THE NORTH."
+        fcc     "MOUNTAINS TO THE NORTH."
         fcb     0,255
 q_wcav  fcb     MSGY+0,1,$77
-        fcc     "THE WARDEN SAYS: THE DRAGON'S CAVE IS"
+        fcc     "THE WARDEN SAYS: THE DRAGON'S CAVE IS TO THE"
         fcb     0,MSGY+10,1,$77
-        fcc     "TO THE NORTHWEST."
+        fcc     "NORTHWEST."
         fcb     0,255
 q_key   fcb     MSGY+0,1,$77
-        fcc     "THE WARDEN GIVES YOU AN IRON KEY, AND"
+        fcc     "THE WARDEN GIVES YOU AN IRON KEY, AND MARKS THE"
         fcb     0,MSGY+10,1,$77
-        fcc     "MARKS THE DRAGON'S CAVE ON YOUR MAP."
+        fcc     "DRAGON'S CAVE ON YOUR MAP."
         fcb     0,255
 q_hail  fcb     MSGY+0,1,$77
         fcc     "ALL HAIL THE DRAGON SLAYER!"

@@ -195,7 +195,7 @@ Clean   ldx     #t_none
         jsr     Wipe
         lda     #TITLEY
         jsr     ln_go
-        lda     #9
+        lda     #16
         sta     tcol
         lda     #$EE
         sta     tclr
@@ -534,7 +534,7 @@ rs_lp   lda     titem           1 STR n ...
         cmpa    #3
         blo     rs_1
         suba    #3
-        ldb     #14
+        ldb     #18
         stb     tscol
 rs_1    ldb     #10
         mul
@@ -544,7 +544,7 @@ rs_1    ldb     #10
         lda     #$CC
         sta     tclr
         lda     tscol
-        adda    #6
+        adda    #8
         sta     tcol
         lda     titem
         adda    #$31
@@ -659,16 +659,16 @@ ft_dead lda     #2
         jsr     PutStr
         bra     ft_wait
 
-t_fmen  fcb     MENUY,6,$CC
+t_fmen  fcb     MENUY,8,$CC
         fcc     "1  ATTACK"
-        fcb     0,MENUY+10,6,$CC
+        fcb     0,MENUY+10,8,$CC
         fcc     "2  DRINK A POTION"
-        fcb     0,MENUY+20,6,$CC
+        fcb     0,MENUY+20,8,$CC
         fcc     "3  RUN AWAY"
-        fcb     0,MENUY+30,6,$CC
+        fcb     0,MENUY+30,8,$CC
         fcc     "4  CAST A SPELL"
         fcb     0,255
-t_fgo   fcb     MENUY,6,$CC
+t_fgo   fcb     MENUY,8,$CC
         fcc     "PRESS SPACE"
         fcb     0,255
 f_facd  fcc     "YOU FACE THE "

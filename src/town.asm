@@ -141,7 +141,8 @@ Wares   jsr     WaitV           what's for sale
         ldb     #MSGY-2
         jsr     Wipe
         clr     titem
-        clr     tscol
+        lda     #1
+        sta     tscol
         lda     #MENUY
         sta     tsrow
 sh_lst  lda     tsrow
@@ -159,7 +160,7 @@ sh_lst  lda     tsrow
         ldx     ,x
         jsr     PutStr
         lda     tscol           (prices line up on the right)
-        adda    #18
+        adda    #21
         ldx     tprice
         cmpx    #10
         blo     sh_pr
@@ -181,7 +182,7 @@ sh_pr   sta     tcol
         beq     sh_end
         cmpa    #4              second column
         bne     sh_lst
-        lda     #20
+        lda     #28
         sta     tscol
         lda     #MENUY
         sta     tsrow
@@ -466,7 +467,7 @@ Say     pshs    x
         jsr     TextY
         lda     #$CC
         sta     tclr
-        clra
+        lda     #1
         sta     tcol
         ldx     #s_pots
         jsr     PutStr
@@ -497,25 +498,25 @@ Pay     std     num
         std     gold            (leaves the carry clear)
 pay_x   rts
 
-t_wel   fcb     TITLEY,9,$EE
+t_wel   fcb     TITLEY,16,$EE
         fcc     "WELCOME TO "
         fcb     0,255
-t_menu  fcb     MENUY,6,$CC
+t_menu  fcb     MENUY,8,$CC
         fcc     "1  REST AT THE INN, 5 GOLD"
-        fcb     0,MENUY+10,6,$CC
+        fcb     0,MENUY+10,8,$CC
         fcc     "2  VISIT THE SHOP"
-        fcb     0,MENUY+20,6,$CC
+        fcb     0,MENUY+20,8,$CC
         fcc     "3  TALK TO THE TOWNSFOLK"
-        fcb     0,MENUY+30,6,$CC
+        fcb     0,MENUY+30,8,$CC
         fcc     "4  LEAVE TOWN"
         fcb     0,255
-t_ship  fcb     MENUY+30,23,$CC
+t_ship  fcb     MENUY+30,28,$CC
         fcc     "5  TAKE A SHIP"
         fcb     0,255
 t_sea   fcb     MSGY,1,$77
         fcc     "YOU SET SAIL! TWO DAYS LATER..."
         fcb     0,255
-t_back  fcb     MENUY+30,20,$CC
+t_back  fcb     MENUY+30,28,$CC
         fcc     "8 SELL THINGS"
         fcb     0,255
 t_rats  fcb     MSGY,1,$77
@@ -525,21 +526,21 @@ t_on    fcb     MSGY,1,$77
         fcc     "SOLD! YOU PUT IT ON."
         fcb     0,255
 t_pack  fcb     MSGY,1,$77
-        fcc     "SOLD! IT'S IN YOUR PACK. WHEN YOU"
+        fcc     "SOLD! IT'S IN YOUR PACK. WHEN YOU LEAVE TOWN, PRESS"
         fcb     0,MSGY+10,1,$77
-        fcc     "LEAVE TOWN, PRESS I TO PUT IT ON."
+        fcc     "I TO PUT IT ON."
         fcb     0,255
 t_none  fcb     255
-t_mer   fcb     TITLEY,5,$EE
+t_mer   fcb     TITLEY,6,$EE
         fcc     "YOU MEET A TRAVELING MERCHANT"
         fcb     0,255
 t_have  fcb     MSGY,1,$77
         fcc     "YOU ALREADY HAVE ONE."
         fcb     0,255
 t_boat  fcb     MSGY,1,$77
-        fcc     "A FINE CRAFT! UNFOLD IT BY THE WATER,"
+        fcc     "A FINE CRAFT! UNFOLD IT BY THE WATER, AND SAIL"
         fcb     0,MSGY+10,1,$77
-        fcc     "AND SAIL WHERE YOU LIKE."
+        fcc     "WHERE YOU LIKE."
         fcb     0,255
 t_look  fcb     MSGY,1,$77
         fcc     "WHAT CAN I GET YOU? SPACE: LEAVE"
@@ -559,27 +560,27 @@ t_sold  fcb     MSGY,1,$77
 t_full  fcb     MSGY,1,$77
         fcc     "YOU CAN'T CARRY ANY MORE."
         fcb     0,255
-t_intr  fcb     112,14,$EE
+t_intr  fcb     112,20,$EE
         fcc     "THE SUNSTONE"
         fcb     0,126,1,$CC
-        fcc     "FOR A HUNDRED YEARS THE SUNSTONE KEPT"
+        fcc     "FOR A HUNDRED YEARS THE SUNSTONE KEPT THIS ISLAND"
         fcb     0,136,1,$CC
-        fcc     "THIS ISLAND SAFE. NOW A DRAGON HAS"
+        fcc     "SAFE. NOW A DRAGON HAS STOLEN IT, AND MONSTERS ROAM"
         fcb     0,146,1,$CC
-        fcc     "STOLEN IT, AND MONSTERS ROAM THE LAND."
+        fcc     "THE LAND."
         fcb     0,161,1,$CC
         fcc     "THE FOLK OF MILLBROOK NEED A HERO."
         fcb     0,181,1,$77
         fcc     "PRESS SPACE TO BEGIN."
         fcb     0,255
-t_end   fcb     112,10,$EE
+t_end   fcb     112,16,$EE
         fcc     "THE SUNSTONE IS HOME!"
         fcb     0,126,1,$CC
-        fcc     "BELLS RING OUT ACROSS THE ISLAND. THE"
+        fcc     "BELLS RING OUT ACROSS THE ISLAND. THE MONSTERS"
         fcb     0,136,1,$CC
-        fcc     "MONSTERS SLINK AWAY INTO THE DARK, AND"
+        fcc     "SLINK AWAY INTO THE DARK, AND YOUR NAME WILL BE"
         fcb     0,146,1,$CC
-        fcc     "YOUR NAME WILL BE SUNG FOREVER."
+        fcc     "SUNG FOREVER."
         fcb     0,181,1,$77
         fcc     "THE END. PRESS SPACE TO PLAY ON."
         fcb     0,255
@@ -602,9 +603,9 @@ t_mt    fcb     MSGY-30,1,$77
         fcc     "PRESS SPACE"
         fcb     0,255
 t_wake  fcb     MSGY-30,1,$77
-        fcc     "THERE, ON A HEAP OF GOLD, IN THE DARK,"
+        fcc     "THERE, ON A HEAP OF GOLD, IN THE DARK, A DRAGON"
         fcb     0,MSGY-20,1,$77
-        fcc     "A DRAGON OPENS ITS EYES..."
+        fcc     "OPENS ITS EYES..."
         fcb     0,MSGY,1,$CC
         fcc     "PRESS SPACE"
         fcb     0,255

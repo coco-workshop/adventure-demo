@@ -389,7 +389,7 @@ pn_st   lda     dcol
         ldb     ,x
         jsr     PutNum
         jsr     Gap
-        lda     #8
+        lda     #9
         sta     tcol
         ldx     #smod
         ldb     dcol
@@ -416,11 +416,9 @@ pn_st   lda     dcol
         lda     level
         cmpa    #MAXLEV
         bhs     pn_top
-        ldx     #xptab-2        (if there's room)
+        ldx     #xptab-2
         lsla
         ldd     a,x
-        cmpd    #1000
-        bhs     pn_top
         pshs    d
         lda     #$2F
         jsr     PutCh
@@ -498,7 +496,7 @@ pn_2    tfr     a,b
 PutB    clra
         jsr     PutNum
 Gap     lda     tcol            (up to the boxes)
-        cmpa    #11
+        cmpa    #14
         bhs     gp_x
         lda     #32
         jsr     PutCh
@@ -699,7 +697,7 @@ nh_put  lda     dcol
         mul
         addb    #36
         tfr     b,a
-        ldb     #15
+        ldb     #20
         jsr     TextAt
         lda     #$EE
         sta     tclr
@@ -711,7 +709,7 @@ nh_put  lda     dcol
         jsr     PutNum
         lda     #32
         jsr     PutCh
-        lda     #18
+        lda     #24
         sta     tcol
         ldx     #smod
         ldb     dcol
@@ -775,9 +773,9 @@ keytab  fcb     $F7,8,0         arrows
 
 t_inv   fcb     1,2,$77
         fcc     "YOUR HERO"
-        fcb     0,1,15,$77
+        fcb     0,1,20,$77
         fcc     "WEARING"
-        fcb     0,1,33,$77
+        fcb     0,1,44,$77
         fcc     "PACK"
         fcb     0,KEYSY,1,$CC
         fcc     "ARROWS: LOOK P: POTION E: EAT I: DONE"
@@ -864,7 +862,7 @@ t_nohg  fcc     "YOU'RE NOT HUNGRY."
         fcb     0
 t_bett  fcc     "YOU FEEL BETTER."
         fcb     0
-t_roll  fcb     12,13,$EE
+t_roll  fcb     12,19,$EE
         fcc     "ROLL YOUR HERO"
         fcb     0,36,1,$CC
         fcc     "STRENGTH"
@@ -878,17 +876,17 @@ t_roll  fcb     12,13,$EE
         fcc     "WISDOM"
         fcb     0,136,1,$CC
         fcc     "CHARISMA"
-        fcb     0,36,22,$77
+        fcb     0,36,29,$77
         fcc     "HIT HARDER"
-        fcb     0,56,22,$77
+        fcb     0,56,29,$77
         fcc     "HIT, DODGE, FLEE"
-        fcb     0,76,22,$77
+        fcb     0,76,29,$77
         fcc     "CRITICAL HITS"
-        fcb     0,96,22,$77
+        fcb     0,96,29,$77
         fcc     "MORE HEALTH"
-        fcb     0,116,22,$77
+        fcb     0,116,29,$77
         fcc     "BETTER POTIONS"
-        fcb     0,136,22,$77
+        fcb     0,136,29,$77
         fcc     "LOWER PRICES"
         fcb     0,166,1,$CC
         fcc     "R: ROLL AGAIN     SPACE: BEGIN"

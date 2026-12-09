@@ -181,9 +181,9 @@ sqt0    fcc     "WOLF HUNT"
 sqw0
         fcb     0
 sqo0    fcb     171+0,1,$77
-        fcc     "WOLVES TAKE OUR SHEEP! SLAY 4 OF THEM"
+        fcc     "WOLVES TAKE OUR SHEEP! SLAY 4 OF THEM AND I'LL GIVE"
         fcb     0,171+10,1,$77
-        fcc     "AND I'LL GIVE YOU 40 GOLD."
+        fcc     "YOU 40 GOLD."
         fcb     0,255
 sqd0    fcb     171+0,1,$77
         fcc     "THE FLOCK IS SAFE! HERE'S YOUR GOLD."
@@ -193,107 +193,103 @@ sqt1    fcc     "A LETTER"
 sqw1    fcc     "GO TO SWANMERE"
         fcb     0
 sqo1    fcb     171+0,1,$77
-        fcc     "PLEASE TAKE THIS LETTER TO MY SISTER"
+        fcc     "PLEASE TAKE THIS LETTER TO MY SISTER IN SWANMERE,"
         fcb     0,171+10,1,$77
-        fcc     "IN SWANMERE, FAR TO THE SOUTHWEST."
+        fcc     "FAR TO THE SOUTHWEST."
         fcb     0,255
 sqd1    fcb     171+0,1,$77
-        fcc     "A LETTER FROM HOME? OH, THANK YOU!"
+        fcc     "A LETTER FROM HOME? OH, THANK YOU! HERE ARE 60 GOLD"
         fcb     0,171+10,1,$77
-        fcc     "HERE ARE 60 GOLD FOR YOUR TROUBLE."
+        fcc     "FOR YOUR TROUBLE."
         fcb     0,255
 sqt2    fcc     "THE SILVER CROWN"
         fcb     0
 sqw2    fcc     "IN THE OLD MINE"
         fcb     0
 sqo2    fcb     171+0,1,$77
-        fcc     "OUR SILVER CROWN IS IN THE OLD MINE,"
+        fcc     "OUR SILVER CROWN IS IN THE OLD MINE, TO THE"
         fcb     0,171+10,1,$77
-        fcc     "TO THE SOUTHEAST. BRING IT BACK!"
+        fcc     "SOUTHEAST. BRING IT BACK!"
         fcb     0,255
 sqd2    fcb     171+0,1,$77
-        fcc     "THE SILVER CROWN! BLESS YOU!"
+        fcc     "THE SILVER CROWN! BLESS YOU! TAKE 100 GOLD, AND"
         fcb     0,171+10,1,$77
-        fcc     "TAKE 100 GOLD, AND THIS RING OF MIGHT."
+        fcc     "THIS RING OF MIGHT."
         fcb     0,255
 sqt3    fcc     "THE HOLY BOOK"
         fcb     0
 sqw3    fcc     "IN THE CRYPT"
         fcb     0
 sqo3    fcb     171+0,1,$77
-        fcc     "OUR HOLY BOOK LIES IN THE OLD CRYPT,"
+        fcc     "OUR HOLY BOOK LIES IN THE OLD CRYPT, TO THE SOUTH."
         fcb     0,171+10,1,$77
-        fcc     "TO THE SOUTH. BRING IT BACK!"
+        fcc     "BRING IT BACK!"
         fcb     0,255
 sqd3    fcb     171+0,1,$77
-        fcc     "THE HOLY BOOK! BLESS YOU!"
+        fcc     "THE HOLY BOOK! BLESS YOU! TAKE 120 GOLD, AND THIS"
         fcb     0,171+10,1,$77
-        fcc     "TAKE 120 GOLD, AND THIS CHARM PENDANT."
+        fcc     "CHARM PENDANT."
         fcb     0,255
 sqt4    fcc     "THE JADE IDOL"
         fcb     0
 sqw4    fcc     "IN THE SPIDER DEN"
         fcb     0
 sqo4    fcb     171+0,1,$77
-        fcc     "A JADE IDOL IS LOST IN A SPIDER DEN,"
+        fcc     "A JADE IDOL IS LOST IN A SPIDER DEN, TO THE"
         fcb     0,171+10,1,$77
-        fcc     "TO THE NORTHWEST. BRING IT BACK!"
+        fcc     "NORTHWEST. BRING IT BACK!"
         fcb     0,255
 sqd4    fcb     171+0,1,$77
-        fcc     "THE JADE IDOL! BLESS YOU!"
+        fcc     "THE JADE IDOL! BLESS YOU! TAKE 150 GOLD, AND THIS"
         fcb     0,171+10,1,$77
-        fcc     "TAKE 150 GOLD, AND THIS RING OF LIFE."
+        fcc     "RING OF LIFE."
         fcb     0,255
 sqt5    fcc     "THE TEMPLE BELL"
         fcb     0
 sqw5    fcc     "IN THE GOBLIN WARREN"
         fcb     0
 sqo5    fcb     171+0,1,$77
-        fcc     "THE GOBLIN WARREN HAS OUR TEMPLE BELL,"
+        fcc     "THE GOBLIN WARREN HAS OUR TEMPLE BELL, TO THE"
         fcb     0,171+10,1,$77
-        fcc     "TO THE SOUTH. BRING IT BACK!"
+        fcc     "SOUTH. BRING IT BACK!"
         fcb     0,255
 sqd5    fcb     171+0,1,$77
-        fcc     "THE TEMPLE BELL! BLESS YOU!"
+        fcc     "THE TEMPLE BELL! BLESS YOU! TAKE 120 GOLD, AND THIS"
         fcb     0,171+10,1,$77
-        fcc     "TAKE 120 GOLD, AND THIS ELVEN CLOAK."
+        fcc     "ELVEN CLOAK."
         fcb     0,255
 sqt6    fcc     "SPIDERS!"
         fcb     0
 sqw6
         fcb     0
 sqo6    fcb     171+0,1,$77
-        fcc     "SPIDERS EVERYWHERE! PLEASE KILL 4,"
+        fcc     "SPIDERS EVERYWHERE! PLEASE KILL 4, AND MY BEST"
         fcb     0,171+10,1,$77
-        fcc     "AND MY BEST BOOTS ARE YOURS."
+        fcc     "BOOTS ARE YOURS."
         fcb     0,255
 sqd6    fcb     171+0,1,$77
-        fcc     "GOOD RIDDANCE! TAKE 20 GOLD, AND MY"
-        fcb     0,171+10,1,$77
-        fcc     "SWIFT BOOTS."
+        fcc     "GOOD RIDDANCE! TAKE 20 GOLD, AND MY SWIFT BOOTS."
         fcb     0,255
 sqt7    fcc     "BANDITS"
         fcb     0
 sqw7
         fcb     0
 sqo7    fcb     171+0,1,$77
-        fcc     "BANDITS ROB OUR TRADERS. DEFEAT 3 OF"
+        fcc     "BANDITS ROB OUR TRADERS. DEFEAT 3 OF THEM FOR 120"
         fcb     0,171+10,1,$77
-        fcc     "THEM FOR 120 GOLD."
+        fcc     "GOLD."
         fcb     0,255
 sqd7    fcb     171+0,1,$77
-        fcc     "THE ROADS ARE SAFE! 120 GOLD, AS I"
-        fcb     0,171+10,1,$77
-        fcc     "PROMISED."
+        fcc     "THE ROADS ARE SAFE! 120 GOLD, AS I PROMISED."
         fcb     0,255
 sqt8    fcc     "MUMMIES"
         fcb     0
 sqw8
         fcb     0
 sqo8    fcb     171+0,1,$77
-        fcc     "THE DEAD WALK! LAY 4 MUMMIES TO REST,"
+        fcc     "THE DEAD WALK! LAY 4 MUMMIES TO REST, AND 150 GOLD"
         fcb     0,171+10,1,$77
-        fcc     "AND 150 GOLD IS YOURS."
+        fcc     "IS YOURS."
         fcb     0,255
 sqd8    fcb     171+0,1,$77
         fcc     "THEY SLEEP AGAIN. HERE IS YOUR GOLD."
@@ -303,9 +299,9 @@ sqt9    fcc     "SPICES"
 sqw9    fcc     "GO TO DUSTMOOR"
         fcb     0
 sqo9    fcb     171+0,1,$77
-        fcc     "TAKE THESE SPICES TO MY BROTHER IN"
+        fcc     "TAKE THESE SPICES TO MY BROTHER IN DUSTMOOR, FAR TO"
         fcb     0,171+10,1,$77
-        fcc     "DUSTMOOR, FAR TO THE EAST."
+        fcc     "THE EAST."
         fcb     0,255
 sqd9    fcb     171+0,1,$77
         fcc     "THE SPICES, AT LAST! HERE: 120 GOLD."
@@ -315,28 +311,28 @@ sqt10   fcc     "THE SUN IDOL"
 sqw10   fcc     "IN THE PYRAMID"
         fcb     0
 sqo10   fcb     171+0,1,$77
-        fcc     "THE SUN IDOL LIES IN THE PYRAMID,"
+        fcc     "THE SUN IDOL LIES IN THE PYRAMID, TO THE EAST."
         fcb     0,171+10,1,$77
-        fcc     "TO THE EAST. BRING IT BACK!"
+        fcc     "BRING IT BACK!"
         fcb     0,255
 sqd10   fcb     171+0,1,$77
-        fcc     "THE SUN IDOL! BLESS YOU!"
+        fcc     "THE SUN IDOL! BLESS YOU! 250 GOLD, AND A GIFT:"
         fcb     0,171+10,1,$77
-        fcc     "250 GOLD, AND A GIFT: SCARAB AMULET."
+        fcc     "SCARAB AMULET."
         fcb     0,255
 sqt11   fcc     "THE GOLDEN ASP"
         fcb     0
 sqw11   fcc     "IN THE BURIED TOMB"
         fcb     0
 sqo11   fcb     171+0,1,$77
-        fcc     "A TOMB HIDES THE GOLDEN ASP. IT IS"
+        fcc     "A TOMB HIDES THE GOLDEN ASP. IT IS TO THE SOUTH."
         fcb     0,171+10,1,$77
-        fcc     "TO THE SOUTH. BRING IT BACK!"
+        fcc     "BRING IT BACK!"
         fcb     0,255
 sqd11   fcb     171+0,1,$77
-        fcc     "THE GOLDEN ASP! BLESS YOU!"
+        fcc     "THE GOLDEN ASP! BLESS YOU! 200 GOLD, AND A GIFT:"
         fcb     0,171+10,1,$77
-        fcc     "200 GOLD, AND A GIFT: SANDWALKERS."
+        fcc     "SANDWALKERS."
         fcb     0,255
 chstart
         fcb     $FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$FF,$00,$00

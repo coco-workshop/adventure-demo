@@ -42,105 +42,105 @@ hl_x    rts
         include magic.asm
         include finds.asm
         include disk.asm
-t_hlp1  fcb     4,12,$EE
+t_hlp1  fcb     4,19,$EE
         fcc     "HELP: YOUR KEYS"
         fcb     0,18,1,$77
         fcc     "QWE ASD"
-        fcb     0,18,11,$CC
+        fcb     0,18,13,$CC
         fcc     "WALK. ARROWS WORK TOO"
         fcb     0,28,1,$77
         fcc     "SPACE"
-        fcb     0,28,11,$CC
+        fcb     0,28,13,$CC
         fcc     "ENTER A TOWN OR DUNGEON"
         fcb     0,38,1,$77
         fcc     "I"
-        fcb     0,38,11,$CC
+        fcb     0,38,13,$CC
         fcc     "INVENTORY AND STATS"
         fcb     0,48,1,$77
         fcc     "J"
-        fcb     0,48,11,$CC
+        fcb     0,48,13,$CC
         fcc     "JOURNAL OF YOUR QUESTS"
         fcb     0,58,1,$77
         fcc     "B"
-        fcb     0,58,11,$CC
+        fcb     0,58,13,$CC
         fcc     "SPELLBOOK"
         fcb     0,68,1,$77
         fcc     "H"
-        fcb     0,68,11,$CC
+        fcb     0,68,13,$CC
         fcc     "HUNT, FORAGE OR FISH FOR FOOD"
         fcb     0,78,1,$77
         fcc     "F"
-        fcb     0,78,11,$CC
+        fcb     0,78,13,$CC
         fcc     "EAT A RATION"
         fcb     0,88,1,$77
         fcc     "C"
-        fcb     0,88,11,$CC
+        fcb     0,88,13,$CC
         fcc     "CAMP AND REST"
         fcb     0,98,1,$77
         fcc     "M OR Z"
-        fcb     0,98,11,$CC
+        fcb     0,98,13,$CC
         fcc     "SEE THE WHOLE MAP"
         fcb     0,108,1,$77
         fcc     "X"
-        fcb     0,108,11,$CC
+        fcb     0,108,13,$CC
         fcc     "SEARCH, IN A DUNGEON"
         fcb     0,118,1,$77
         fcc     "K"
-        fcb     0,118,11,$CC
+        fcb     0,118,13,$CC
         fcc     "SAVE YOUR GAME"
         fcb     0,128,1,$77
         fcc     "L"
-        fcb     0,128,11,$CC
+        fcb     0,128,13,$CC
         fcc     "LOAD YOUR SAVED GAME"
         fcb     0,138,1,$77
         fcc     "N"
-        fcb     0,138,11,$CC
+        fcb     0,138,13,$CC
         fcc     "MUSIC ON OR OFF"
         fcb     0,148,1,$77
         fcc     "T"
-        fcb     0,148,11,$CC
+        fcb     0,148,13,$CC
         fcc     "SMOOTH SCROLLING ON OR OFF"
         fcb     0,158,1,$77
         fcc     "F1"
-        fcb     0,158,11,$CC
+        fcb     0,158,13,$CC
         fcc     "MENU, OR ENTER. ?: THIS HELP"
         fcb     0,173,1,$CC
         fcc     "TO FIGHT, WALK INTO A MONSTER."
         fcb     0,188,1,$77
         fcc     "SPACE: MORE     1: DONE"
         fcb     0,255
-t_hlp2  fcb     4,11,$EE
+t_hlp2  fcb     4,19,$EE
         fcc     "HELP: YOUR GEAR"
         fcb     0,22,1,$CC
         fcc     "PRESS I ON THE MAP, THEN:"
         fcb     0,37,1,$77
         fcc     "ARROWS"
-        fcb     0,37,11,$CC
+        fcb     0,37,13,$CC
         fcc     "CHOOSE SOMETHING"
         fcb     0,49,1,$77
         fcc     "SPACE"
-        fcb     0,49,11,$CC
+        fcb     0,49,13,$CC
         fcc     "PUT IT ON, OR TAKE IT OFF"
         fcb     0,61,1,$77
         fcc     "R"
-        fcb     0,61,11,$CC
+        fcb     0,61,13,$CC
         fcc     "PUT IT IN YOUR RIGHT HAND"
         fcb     0,73,1,$77
         fcc     "X"
-        fcb     0,73,11,$CC
+        fcb     0,73,13,$CC
         fcc     "DROP IT, FOR GOOD"
         fcb     0,85,1,$77
         fcc     "P, E"
-        fcb     0,85,11,$CC
+        fcb     0,85,13,$CC
         fcc     "DRINK A POTION, EAT"
         fcb     0,97,1,$77
         fcc     "I"
-        fcb     0,97,11,$CC
+        fcb     0,97,13,$CC
         fcc     "BACK TO THE MAP"
         fcb     0,116,1,$CC
-        fcc     "NEW THINGS GO STRAIGHT ON IF YOU HAVE"
+        fcc     "NEW THINGS GO STRAIGHT ON IF YOU HAVE NOTHING"
         fcb     0,126,1,$CC
-        fcc     "NOTHING THERE, OR ELSE IN YOUR PACK."
+        fcc     "THERE, OR ELSE IN YOUR PACK."
         fcb     0,141,1,$CC
         fcc     "DEFENSE: MONSTERS MISS YOU MORE."
         fcb     0,151,1,$CC
@@ -150,22 +150,20 @@ t_hlp2  fcb     4,11,$EE
         fcb     0,188,1,$77
         fcc     "SPACE: MORE     1: DONE"
         fcb     0,255
-t_hlp3  fcb     4,10,$EE
+t_hlp3  fcb     4,17,$EE
         fcc     "HELP: STAYING ALIVE"
         fcb     0,22,1,$CC
-        fcc     "EAT EVERY DAY. THE BOTTOM LEFT OF THE"
+        fcc     "EAT EVERY DAY. THE BOTTOM LEFT OF THE MAP SAYS IF"
         fcb     0,32,1,$CC
-        fcc     "MAP SAYS IF YOU ARE HUNGRY. STARVING"
-        fcb     0,42,1,$CC
-        fcc     "COSTS YOU HEALTH."
+        fcc     "YOU ARE HUNGRY. STARVING COSTS YOU HEALTH."
+        fcb     0,47,1,$CC
+        fcc     "CAMPING USES A RATION, AND HEALS HALF YOUR HEALTH."
         fcb     0,57,1,$CC
-        fcc     "CAMPING USES A RATION, AND HEALS HALF"
-        fcb     0,67,1,$CC
-        fcc     "YOUR HEALTH. AN INN HEALS IT ALL."
+        fcc     "AN INN HEALS IT ALL."
+        fcb     0,72,1,$CC
+        fcc     "WATCH OUT: MONSTERS MAY FIND YOU WHEN YOU CAMP OR"
         fcb     0,82,1,$CC
-        fcc     "WATCH OUT: MONSTERS MAY FIND YOU WHEN"
-        fcb     0,92,1,$CC
-        fcc     "YOU CAMP OR HUNT."
+        fcc     "HUNT."
         fcb     0,110,1,$77
         fcc     "STR"
         fcb     0,110,6,$CC
@@ -193,20 +191,20 @@ t_hlp3  fcb     4,10,$EE
         fcb     0,188,1,$77
         fcc     "SPACE: MORE     1: DONE"
         fcb     0,255
-t_hlp4  fcb     4,10,$EE
+t_hlp4  fcb     4,16,$EE
         fcc     "HELP: FARTHER AFIELD"
         fcb     0,22,1,$CC
-        fcc     "MAGIC: B OPENS YOUR SPELLBOOK, AND IN"
+        fcc     "MAGIC: B OPENS YOUR SPELLBOOK, AND IN BATTLE, 4"
         fcb     0,32,1,$CC
-        fcc     "BATTLE, 4 CASTS A SPELL. SLEEP BRINGS"
+        fcc     "CASTS A SPELL. SLEEP BRINGS YOUR MAGIC BACK. INT"
         fcb     0,42,1,$CC
-        fcc     "YOUR MAGIC BACK. INT GIVES YOU MORE."
+        fcc     "GIVES YOU MORE."
         fcb     0,57,1,$CC
-        fcc     "BOATS ARE SOLD IN HARBOURS. WITH ONE,"
+        fcc     "BOATS ARE SOLD IN HARBOURS. WITH ONE, JUST WALK OUT"
         fcb     0,67,1,$CC
-        fcc     "JUST WALK OUT ONTO THE WATER. THERE"
+        fcc     "ONTO THE WATER. THERE ARE ISLANDS. SHIPS GO TO"
         fcb     0,77,1,$CC
-        fcc     "ARE ISLANDS. SHIPS GO TO OTHER LANDS."
+        fcc     "OTHER LANDS."
         fcb     0,92,1,$CC
         fcc     "SHRINES MAKE YOU STRONGER, ONCE EACH."
         fcb     0,107,1,$CC
@@ -214,9 +212,9 @@ t_hlp4  fcb     4,10,$EE
         fcb     0,122,1,$CC
         fcc     "DUNGEONS HAVE TRAPS AND SECRET DOORS."
         fcb     0,132,1,$CC
-        fcc     "TO DISARM A TRAP YOU CAN SEE, STEP ON"
+        fcc     "TO DISARM A TRAP YOU CAN SEE, STEP ON IT. DEX"
         fcb     0,142,1,$CC
-        fcc     "IT. DEX HELPS."
+        fcc     "HELPS."
         fcb     0,188,1,$77
         fcc     "SPACE: DONE"
         fcb     0,255

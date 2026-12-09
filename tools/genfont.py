@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Generate src/font.asm: 8x7 letters for the status bar (space A-Z 0-9 / and punctuation)."""
+"""Generate src/font.asm: 5x7 letters (drawn 6 wide) (space A-Z 0-9 / and punctuation)."""
 import os
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # seven rows each, five pixels wide, as hex
