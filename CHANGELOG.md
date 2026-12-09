@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.14.2] - 2026-12-08
+
+### Fixed
+- The screen no longer flashes black in dungeons when you step on a trap or find a secret door.
+
 ## [0.14.1] - 2026-12-08
 
 ### Fixed

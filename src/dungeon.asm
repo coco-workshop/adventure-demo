@@ -108,7 +108,7 @@ GoStep  tst     under
         ldx     #FSTEP
 gs_go   jsr     CallF
         tsta                    anything?
-        beq     gs_x
+        lbeq    gs_x
         pshs    a
         jsr     BarOff
         lda     ,s              trap spotted: just draw that. (9 is
@@ -116,8 +116,21 @@ gs_go   jsr     CallF
         beq     gs_spot
         cmpa    #9
         beq     gs_msg
-        jsr     Redraw          something here's changed, or there's a
-        bra     gs_msg          new room
+        cmpa    #8
+        beq     gs_room
+        jsr     WaitV           a trap's gone: draw the hex we're on
+        jsr     Unsprite
+        ldd     pcol
+        std     hcol
+        jsr     DrawHex
+        jsr     Sprite
+        bra     gs_msg
+gs_room lda     #$FF            there's a new room: draw it all, over the
+        sta     oc0             top
+        clr     oc1
+        jsr     DrawNew
+        jsr     Show
+        bra     gs_msg
 gs_spot tst     chgn
         beq     gs_msg
         dec     chgn
