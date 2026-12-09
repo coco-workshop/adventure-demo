@@ -1,5 +1,7 @@
 # Changelog
 
+**Spoilers!** This gives away the story. The [player's guide](README.md) doesn't.
+
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
