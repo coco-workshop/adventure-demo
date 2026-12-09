@@ -94,7 +94,8 @@ cg_no   jmp     BarOff
 
 * Ambush: fight whatever lives here
 Ambush  jsr     PickMon
-        stb     mkind
+        tfr     b,a
+Amb2    sta     mkind
         jsr     BarOff
         ldx     #BBATTLE
         jsr     CallB

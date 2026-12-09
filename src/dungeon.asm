@@ -98,9 +98,8 @@ GoChest jsr     BarOff
         bra     Redraw
 
 * GoStep: we've stepped somewhere new. GoLook: we're searching
-GoLook  ldx     #s_nosr
-        tst     under
-        lbeq    MsgUp
+GoLook  tst     under
+        lbeq    GoDig
         ldx     #FLOOK
         bra     gs_go
 GoStep  tst     under
@@ -193,8 +192,16 @@ s_tr8   fcc     "YOU FIND A SECRET DOOR!"
         fcb     0
 s_tr9   fcc     "YOU SEARCH, BUT FIND NOTHING."
         fcb     0
-s_nosr  fcc     "SEARCH IN DUNGEONS, FOR WHAT'S HIDDEN."
-        fcb     0
+
+GoDig   lda     #1              out of doors
+        jsr     AddHrs
+        jsr     BarOff
+        ldx     #GDIG
+        jsr     CallG
+        tsta
+        lbne    Redraw
+        ldx     #s_tr9
+        jmp     MsgUp
 
 GoDark  ldx     #s_dark
         jmp     MsgUp

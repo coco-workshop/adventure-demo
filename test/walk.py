@@ -4,7 +4,8 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));sys.path.insert(0,
 import gengfx as G
 S=json.load(open(R+'/test/sym.json'));T=G.tiles();ix={t[0]:t for t in T};ix['@']=ix['W']=ix['T']
 for c_ in '1234': ix[c_]=ix['C']
-ix['X']=ix['$']
+ix['X']=ix['Y']=ix['$']
+import genroads; from genmap import around; ROAD={h for p in genroads.plan(0)[0] for h in p}; SPUR=genroads.drawn(); RC=set(genroads.COL[0])
 M=open(R+'/src/map.txt').read().split()
 import gendung; UMAP,UIN,UCH,UDOOR,UTRAP=gendung.make(); UM=[''.join(r) for r in UMAP]; OM=M; und=0
 def own(x,y):   # which hex owns map pixel x,y  -> tile pixel
@@ -15,7 +16,12 @@ def own(x,y):   # which hex owns map pixel x,y  -> tile pixel
         if b<4: ok=b>=4-G.K0[ly]
         elif b<12: ok=1
         else: ok=b-12<G.K3[ly]
-        if ok: return ix[(UM if und else OM)[r][c]][3][ly][lx]
+        if ok:
+            v=ix[(UM if und else OM)[r][c]][3][ly][lx]
+            if not und and (c,r) in ROAD and OM[r][c] in '~-s.fhm':
+                for n,sp in zip(around(c,r),SPUR):
+                    if n in ROAD and (lx,ly) in sp: v=sp[lx,ly]
+            return v
 cache={}
 def px_(x,y):
     k=(x<<12|y)+(und<<30)
@@ -45,7 +51,7 @@ def ov():
     for r in range(128):
         for c in range(128):
             for y in range((3*r+(c&1))//2,(3*r+3+(c&1))//2):
-                for i in range(2): OVH[32+c*2+i,4+y]=(c,r); g[4+y][32+c*2+i]=int(G.MINI[(M[r][c].replace('@','T').replace('W','T') if M[r][c] not in '1234X' else {'X':'$'}.get(M[r][c],'C'))][i],16)
+                for i in range(2): OVH[32+c*2+i,4+y]=(c,r); g[4+y][32+c*2+i]=int(G.MINI[(M[r][c].replace('@','T').replace('W','T') if M[r][c] not in '1234XY' else {'X':'$','Y':'$'}.get(M[r][c],'C'))][i],16) if (c,r) not in ROAD or M[r][c] not in '~-s.fhm' else 8
     return g
 import gentown; TP=[bytes(b for r in gentown.picture(k) for b in G.rowbytes(r)) for k in range(4)]; ntown=0; nfight=0; ninv=0; nmon=0; nhalf=0; nund=0
 OV=ov(); nov=0; nbar=0
@@ -110,6 +116,14 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
         def same(m):
             global nbar
             if m==d[:32000]: return 1
+            # a road's edge may spill two pixels into a town, depending on which was drawn last
+            for n_ in(32000,BR):
+              df=[i for i in range(n_) if m[i]!=d[i]]
+              if len(df)<=8 and all((m[i]>>k&15 in RC or d[i]>>k&15 in RC) for i in df for k in(0,4) if (m[i]^d[i])>>k&15):
+                m=bytearray(m)
+                for i in df: m[i]=d[i]
+                m=bytes(m)
+                if m==d[:32000]: return 1
             # the status bar, only when standing still
             if m[:BR]!=d[:BR]: return 0
             # it takes a frame or two to draw and to take away, left to right: each 2 bytes must be all bar or all map
@@ -138,6 +152,12 @@ for seed in range(int(sys.argv[2]) if len(sys.argv)>2 else 6):
                 for k in dict.fromkeys(w):
                     if same(model(*c,k)): hit=1; nmon+=any(abs(2*cx+160-c_*24)<170 and abs(cy+100-r_*24)<110 for c_,r_,k_ in k); break
                 if hit: break
+        if not hit:
+            for c in cands:
+                cx,cy=cam(*c)
+                if 24+(cy+24)%984==v and (cx&255)==h:
+                    m=model(*c,ms[fr]); bad=[(2*(i%160),i//160) for i in range(32000) if m[i]!=d[i]]
+                    if bad: print('DIFF',len(bad),min(bad),max(bad),bad[:8])
         if not hit: print('MISMATCH seed',seed,'frame',fr,tr[fr],v,h); os.rename(p,'/tmp/bad.raw'); sys.exit(1)
         good+=1; mid+=c!=(tr[fr][0]*12,tr[fr][1]*24+12*(tr[fr][0]&1)); a=tr[fr]; seen.add(a[:2]); cl|={('L',c[0]<76),('R',c[0]>1448),('T',c[1]<100),('B',c[1]>2960),('seam 1',800<c[1]<1120),('seam 2',1784<c[1]<2104)}
         assert (UM if und else OM)[a[1]][a[0]] not in '~-#'; nund+=und

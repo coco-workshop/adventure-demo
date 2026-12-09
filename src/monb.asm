@@ -49,6 +49,12 @@ mtab
         fcb     200,36,100,63,150
         fdb     mname23
         fcb     215,52,100,63,150
+        fdb     mname24
+        fcb     36,9,20,31,18
+        fdb     mname25
+        fcb     22,6,8,15,9
+        fdb     mname26
+        fcb     26,7,12,15,11
 GROWMN  equ     0
 GROWMX  equ     8
 SKY     equ     $3333
@@ -56,7 +62,7 @@ SKYN    equ     $1111
 K_SDRAG equ     19
 K_SKING equ     20
 * what each looks like
-mart    fcb     0,1,2,3,4,5,6,7,6,2,4,1,2,4,3,3,6,4,2,9,8,2,6,2
+mart    fcb     0,1,2,3,4,5,6,7,6,2,4,1,2,4,3,3,6,4,2,9,8,2,6,2,9,4,2
 mname0  fcc     "WOLF"
         fcb     0,0,0,0,0,0,0,0
 mname1  fcc     "GOBLIN"
@@ -104,6 +110,12 @@ mname21 fcc     "DARK PHARAOH"
 mname22 fcc     "DARK FROST KING"
         fcb     0
 mname23 fcc     "DARK FIRE LORD"
+        fcb     0
+mname24 fcc     "SEA SERPENT"
+        fcb     0
+mname25 fcc     "SEA SPIDER"
+        fcb     0
+mname26 fcc     "DROWNED SAILOR"
         fcb     0
 merart
         fcb     $FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$F0,$00,$00,$FF,$00,$00,$00

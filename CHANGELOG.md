@@ -5,6 +5,20 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.21.0] - 2026-12-09
+
+### Added
+- **Roads**: winding roads join many of the towns, with forks and a few dead ends. Walking on one takes an hour a hex, and monsters keep off them while you can see them.
+- **Secrets**: something's buried at each dead end and somewhere in each dangerous place. Search (X) outdoors to dig.
+- **Dangerous places**: three in each land. You're warned as you go in; monsters there are tougher and drop loot more often.
+- **Monsters in the sea**: a sea serpent, a sea spider or a drowned sailor may come up while you're in a boat.
+- **Isles**: three or four small islands off each land, each with a chest, and something in the water guarding it.
+- The version is on the first page, and loading a game says which version saved it (or "an older version").
+
+### Changed
+- The numbers on the hero page line up, right-aligned against the boxes.
+- `DUSK.DAT` is now packed, leaving room on the disk for all this. Saves from 0.14 on still load.
+
 ## [0.20.0] - 2026-12-08
 
 ### Changed

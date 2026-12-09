@@ -127,6 +127,7 @@ There are two packers, for two jobs. Both are done in Python when the game's bui
 | Four town and camp pictures | 68K | 10.5K | packed | **stay packed**, and are unpacked straight to the screen each time |
 | A land's changes (see below) | 18K | 11K | packed | packed in spare screen memory for a moment, then gone |
 | Monsters in a saved game | 4 bytes each | 2½ bytes each | packed | unpacked |
+| Code banks B to G and the pictures' banks | 45K | 36K | packed | **unpacked**, once, at the start |
 | Tiles, monsters, sprites | | not packed | as they are | as they are: they're drawn too often to wait |
 | Program and text | | not packed | as they are | as they are |
 
@@ -181,13 +182,13 @@ ul_x    rts
 
 ## Disk
 
-A 35-track floppy has 68 granules of 2,304 bytes. The game uses 67.
+A 35-track floppy has 68 granules of 2,304 bytes. The game uses 64.
 
 | File | Granules | What | When it's read |
 |---|---|---|---|
 | `DUSK.BIN` | 12 | the main program, bank A, the first map (packed) and start-up code | `LOADM` |
-| `DUSK.DAT` | 21 | banks B to G, and the dungeons' map (packed) | once, at the start |
-| `DUSK.LND` | 30 | the lands: a packed map and packed changes for each | when you sail, or load a game from another land |
+| `DUSK.DAT` | 17 | banks B to G and the dungeons' map, all packed | once, at the start |
+| `DUSK.LND` | 31 | the lands: a packed map and packed changes for each | when you sail, or load a game from another land |
 | `DUSK.SAV` | 4 | your saved game, near the directory so the head hasn't far to go | when you save or load |
 
 ### Starting up
@@ -221,13 +222,17 @@ The game keeps Disk BASIC in memory, and calls its DSKCON routine for everything
 
 | Sector | What |
 |---|---|
-| 0 | a signature, which maps it's for, where you are, 89 bytes of everything you are, have and have done, and a checksum |
+| 0 | a signature, which maps it's for, where you are, which version saved it, 97 bytes of everything you are, have and have done, and a checksum |
 | 1 to 32 | what you've seen: 8 sectors for each land |
 | 33 | the monsters |
 
 Files are found by name, and followed through the disk's allocation table, so a save that's been copied about still works. Saves from older versions are rearranged as they're loaded.
 
 ## Odds and ends
+
+**One byte a hex.** Each map byte's low four bits are the terrain. Bit 4 is a road, bit 6 a dangerous place, bit 7 a monster standing there. Roads and dangerous places aren't in the packed map at all: a short list of road strokes is laid over it after it's unpacked. What's buried is a table, not map bits.
+
+**Roads cost no scrolling.** A road hex is a plain tile plus up to six spurs, one toward each road neighbour; there are three spur shapes, drawn upside down or mirrored for the other three. While the map scrolls, spurs only join a queue and are drawn with what's left of each frame, so the scroll keeps its 12 frames a step.
 
 **Random numbers.** A multiply-with-carry generator: one `MUL` by 249, one add. It's stirred while the game waits for a key, so luck depends on your timing.
 

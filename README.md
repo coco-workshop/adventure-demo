@@ -33,7 +33,8 @@ This guide has no spoilers.
 - **Dungeons** with traps, secret doors, treasure and something nasty guarding it
 - **A main story** that takes you a long way from home, and **twenty side quests**
 - **Six stats, twenty levels, five spells**, ten places to wear things, and more than forty things to wear in them
-- **Food, hunting, camping, boats**, and things that come out at night
+- **Roads** between many towns, with forks, dead ends and things buried, and **dangerous places** off the beaten track
+- **Food, hunting, camping, boats**, isles to find, and things that come out at night, or up from the sea
 - **Smooth scrolling** in 320×200 and 16 colours, with two-voice music and sound effects
 
 ## Getting started
@@ -74,7 +75,7 @@ Don't write-protect the disk: your game is saved on it. RESET quits to BASIC.
 | H | hunt, forage or fish |
 | F | eat a ration |
 | C | camp for the night |
-| X | search, in a dungeon |
+| X | search a dungeon, or dig outdoors |
 | K / L | save / load |
 | F1 or Enter | menu |
 | ? | help |
@@ -134,9 +135,11 @@ Camping takes eight hours and a ration, and gives you back half your health. Som
 
 ### Getting about
 
-Grass and towns are quick to cross, sand and forest slower, hills slower still, and mountains slowest of all. You can slip in the mountains, too. Monsters that come out at night are worse.
+Grass and towns are quick to cross, sand and forest slower, hills slower still, and mountains slowest of all. You can slip in the mountains, too. Roads are quickest of all. Monsters that come out at night are worse.
 
-Harbours sell a folding **boat**. With one, just walk out onto the water. They also sell passage on a **ship** to other lands. The sea is wide: you'll want to be stronger before you go.
+Where a road just stops, it's worth digging (X). Some places feel wrong as you walk in: they're more dangerous, and more rewarding.
+
+Harbours sell a folding **boat**. With one, just walk out onto the water, but you're not alone out there, and the little isles offshore are guarded. They also sell passage on a **ship** to other lands. The sea is wide: you'll want to be stronger before you go.
 
 ### Dungeons
 
@@ -152,7 +155,7 @@ Talk to the folk in every town. Some need a hand. The journal (J) keeps track, i
 
 There's one saved game, `DUSK.SAV`, on the game disk. It holds everything but the monsters you aren't near and what you've seen of the strangest places.
 
-**Moving to a newer version?** Copy `DUSK.SAV` from your old disk to the new one, in place of the one there. From a version before 0.20, when the game was called HEXMAP, delete `DUSK.SAV` from the new disk and copy `HEXMAP.SAV` there instead. Saved games from 0.14 on will load.
+**Moving to a newer version?** Copy `DUSK.SAV` from your old disk to the new one, in place of the one there. From a version before 0.20, when the game was called HEXMAP, delete `DUSK.SAV` from the new disk and copy `HEXMAP.SAV` there instead. Saved games from 0.14 on will load. The first page shows which version you have, and loading a game says which version saved it.
 
 ## If something's wrong
 

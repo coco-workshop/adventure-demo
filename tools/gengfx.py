@@ -178,14 +178,14 @@ def main():
     M=open(SRC+lands.MAPS[lands.LAND]).read().split(); N=128
     ch={t[0]:i for i,t in enumerate(T)}; ch['@']=ch['W']=ch['T']
     for c in '123456789AB': ch[c]=ch['C']
-    ch['X']=ch['$']
+    ch['X']=ch['Y']=ch['$']
     if lands.LAND==4: ch['@']=ch['.']
     st=[(l.index('@'),y) for y,l in enumerate(M) if '@' in l]
     assert len(M)==N and all(len(l)==N for l in M) and len(st)==1,'map.txt must be 128x128 with one @'
     edge=M[0]+M[-1]+''.join(l[0]+l[-1] for l in M)
     assert all(c in '~-' for c in edge),'the edge of map.txt must be water'
     o='* Generated from map.txt by tools/gengfx.py\nSTARTC  equ     %d\nSTARTR  equ     %d\nT_BARE  equ     %d               where a treasure was\n'%(*st[0],ch['.s.s.'[lands.LAND]])+'BOATT   equ     %d               a boat can go on terrain below this: not lava\n'%(2,2,2,1,0)[lands.LAND]
-    import zlib; o+='* so that a game saved on another map isn\'t loaded\nMAPID   equ     %d\n'%(zlib.crc32('\n'.join(open(SRC+f).read() for f in lands.MAPS[:lands.NSEA]).encode())&0xFFFF)
+    o+='* so that a game saved on another map isn\'t loaded\nMAPID   equ     %d\n'%41796      # change this if a game saved on the old maps couldn't go on
     open(SRC+'map.asm','w').write(o)
     z=pack([ch[c] for l in M for c in l],N); assert len(z)<=4096,'map.txt is too complicated: it packs to %d bytes, and 4096 is the most'%len(z)
     open(SRC+'mapz.asm','w').write('* Generated from map.txt by tools/gengfx.py: the map, packed (see\n* tools/pack.py). It\'s loaded where the wave tables will go, and unpacked\n* before they are built.\n        org     WAVES\nmapz\n'+fcb(z))

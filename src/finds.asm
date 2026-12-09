@@ -6,11 +6,13 @@ Find    lda     land
         clr     gi
 fi_sh   ldd     pcol
         cmpd    ,x
-        beq     Shrine
+        lbeq    Shrine
         leax    2,x
         inc     gi
         cmpx    #shrs+2*NSHR
         blo     fi_sh
+        ldx     #trs
+        stx     gwhich
         ldx     #trez
         clr     gi
 fi_tr   ldd     pcol
@@ -20,6 +22,62 @@ fi_tr   ldd     pcol
         inc     gi
         cmpx    #trez+5*NTREZ
         blo     fi_tr
+        bsr     Secr            on an isle, then, and guarded
+        ldx     #hidden+4*NHID
+        lda     #NHID
+        sta     gi
+fi_is   ldd     pcol
+        cmpd    ,x
+        beq     fi_isl
+        leax    4,x
+        inc     gi
+        bra     fi_is
+fi_isl  pshs    x
+        lda     #K_SEA
+        jsr     Foe
+        puls    x
+        lbeq    Trez
+        lda     fres
+        rts
+
+* Dig: look for something hidden nearby. A = 0 if there isn't, or we don't
+Dig     bsr     Secr
+        clr     gi
+        ldx     #hidden
+dg_lp   lda     ,x              within a hex?
+        suba    pcol
+        inca
+        cmpa    #2
+        bhi     dg_nx
+        lda     1,x
+        suba    prow
+        inca
+        cmpa    #2
+        bhi     dg_nx
+        pshs    x
+        ldx     gwhich
+        lda     gi
+        jsr     GBit
+        bita    ,x
+        puls    x
+        bne     dg_nx
+        lda     #20             65%, and INT helps
+        jsr     Rnd
+        adda    smod+2
+        cmpa    #7
+        lbge    Trez
+dg_nx   leax    4,x
+        inc     gi
+        lda     gi
+        cmpa    #NHID
+        blo     dg_lp
+        clra
+        rts
+Secr    ldx     #secr
+        ldb     land
+        abx
+        abx
+        stx     gwhich
         rts
 
 * Shrine: the first time, 2 more on a stat, and you're made well
@@ -170,7 +228,7 @@ tz_item lda     3,x
         jmp     gf_end
 tz_say  jsr     PutStr
 tz_got  lda     gi
-        ldx     #trs
+        ldx     gwhich
         bsr     GBit
         ora     ,x
         sta     ,x
@@ -211,20 +269,41 @@ gy_lp   lda     4,y             (only this land's)
         bita    ,x
         beq     gy_1
         ldb     #T_BARE
-gy_1    stb     grow
-        ldd     ,y
-        jsr     HexAt
-        lda     hraw
-        anda    #$80
-        ora     grow
-        jsr     SetHex
+gy_1    bsr     gy_put
 gy_nx   leay    5,y
         inc     gnum
         cmpy    #trez+5*NTREZ
         blo     gy_lp
+        jsr     Secr            and on isles
+        ldy     #hidden+4*NHID
+        lda     #NHID
+        sta     gnum
+gy_is   lda     ,y
+        inca
+        beq     gy_end
+        lda     gnum
+        ldx     gwhich
+        jsr     GBit
+        ldb     #T_CHEST
+        bita    ,x
+        beq     gy_i1
+        ldb     #T_BARE
+gy_i1   bsr     gy_put
+        leay    4,y
+        inc     gnum
+        lda     gnum
+        cmpa    #NHID+4
+        blo     gy_is
 gy_end  puls    a
         sta     ovlcur
         rts
+gy_put  stb     grow
+        ldd     ,y
+        jsr     HexAt
+        lda     hraw
+        anda    #$F0
+        ora     grow
+        jmp     SetHex
 
 * --- Spr: swap your picture for the one in the boat, or back
 Spr     ldx     #sprdat

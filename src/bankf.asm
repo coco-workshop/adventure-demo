@@ -18,6 +18,7 @@
         jmp     Look            FLOOK
         jmp     Tune            FTUNE
         jmp     Light           FLIGHT
+        jmp     Deck            FDECK
 
 QLEN    equ     14
 
@@ -768,6 +769,94 @@ tu_cp   lda     ,x+
         puls    cc
         rts
 
+* --- Deck: put roads and dangerous places on the map. A hex has bit 4 set
+*     for one, and bit 6 for the other
+Deck    lda     ovlcur
+        pshs    a
+        lda     #MAPPG
+        sta     ovlcur
+        ldy     #roads
+dk_rd   ldd     ,y++
+        std     hcol
+        inca
+        beq     dk_dng
+        lda     ,y+
+        sta     ci              steps
+        clr     si
+        lda     #$10
+        sta     sval
+        jsr     DkSet
+dk_st   ldb     ,y              two to a byte
+        com     si
+        bne     dk_hi
+        leay    1,y
+        andb    #15
+        bra     dk_go
+dk_hi   lsrb
+        lsrb
+        lsrb
+        lsrb
+dk_go   lslb
+        ldx     #deltae
+        lda     hcol
+        lsra
+        bcc     dk_ev
+        ldx     #deltao
+dk_ev   abx
+        ldd     ,x
+        adda    hcol
+        addb    hrow
+        std     hcol
+        jsr     DkSet
+        dec     ci
+        bne     dk_st
+        tst     si              (half a byte over?)
+        beq     dk_rd
+        leay    1,y
+        bra     dk_rd
+dk_dng  lda     #$40            six or so hexes round each place
+        sta     sval
+dk_pl   lda     ,y
+        inca
+        beq     dk_x
+        lda     #0-5
+        sta     si
+dk_row  lda     #0-5
+        sta     ci
+dk_col  lda     ci
+        bpl     dk_1
+        nega
+dk_1    ldb     si
+        bpl     dk_2
+        negb
+dk_2    pshs    b
+        adda    ,s+
+        cmpa    #7
+        bhi     dk_nx
+        ldd     ,y
+        adda    ci
+        addb    si
+        std     hcol
+        jsr     DkSet
+dk_nx   inc     ci
+        lda     ci
+        cmpa    #5
+        ble     dk_col
+        inc     si
+        lda     si
+        cmpa    #5
+        ble     dk_row
+        leay    2,y
+        bra     dk_pl
+dk_x    puls    a
+        sta     ovlcur
+        rts
+DkSet   ldd     hcol
+        jsr     HexAt
+        lda     hraw
+        ora     sval
+        jmp     SetHex
+
 * Line: text at row A, column 1, in white. Yellow: or yellow
 Yellow  bsr     Line
         lda     #$EE
@@ -849,6 +938,7 @@ t_back  fcc     "GO BACK TO "
         include townn.asm
         include dungf.asm
         include tunes.asm
+        include deckf.asm
 bend    rmb     1
 ci      rmb     1
 si      rmb     1

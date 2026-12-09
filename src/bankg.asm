@@ -16,6 +16,7 @@
         jmp     Tale            GTALE
         jmp     Final           GFINAL
         jmp     Lands           GLANDS
+        jmp     Dig             GDIG
 
 * --- Help: three pages of it
 Help    jsr     TnPage
@@ -88,7 +89,7 @@ t_hlp1  fcb     4,19,$EE
         fcb     0,108,1,$77
         fcc     "X"
         fcb     0,108,13,$CC
-        fcc     "SEARCH, IN A DUNGEON"
+        fcc     "SEARCH: DUNGEONS, OR WHERE A ROAD ENDS"
         fcb     0,118,1,$77
         fcc     "K"
         fcb     0,118,13,$CC
@@ -224,9 +225,11 @@ t_hlp4  fcb     4,16,$EE
         fcc     "SPACE: DONE"
         fcb     0,255
         include findsg.asm
+        include hidg.asm
 bend    rmb     1
 gi      rmb     1
 gptr    rmb     2
+gwhich  rmb     2               which bits say what's been found
 gmode   rmb     1
 grow    rmb     1
 gnum    rmb     1

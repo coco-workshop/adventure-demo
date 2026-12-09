@@ -53,7 +53,7 @@ st_go   orcc    #$50            no interrupts: we own the machine
         clr     potions
         ldx     #gear
 st_gear clr     ,x+             just a knife
-        cmpx    #gear+NGEAR
+        cmpx    #gear+NGEAR+8   (and secr)
         blo     st_gear
         lda     #I_KNIFE
         sta     gear+4
@@ -76,6 +76,7 @@ st_sq   clr     ,x+
         std     hunted
         clr     qmark
         clr     inboat
+        clr     dang
         clr     light
         std     lastp
         lda     #1
@@ -129,6 +130,8 @@ st_blk  clr     ,x+
         std     seed
         jsr     LoadUnd         the dungeons
         jsr     LoadMap
+        ldx     #FDECK          and roads, and so on
+        jsr     CallF
         lda     #$27            (FOGS: see disk.asm) no land's been seen
         sta     $FFA4
         ldx     #WIN
@@ -157,6 +160,7 @@ st_fog  std     ,x++
 * --- LoadDat: load DUSK.DAT into the banks from BNKB up. Its first
 *     sector says how many more there are for each. A = 0 if all's well.
 *     This is called by BASIC, before the game has touched anything.
+TMPPG   equ     $01             (a page of the screen, for now)
 LoadDat ldx     #s_dat
         jsr     FindFil
         lbne    ld_x
@@ -190,7 +194,7 @@ ld_bank ldx     #dcnt
         ldb     dbk
         abx
         lda     ,x
-        beq     ld_nb
+        lbeq    ld_nb
         sta     dleft
         clr     dpg
 ld_sec  lda     dpg             a dot now and then
@@ -202,8 +206,7 @@ ld_sec  lda     dpg             a dot now and then
 ld_go   jsr     NextSec
         lbne    ld_x
         orcc    #$50            BASIC mustn't notice
-        lda     #BNKB
-        adda    dbk
+        lda     #TMPPG
         sta     $FFA4
         lda     dpg
         adda    #$80
@@ -220,10 +223,40 @@ ld_cp   lda     ,x+
         inc     dpg
         dec     dleft
         bne     ld_sec
+        orcc    #$50            that's a bank: unpack it
+        lda     #TMPPG          (as UnLz in disk.asm)
+        sta     $FFA4
+        lda     #BNKB
+        adda    dbk
+        sta     $FFA5
+        ldu     #$8000
+        ldx     #$A000
+uz_lp   lda     ,u+
+        beq     uz_x
+        bmi     uz_cpy
+uz_lit  ldb     ,u+
+        stb     ,x+
+        deca
+        bne     uz_lit
+        bra     uz_lp
+uz_cpy  suba    #125
+        sta     dleft
+        tfr     x,d
+        subd    ,u++
+        tfr     d,y
+uz_c    lda     ,y+
+        sta     ,x+
+        dec     dleft
+        bne     uz_c
+        bra     uz_lp
+uz_x    ldd     #$3C3D
+        sta     $FFA4
+        stb     $FFA5
+        andcc   #$AF
 ld_nb   inc     dbk
         lda     dbk
         cmpa    #9
-        blo     ld_bank
+        lblo    ld_bank
         clra
 ld_x    rts
 
@@ -256,5 +289,5 @@ dcnt    fcb     0,0,0,0,0,0,0,0,0
 dbk     fcb     0
 dpg     fcb     0
 dleft   fcb     0
-fatb    equ     $5EB0           68 bytes
+fatb    equ     tunebuf         68 bytes, which nothing needs yet
 sbuf    equ     $5F00           256

@@ -32,7 +32,7 @@ DskErr  ldx     #s_nof          what went wrong
         deca
         lbeq    Msg
         ldx     #s_none
-        bra     Msg
+        jmp     Msg
 sg_no   jmp     BarOff
 
 LodGame ldx     #s_askl
@@ -80,7 +80,9 @@ lg_und  jsr     MonIniU
 lg_3
         jsr     Recalc
         jsr     NewLand
-        ldx     #s_load
+        ldx     #ELDMSG
+        jsr     CallE
+        ldx     #lmsg
 
 * Msg: message X on the status bar, until we move
 Msg     pshs    x
@@ -197,8 +199,6 @@ s_askl  fcc     "LOAD YOUR SAVED GAME? Y OR N"
 s_busy  fcc     "ONE MOMENT..."
         fcb     0
 s_saved fcc     "GAME SAVED."
-        fcb     0
-s_load  fcc     "GAME LOADED."
         fcb     0
 s_nof   fcc     "THE GAME DISK ISN'T IN THE DRIVE."
         fcb     0

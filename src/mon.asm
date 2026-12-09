@@ -103,6 +103,12 @@ Free    lda     hcol
         sta     terr2
         tst     hraw            one there already?
         bmi     fr_no
+        ldb     hraw            they keep off roads while in view
+        bitb    #$10
+        beq     fr_1
+        jsr     InWin
+        beq     fr_no
+fr_1    lda     terr2
         cmpa    #T_TOWN
         beq     fr_no
         cmpa    #T_CAVE
@@ -321,6 +327,145 @@ dm_row  ldd     ,y
         bne     dm_col
         rts
 
+* DrawRd: draw roads from the hex at hcol,hrow to those next to it, on the
+* copy of it at buffer row hy. (Not in towns, where there isn't room)
+* Roads. While the map scrolls (rqon), a road hex only notes its
+* spurs in rdq, and DrawSome draws them one at a time, as there's
+* time: otherwise they're drawn at once. A = the hex's terrain
+RdPut   anda    #15
+        cmpa    #T_TOWN
+        bhs     rp_x
+        ldb     rqn
+        lda     #6
+        mul
+        addd    #rdq
+        tfr     d,x
+        ldd     hcol
+        std     ,x
+        ldd     hy
+        std     2,x
+        lda     hpos+1
+        clrb
+        std     4,x
+        inc     rqn
+        tst     hraw            (not under a monster)
+        bmi     rp_now
+        tst     rqon
+        beq     rp_now
+        lda     rqn
+        cmpa    #RQN
+        bls     rp_x
+rp_now  ldb     hraw            (the queue's full: draw them now)
+        pshs    b
+rp_lp   bsr     RdOne
+        lda     rdn
+        cmpa    #6
+        blo     rp_lp
+        puls    b
+        stb     hraw
+rp_x    rts
+* RdSome: draw spurs from rdq while hleft lasts
+RdSome  tst     rqn             (one spur's free: there's time)
+        beq     ro_x
+        bsr     RdOne
+rs_lp   tst     rqn
+        beq     ro_x
+        bsr     RdOne
+        dec     hleft
+        bgt     rs_lp
+        rts
+* RdOne: the next spur from the end of rdq
+RdOne   ldb     rqn
+        decb
+        lda     #6
+        mul
+        addd    #rdq
+        tfr     d,x
+        pshs    x
+        ldd     ,x
+        std     rcol
+        ldd     2,x
+        std     ry
+        ldd     4,x
+        sta     rpos
+        stb     rdn
+        bsr     RdNext
+        puls    x
+        lda     rdn
+        sta     5,x
+        cmpa    #6
+        blo     ro_x
+        dec     rqn
+ro_x    rts
+* RdNext: draw the next spur from rdn on, if any. rdn goes past it
+RdNext  ldb     rdn             is there a road that way?
+        cmpb    #6
+        bhs     ro_x
+        inc     rdn
+        lslb
+        ldx     #deltae
+        lda     rcol
+        lsra
+        bcc     rr_ev
+        ldx     #deltao
+rr_ev   abx
+        ldd     ,x
+        adda    rcol
+        addb    rrow
+        jsr     HexAt
+        lda     hraw
+        bita    #$10
+        beq     RdNext
+        ldd     ry              yes
+        jsr     MapRow
+        sta     rdtop
+        ldb     rdn
+        decb
+        lda     #5
+        mul
+        addd    #rdtab
+        tfr     d,y
+        ldu     ,y
+        lda     4,y
+        sta     rdrows
+        lda     2,y
+        adda    rdtop
+        ldb     #$80            X = the middle of the row, and B goes
+        tfr     d,x             from -128 to 127, so columns wrap
+rr_row  ldb     rpos          at 256, as the screen does
+        addb    ,u+
+        eorb    #$80
+        lda     ,u+
+        sta     rdw
+        bpl     rr_1
+        lda     b,x             half a byte
+        anda    #$F0
+        ora     ,u+
+        sta     b,x
+        incb
+rr_1    lda     rdw             whole ones
+        anda    #$3F
+        beq     rr_3
+        sta     rdat
+rr_2    lda     ,u+
+        sta     b,x
+        incb
+        dec     rdat
+        bne     rr_2
+rr_3    lda     rdw             and half
+        bita    #$40
+        beq     rr_4
+        lda     b,x
+        anda    #$0F
+        ora     ,u+
+        sta     b,x
+rr_4    lda     3,y             the next row
+        clrb
+        leax    d,x
+        dec     rdrows
+        bne     rr_row
+        rts
+
 * MonPic: U = picture of monster X
 MonPic  ldb     2,x             kind * 320
         lda     #160
@@ -430,6 +575,7 @@ tm_x    ldx     2,x
         include camp.asm
         include dungeon.asm
         include wild.asm
+        include roadart.asm
         include mondat.asm
 ovlend  rmb     1               (end of what's loaded)
 mons    rmb     4*NMON
@@ -449,3 +595,17 @@ fogr1   rmb     1
 fogr2   rmb     1
 rvnew   rmb     18
 rvtmp   rmb     16
+rdtop   rmb     1               (see DrawRd)
+rcol    rmb     1
+rrow    rmb     1
+ry      rmb     2
+rpos    rmb     1
+rqon    rmb     1
+rqn     rmb     1
+rdq     rmb     6*RQN+6
+rdn     rmb     1
+rdrows  rmb     1
+rdat    rmb     2
+rdw     rmb     1
+dang    rmb     1               somewhere dangerous?
+lmsg    rmb     40              GAME LOADED... (see LdMsg)

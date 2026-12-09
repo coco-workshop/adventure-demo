@@ -6,6 +6,7 @@
         jmp     Inv             EINV
         jmp     Sell            ESELL
         jmp     NewHero         EHERO
+        jmp     LdMsg           ELDMSG
 
 ROW1    equ     12              pixel row of the first boxes
 PITCH   equ     26              rows from each to the next
@@ -407,12 +408,12 @@ pn_st   lda     dcol
         jsr     PutList
         lda     #ROW1+64        LEVEL
         ldb     #7
-        jsr     TextAt
+        jsr     ValAt
         ldb     level
-        jsr     PutB
+        jsr     PutNB
         lda     #ROW1+72        XP n/n
         ldb     #4
-        jsr     TextAt
+        jsr     ValAt
         ldd     xp
         jsr     PutNum
         lda     level
@@ -426,47 +427,46 @@ pn_st   lda     dcol
         jsr     PutCh
         puls    d
         jsr     PutNum
-pn_top  jsr     Gap
+pn_top  jsr     RAlign
         lda     #ROW1+80        HP n/n
         ldb     #4
-        jsr     TextAt
+        jsr     ValAt
         clra
         ldb     hp
         jsr     PutNum
         lda     #$2F
         jsr     PutCh
         ldb     hpmax
-        jsr     PutB
+        jsr     PutNB
         lda     #ROW1+88        MP n/n
         ldb     #4
-        jsr     TextAt
+        jsr     ValAt
         clra
         ldb     mp
         jsr     PutNum
         lda     #$2F
         jsr     PutCh
         ldb     mpmax
-        jsr     PutB
+        jsr     PutNB
         lda     #ROW1+96        GOLD
         ldb     #6
-        jsr     TextAt
+        jsr     ValAt
         ldd     gold
         jsr     PutNum
-        jsr     Gap
+        jsr     RAlign
         lda     #ROW1+104       POTIONS
         ldb     #9
-        jsr     TextAt
+        jsr     ValAt
         ldb     potions
-        clra
-        jsr     PutNum
+        jsr     PutNB
         lda     #ROW1+112       RATIONS
         ldb     #9
-        jsr     TextAt
+        jsr     ValAt
         ldb     rations
-        jsr     PutB
+        jsr     PutNB
         lda     #ROW1+120       HITS n-n
         ldb     #6
-        jsr     TextAt
+        jsr     ValAt
         lda     wmin
         adda    pbon
         bgt     pn_1
@@ -483,20 +483,66 @@ pn_1    tfr     a,b
         bgt     pn_2
         lda     #1
 pn_2    tfr     a,b
-        jsr     PutB
+        jsr     PutNB
         lda     #ROW1+128       DEFENSE, as it counts
         ldb     #9
-        jsr     TextAt
+        jsr     ValAt
         lda     mthr
         suba    #7
         bsr     PutInt
+        jsr     RAlign
         lda     #ROW1+136       ARMOR
         ldb     #7
-        jsr     TextAt
+        jsr     ValAt
         ldb     parm
-* PutB: number B, and some space. Gap: just the space
-PutB    clra
+        bsr     PutNB
+        bra     RAlign
+* PutNB: number B, then right-align it (RAlign)
+PutNB   clra
         jsr     PutNum
+* RAlign: move the number just put, from column vstart, to end at the
+* boxes (column 14). Each column is 3 bytes
+RAlign  lda     #14
+        suba    tcol
+        bls     ra_x
+        ldb     #3
+        mul
+        stb     rak
+        lda     tcol
+        ldb     #3
+        mul
+        stb     raend
+        lda     vstart
+        ldb     #3
+        mul
+        stb     rabeg
+        ldx     tbase
+        lda     #7
+        sta     cnt
+ra_row  ldb     raend
+ra_cp   decb
+        lda     b,x
+        pshs    b
+        addb    rak
+        sta     b,x
+        puls    b
+        cmpb    rabeg
+        bhi     ra_cp
+        lda     rak
+ra_cl   clr     b,x
+        incb
+        deca
+        bne     ra_cl
+        leax    STRIDE,x
+        dec     cnt
+        bne     ra_row
+        lda     #14
+        sta     tcol
+ra_x    rts
+* ValAt: TextAt, for a number to right-align
+ValAt   stb     vstart
+        jmp     TextAt
+* Gap: spaces up to the boxes
 Gap     lda     tcol            (up to the boxes)
         cmpa    #14
         bhs     gp_x
@@ -504,16 +550,17 @@ Gap     lda     tcol            (up to the boxes)
         jsr     PutCh
         bra     Gap
 gp_x    rts
-* PutInt: number A, maybe negative, and some space
+* PutInt: number A, maybe negative
 PutInt  tfr     a,b
         tsta
-        bpl     PutB
+        bpl     pi_b
         pshs    a
         lda     #$2D
         jsr     PutCh
         puls    b
         negb
-        bra     PutB
+pi_b    clra
+        jmp     PutNum
 
 * PutSgn: number A, with a + or a -
 PutSgn  pshs    a
@@ -735,6 +782,74 @@ nh_key  jsr     InvKey
         sta     mp
         rts
 
+* LdMsg: lmsg = GAME LOADED, and which version saved it
+LdMsg   lda     #BNKG           which version saved it (bank G's hbuf)
+        sta     $FFA4
+        ldd     HBUFG+$2000+252
+        pshs    d
+        lda     #OVLPG          lmsg is in the overlay: there at $8000
+        sta     $FFA4
+        ldu     #lmsg+$2000
+        ldx     #t_ldd
+        bsr     lm_cp
+        puls    d
+        cmpd    #0
+        bne     lm_v
+        ldx     #t_lold
+        bsr     lm_cp
+        bra     lm_x
+lm_v    pshs    d               major, minor and patch: 4, 6 and 6 bits
+        tfr     a,b
+        lsrb
+        lsrb
+        lsrb
+        lsrb
+        bsr     lm_n
+        ldd     ,s
+        lsra
+        rorb
+        lsra
+        rorb
+        lsra
+        rorb
+        lsra
+        rorb
+        lsra
+        rorb
+        lsra
+        rorb
+        bsr     lm_n2
+        puls    d
+        bsr     lm_n2
+        lda     #$2E
+        sta     ,u+
+lm_x    clr     ,u
+        lda     #$3C
+        sta     $FFA4
+        rts
+lm_n2   lda     #$2E            .
+        sta     ,u+
+        andb    #63
+lm_n    lda     #$2F            B, in digits
+lm_t    inca
+        subb    #10
+        bcc     lm_t
+        addb    #$3A
+        cmpa    #$30
+        beq     lm_1
+        sta     ,u+
+lm_1    stb     ,u+
+        rts
+lm_cp   lda     ,x+
+        beq     lm_r
+        sta     ,u+
+        bra     lm_cp
+lm_r    rts
+t_ldd   fcc     "GAME LOADED, SAVED BY "
+        fcb     0
+t_lold  fcc     "AN OLDER VERSION."
+        fcb     0
+
 * InvKey: wait for all keys up, then for one of keytab's. A = which
 InvKey  jsr     WaitV
         jsr     InvScan
@@ -899,6 +1014,10 @@ t_roll  fcb     12,19,$EE
 
 bend    rmb     1
 selling rmb     1
+vstart  rmb     1               (see RAlign)
+rak     rmb     1
+raend   rmb     1
+rabeg   rmb     1
 curc    rmb     1               column and row chosen
 curr    rmb     1
 right   rmb     1

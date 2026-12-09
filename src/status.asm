@@ -161,8 +161,7 @@ bn_hr   jsr     PutNum
         cmpa    #12
         blo     bn_ap
         ldx     #s_pm
-bn_ap   jsr     PutStr
-        rts
+bn_ap   jmp     PutStr
 PutWlth
         lda     #30             HP n/n
         sta     tcol
@@ -181,8 +180,7 @@ PutWlth
         ldx     #s_gold
         jsr     PutStr
         ldd     gold
-        jsr     PutNum
-        rts
+        jmp     PutNum
 
 * PutStr: the string at X, ending in 0, at text column tcol
 PutStr  lda     ,x+
@@ -306,6 +304,11 @@ PassTime lda    under           in dungeons, an hour every 4 steps
 pt_up   lda     terr
         ldx     #passtab
         lda     a,x
+        ldb     hraw            a road's quick
+        bitb    #$10
+        beq     pt_nr
+        lda     #1
+pt_nr   tsta
         bne     pt_ln
         lda     #2              (by boat)
 pt_ln   bsr     AddHrs

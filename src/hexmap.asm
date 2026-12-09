@@ -67,6 +67,7 @@ BMERCH  equ     $600F
 BNKE    equ     BNKB+3          and into bank E: see banke.asm
 EINV    equ     $6000
 ESELL   equ     $6003
+ELDMSG  equ     $6009
 EHERO   equ     $6006
 BNKF    equ     BNKB+4          and into bank F: see bankf.asm
 FCHEST  equ     $6000
@@ -80,6 +81,7 @@ FSTEP   equ     $6015
 FLOOK   equ     $6018
 FTUNE   equ     $601B
 FLIGHT  equ     $601E
+FDECK   equ     $6021
 BNKG    equ     BNKB+7          and into bank G: see bankg.asm
 GHELP   equ     $6000
 GCAST   equ     $6003
@@ -94,6 +96,7 @@ GSAIL   equ     $601B
 GTALE   equ     $601E
 GFINAL  equ     $6021
 GLANDS  equ     $6024
+GDIG    equ     $6027
 FARE    equ     50              to sail to another land
 OTHERS  equ     $7D00           monsters on the map we're not on
 UNDPG   equ     BNKB+5          2 pages: the dungeons' map
@@ -104,6 +107,7 @@ RINGS   equ     24              shift: the seams are at hex rows 40 and
 WIN     equ     $8000           16K window on screen memory
 FRAMES  equ     12              video frames a move takes (even)
 HEXES   equ     3               hexes drawn in each of them, or in one
+RQN     equ     16              road hexes waiting for their spurs
 HEXES2  equ     5               when nothing scrolls (a move exposes 28
 *                               at most, or 55 counting those drawn
 *                               twice at a seam)
@@ -217,6 +221,8 @@ mn_idle jsr     Rand            (so that luck depends on your timing)
         blo     mn_wait
         jsr     BarOn
 mn_wait jsr     WaitV
+        lda     #HEXES          any roads still to finish
+        jsr     DrawN
         jmp     main
 mn_key  tst     idle            first press: give a second arrow key
         beq     mn_go           two frames to arrive
@@ -346,7 +352,7 @@ mv_dr2  dec     step
         bne     mv_lp
         jsr     DrawRest        (normally all done by now)
         jsr     MonTurn
-        clra
+mv_end  clra
         rts
 * coarse, with one frame to go: we have arrived, so the monsters can
 * have the rest of this frame as well as all of the last
@@ -518,8 +524,14 @@ oa_1    lsra
 OvHex   pshs    d
         jsr     HexAt
         ldx     #minis
+        cmpa    #T_TOWN
         lda     a,x
-        anda    ovmask
+        bhs     oh_1            (not towns and so on)
+        ldb     hraw            a road?
+        bitb    #$10
+        beq     oh_1
+        lda     #ROADC
+oh_1    anda    ovmask
         sta     mcol2
         ldd     ,s
         bsr     OvAddr
@@ -587,7 +599,7 @@ ha_1    anda    #$1F
         lda     ,x
         stb     $FFA3
         sta     hraw
-        anda    #$7F
+        anda    #$0F
         rts
 
 * MFlag: switch the monster flag of hcol,hrow
@@ -763,7 +775,8 @@ Show    jsr     WaitV
 *       DrawBeg   just work out what's needed...
 *       DrawSome  ...then draw the next HEXES of them,
 *       DrawRest  or all that are left
-DrawNew bsr     DrawBeg
+DrawNew clr     rqn             (anything waiting there is old)
+        bsr     DrawBeg
 DrawRest tst    dact
         beq     dr_x
         bsr     DrawSome
@@ -819,6 +832,9 @@ dn_2    stb     wr1
 
 DrawSome lda    #HEXES
 DrawN   sta     hleft
+        jsr     RdSome          spurs of roads first
+        tst     hleft
+        ble     ds_x
 ds_lp   tst     dact
         beq     ds_x
         lda     hcol
@@ -859,12 +875,14 @@ ds_drw  lda     hcol            a hex with a monster counts as three,
         blo     ds_x2
         suba    #2
         sta     hleft
-ds_go   jsr     DrawHex
+ds_go   inc     rqon
+        jsr     DrawHex
+        clr     rqon
         inc     hcol
         lda     hleft           (it may have been drawn twice)
         suba    hdone
         sta     hleft
-        bgt     ds_lp
+        lbgt    ds_lp
 ds_x2   rts
 
 * Div: B = D / divs (quotient under 256). divs16 = 16 * divs
@@ -960,6 +978,11 @@ dh_lp   ldd     tmp
         tfr     d,y
         jsr     Strip3          right point
         lda     hraw
+        bita    #$10
+        beq     dh_mon
+        jsr     RdPut           a road
+        lda     hraw
+dh_mon  tsta
         bpl     dh_x
         jmp     DrawMon         and any monster
 dh_x    rts
@@ -1398,6 +1421,7 @@ trs     rmb     2
 under   rmb     1               in a dungeon?
 mp      rmb     1               magic
 gear    rmb     NGEAR           things worn, then those in the pack
+secr    rmb     8               things hidden that have been found
 statend rmb     1
 estat   rmb     6               stats, with what's worn
 smod    rmb     6               what each is worth

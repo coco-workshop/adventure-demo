@@ -212,7 +212,7 @@ rs_lp   lda     grow
         ldd     ,y
         jsr     HexAt
         lda     hraw
-        anda    #$80
+        anda    #$F0
         ora     #T_GRASS
         jsr     SetHex
 rs_nx   leay    3,y

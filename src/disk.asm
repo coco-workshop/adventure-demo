@@ -267,7 +267,7 @@ cg_lp   cmpu    #$E000          (a window on it, 8K at a time)
         inca
         sta     $FFA7
 cg_1    lda     ,u+
-        beq     gs_x
+        beq     cg_x
         lda     #SCRAT
         sta     $FFA5
         ldx     #$A000
@@ -289,6 +289,8 @@ cg_cp   lda     ,u+
         bra     cg_rec
 cg_end  puls    u
         bra     cg_lp
+cg_x    ldx     #FDECK          and roads, and so on
+        jmp     CallF
 
 * UnLz: unpack U to X (see tools/lz.py)
 UnLz    lda     ,u+
@@ -365,7 +367,7 @@ rl_lp   ldd     lsec
 rl_x    rts
 
 * Gather: what's saved, into sbuf
-Gather  bsr     Blank
+Gather  jsr     Blank
         ldu     #sbuf
         ldd     #$4858
         std     ,u++
@@ -375,12 +377,14 @@ Gather  bsr     Blank
         std     ,u++
         ldd     pcol
         std     ,u++
+        ldd     #VERID          (which version saved it: from 0.21.0)
+        std     sbuf+252
         ldx     #day
 ga_st   lda     ,x+
         sta     ,u+
         cmpx    #day+STATS
         blo     ga_st
-        bsr     Sum
+        jsr     Sum
         std     sbuf+254
         rts
 
@@ -392,7 +396,7 @@ ga_clr  clr     ,x+
         rts
 
 * GathMon: the monsters, into sbuf
-GathMon bsr     Blank
+GathMon jsr     Blank
         ldu     #sbuf
         lda     #OVLPG
         sta     $FFA4
@@ -446,7 +450,7 @@ ck_old  inc     oldsv
         cmpx    #OLDID
         bne     ck_no
 ck_sum
-        bsr     Sum
+        jsr     Sum
         cmpd    sbuf+254
         bne     ck_no
         andcc   #$FE

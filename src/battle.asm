@@ -73,7 +73,12 @@ bt_face jsr     PutStr
 * damage and experience, and 3% more chance to hit. Those that guard dungeons
 * grow half as fast, but hit 15% more. The dragon only grows if you're past
 * level 10, and the last two don't
-Harder  clr     mgrow
+Harder  ldd     pcol
+        jsr     HexAt
+        lda     hraw
+        anda    #$40
+        sta     dngr
+        clr     mgrow
         lda     #LASTSK
         sta     macc
         ldb     mkind
@@ -96,8 +101,11 @@ Harder  clr     mgrow
         lsra
         sta     macc
         rts
-hd_0    cmpb    #K_SDRAG
+hd_0    cmpb    #K_SEA
+        bhs     hd_n
+        cmpb    #K_SDRAG
         bhs     hd_x
+hd_n
         lda     level
         cmpb    #DRAGON
         bne     hd_1
@@ -111,7 +119,10 @@ hd_2    cmpa    #GROWMX
 hd_3    cmpa    #GROWMN
         bhs     hd_4
         lda     #GROWMN
-hd_4    sta     mgrow
+hd_4    tst     dngr            (more so in dangerous places)
+        beq     hd_6
+        adda    #4
+hd_6    sta     mgrow
         tfr     a,b             poison, and trolls' healing
         lsrb
         lsrb
@@ -157,7 +168,12 @@ od_1    std     wclr
         jsr     Fill
         ldd     pcol            ground
         jsr     HexAt
-        ldx     #mground
+        ldb     mkind           (what's from the sea is in it)
+        subb    #K_SEA
+        cmpb    #3
+        bhs     od_2
+        clra
+od_2    ldx     #mground
         lda     a,x
         sta     wclr
         sta     wclr+1
@@ -629,7 +645,10 @@ Loot    lda     mkind
         beq     lo_1
         bhi     lo_x
         lda     #5
-        jsr     Rnd
+        ldb     dngr
+        beq     lo_0
+        lda     #2              (1 in 2, in a dangerous place)
+lo_0    jsr     Rnd
         tsta
         bne     lo_x
 lo_1    jsr     Rand
