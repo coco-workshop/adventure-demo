@@ -13,6 +13,8 @@
         jmp     GLoad           GLOAD
         jmp     GLoad2          GLOAD2
         jmp     GSail           GSAIL
+        jmp     Tale            GTALE
+        jmp     Final           GFINAL
 
 * --- Help: three pages of it
 Help    jsr     TnPage
@@ -42,6 +44,8 @@ hl_x    rts
         include magic.asm
         include finds.asm
         include disk.asm
+        include story.asm
+        include storyg.asm
 t_hlp1  fcb     4,19,$EE
         fcc     "HELP: YOUR KEYS"
         fcb     0,18,1,$77

@@ -225,6 +225,7 @@ traps
         fcb     101,104
 NQ      equ     8
 SQ0     equ     0               which is the first of this land's
+QXP     equ     15              experience for one
 * side quests: town that gives it; 0 kill, 1 fetch or 2 deliver; what (a
 * kind, chest or town); how many; gold; thing (or 0); title, what to do,
 * offer, thanks
@@ -351,6 +352,21 @@ sqo7    fcb     171+0,1,$77
 sqd7    fcb     171+0,1,$77
         fcc     "THE ROADS ARE SAFE! 120 GOLD, AS I PROMISED."
         fcb     0,255
+* chests with the stones
+bosses
+        fcb     20
+        fdb     stn0
+        fcb     43
+        fdb     stn1
+        fcb     51
+        fdb     stn2
+        fcb     0
+stn0    fcc     "SANDSTONE!"
+        fcb     0
+stn1    fcc     "ICESTONE!"
+        fcb     0
+stn2    fcc     "FIRESTONE!"
+        fcb     0
 chstart
         fcb     $FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$FF,$00,$00
         fcb     $FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$F0,$00,$00

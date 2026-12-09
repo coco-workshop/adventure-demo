@@ -3,7 +3,9 @@
 * got away, 1 if we won, 2 if we lost
 ********************************************************************
 DRAGON  equ     7
-DRAGSK  equ     5               it's this much better at hitting you
+DRAGSK  equ     6               it's this much better at hitting you
+GUARDSK equ     3               those that guard dungeons (and it) are, too
+LASTSK  equ     13              and the last two
 
 Battle  ldb     mkind           its numbers
         lda     #7
@@ -53,7 +55,7 @@ bt_mon  lda     #LINES          (a row more, for when it shakes)
         ldx     #f_face
         lda     mkind
         cmpa    #DRAGON
-        bne     bt_face
+        blo     bt_face
         ldx     #f_facd
 bt_face jsr     PutStr
         jsr     MName
@@ -65,30 +67,46 @@ bt_face jsr     PutStr
 
         jmp     ft_key
 
-* Harder: monsters grow with you, from level 3 to 14. Each level's worth a
-* quarter more health, damage and experience, and every third, 5% more
-* chance to hit. Those that guard dungeons grow half as fast; the dragon,
-* only if you're past level 10
-Harder  lda     level
+* Harder: monsters grow with you, but only so far in each land: see GROWTH
+* in genmon.py. Each level past the second is worth a quarter more health,
+* damage and experience, and 3% more chance to hit. Those that guard dungeons
+* grow half as fast, but hit 15% more. The dragon only grows if you're past
+* level 10, and the last two don't
+Harder  clr     mgrow
+        lda     #LASTSK
+        sta     macc
         ldb     mkind
+        cmpb    #K_SDRAG
+        bhs     hd_x
+        lda     level
         cmpb    #DRAGON
         bne     hd_1
-        suba    #10
-        bra     hd_2
+        suba    #8
 hd_1    suba    #2
-hd_2    bcc     hd_3
+        bcc     hd_2
         clra
-hd_3    cmpa    #12
-        bls     hd_4
-        lda     #12
-hd_4    cmpb    #DRAGON
-        blo     hd_5
-        lsra
-hd_5    sta     mgrow
-        ldb     #86             a third
+hd_2    cmpa    #GROWMX
+        bls     hd_3
+        lda     #GROWMX
+hd_3    cmpa    #GROWMN
+        bhs     hd_4
+        lda     #GROWMN
+hd_4    sta     mgrow
+        tfr     a,b             poison, and trolls' healing
+        lsrb
+        lsrb
+        incb
+        stb     mven
+        ldb     #160
         mul
         sta     macc
-        ldx     #mrow+2
+        ldb     mkind
+        cmpb    #DRAGON
+        blo     hd_5
+        lsr     mgrow
+        adda    #GUARDSK
+        sta     macc
+hd_5    ldx     #mrow+2
         bsr     Grow
         ldx     #mrow+3
         bsr     Grow
@@ -105,7 +123,7 @@ Grow    lda     mgrow
         beq     gw_1
         ldb     #250
 gw_1    stb     ,x
-        rts
+hd_x    rts
 
 * Outdoor: sky, ground and you
 Outdoor ldd     #$3333
@@ -264,9 +282,12 @@ ft_mon  clr     mdmg            it
         cmpb    #3
         bne     ft_mn1
         lda     mhp
+        adda    mven
+        bcs     ft_mn0
         cmpa    2,y
-        bhs     ft_mn1
-        inc     mhp
+        bls     ft_mnh
+ft_mn0  lda     2,y
+ft_mnh  sta     mhp
 ft_mn1  ldx     #f_ice          frozen?
         stx     mverb
         lda     frozen
@@ -302,10 +323,11 @@ ft_m3   jsr     Special
 ft_m2   sta     hp
 ft_say  lda     poison          poisoned?
         beq     ft_say2
-        lda     hp
-        cmpa    #2
-        blo     ft_say2
-        dec     hp
+        lda     hp              (never your last)
+        suba    mven
+        bhi     ft_psn
+        lda     #1
+ft_psn  sta     hp
 ft_say2 jsr     Turn            say what happened
         jmp     ft_key
 

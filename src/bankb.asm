@@ -38,6 +38,7 @@ supper  rmb     1
 frozen  rmb     1
 mrow    rmb     7               what it's like (see mtab)
 mgrow   rmb     1
+mven    rmb     1
 macc    rmb     1
 poison  rmb     1
 spell   rmb     1

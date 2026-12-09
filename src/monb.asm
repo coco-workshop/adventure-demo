@@ -16,31 +16,38 @@ mtab
         fdb     mname6
         fcb     28,9,30,15,16
         fdb     mname7
-        fcb     120,22,200,63,100
+        fcb     170,31,200,63,100
         fdb     mname8
-        fcb     45,10,60,31,40
+        fcb     50,12,60,31,40
         fdb     mname9
-        fcb     40,9,50,31,35
+        fcb     48,12,50,31,35
         fdb     mname10
-        fcb     38,8,40,31,30
+        fcb     44,11,40,31,30
         fdb     mname11
-        fcb     32,8,50,31,25
+        fcb     38,12,50,31,25
         fdb     mname12
-        fcb     70,14,100,63,70
+        fcb     105,21,100,63,70
         fdb     mname13
-        fcb     50,12,70,31,50
+        fcb     85,20,70,31,50
         fdb     mname14
-        fcb     55,12,80,31,55
+        fcb     95,20,80,31,55
         fdb     mname15
-        fcb     75,14,90,63,75
+        fcb     95,19,90,63,75
         fdb     mname16
-        fcb     85,15,120,63,90
+        fcb     90,14,120,63,80
         fdb     mname17
-        fcb     80,15,120,63,90
+        fcb     84,19,120,63,80
         fdb     mname18
-        fcb     100,17,180,63,120
+        fcb     90,20,180,63,90
+        fdb     mname19
+        fcb     220,52,0,0,200
+        fdb     mname20
+        fcb     250,58,200,63,250
+GROWMN  equ     0
+GROWMX  equ     8
+K_SDRAG equ     19
 * what each looks like
-mart    fcb     0,1,2,3,4,5,6,7,6,2,4,1,2,4,3,3,6,4,2
+mart    fcb     0,1,2,3,4,5,6,7,6,2,4,1,2,4,3,3,6,4,2,9,8
 mname0  fcc     "WOLF"
         fcb     0,0,0,0,0,0,0
 mname1  fcc     "GOBLIN"
@@ -78,6 +85,10 @@ mname16 fcc     "FROST KING"
 mname17 fcc     "SALAMANDER KING"
         fcb     0
 mname18 fcc     "FIRE LORD"
+        fcb     0
+mname19 fcc     "SHADOW DRAGON"
+        fcb     0
+mname20 fcc     "SHADOW KING"
         fcb     0
 merart
         fcb     $FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$F0,$00,$00,$FF,$00,$00,$00

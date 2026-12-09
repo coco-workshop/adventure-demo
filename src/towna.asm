@@ -3,7 +3,7 @@ CAVEC   equ     72
 CAVER   equ     26
 PORTC   equ     76
 PORTR   equ     80
-qtab    fdb     qt0,qt1,qt2,qt3,qt4
+qtab    fdb     qt0,qt1,qt2,qt3,qt4,qt5,qt6,qt7,qt8
 qt0     fcc     "TALK TO THE FOLK OF MILLBROOK."
         fcb     0
 qt1     fcc     "FIND THE WARDEN OF GREYWATER."
@@ -12,7 +12,15 @@ qt2     fcc     "FIND THE CAVE, AND SLAY THE DRAGON."
         fcb     0
 qt3     fcc     "TAKE THE SUNSTONE TO MILLBROOK."
         fcb     0
-qt4     fcc     "YOU SAVED THE ISLAND!"
+qt4     fcc     "TALK TO THE ELDER OF MILLBROOK."
+        fcb     0
+qt5     fcc     "BRING THE OTHER THREE STONES TO MILLBROOK."
+        fcb     0
+qt6     fcc     "FIND THE STAIR IN THE DRAGON'S LAIR."
+        fcb     0
+qt7     fcc     "GO HOME TO MILLBROOK."
+        fcb     0
+qt8     fcc     "YOU SAVED THE FOUR LANDS!"
         fcb     0
 * colours that change: see ANIM in gentown.py
 anims

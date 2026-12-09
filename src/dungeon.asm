@@ -105,6 +105,18 @@ GoLook  ldx     #s_nosr
         bra     gs_go
 GoStep  tst     under
         lbeq    OutStep
+        ldd     pcol            the stair to the Shadow King?
+        jsr     HexAt
+        cmpa    #T_SHRINE
+        bne     gs_st
+        jsr     BarOff
+        ldx     #GFINAL
+        jsr     CallG
+        lda     fres
+        cmpa    #2
+        lbeq    GoHome
+        jmp     Redraw
+gs_st
         ldx     #FSTEP
 gs_go   jsr     CallF
         tsta                    anything?

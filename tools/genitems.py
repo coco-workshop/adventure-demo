@@ -312,7 +312,8 @@ def main():
     # what each monster may have on it (four guesses; 0 is nothing), in the order in genmon.py
     dr={'WOLF':['']*4,'GOBLIN':['KNIFE','LEATHER CAP','LEATHER GLOVES','WOODEN SHIELD'],'SKELETON':['SWORD','STEEL HELM','SILVER AMULET','RING OF WITS'],'TROLL':['BATTLE AXE','CHAIN MAIL','GAUNTLETS','HEART AMULET'],
         'SPIDER':['WOOL CLOAK','LEATHER BOOTS','',''],'BANDIT':['LEATHER ARMOR','CHARM PENDANT','SWIFT BOOTS','RING OF GRACE'],'OGRE':['PLATE ARMOR','STEEL SHIELD','RING OF MIGHT','RING OF LIFE'],'DRAGON':['FLAME SWORD']*4}
-    import genmon
+    import genmon,lands
+    if lands.LAND: dr.update({'GOBLIN':['SWORD','STEEL HELM','WOOL CLOAK',''],'SKELETON':['BATTLE AXE','SILVER AMULET','RING OF WITS','RING OF GRACE'],'SPIDER':['SWIFT BOOTS','GAUNTLETS','',''],'BANDIT':['CHAIN MAIL','RING OF GRACE','HEART AMULET','ELVEN CLOAK']})
     o+='drops\n'
     for k in genmon.NAMES: o+='        fcb     '+','.join(str(n.get(x,0)) for x in dr[k])+'\n'
     open(SRC+'shops.asm','w').write(o)

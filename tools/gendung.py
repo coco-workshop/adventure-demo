@@ -124,7 +124,7 @@ def main():
     o+='NDOOR   equ     %d\nsdoors\n'%len(doors)+''.join('        fcb     %d,%d\n'%d for d in doors)+'* what\'s behind them, and which\nNHID    equ     %d\nhid\n'%len(HID)+''.join('        fcb     %d,%d,%d\n'%d for d in HID)+'NTRAP   equ     %d\ntraps\n'%len(traps)+''.join('        fcb     %d,%d\n'%d for d in traps)
     assert len(ch)<=64 and len(doors)<=16 and len(traps)<=48
     QQ=[quests(L) for L in range(len(lands.MAPS))]; at=sum(len(q) for q in QQ[:lands.LAND]); assert [len(q) for q in QQ]==[8,4,4,4]
-    o+='NQ      equ     %d\nSQ0     equ     %d               which is the first of this land\'s\n'%(len(QQ[lands.LAND]),at)
+    o+='NQ      equ     %d\nSQ0     equ     %d               which is the first of this land\'s\nQXP     equ     %d              experience for one\n'%(len(QQ[lands.LAND]),at,(15,40,60,80)[lands.LAND])
     o+='* side quests: town that gives it; 0 kill, 1 fetch or 2 deliver; what (a\n* kind, chest or town); how many; gold; thing (or 0); title, what to do,\n* offer, thanks\nqsts\n'
     def lst(n,ls):
         o=n.ljust(8)
@@ -136,6 +136,7 @@ def main():
         for i,q in enumerate(QQ[L]): assert len(q[6])<=19 and len(q[7])<=28,q; o+=fc('sqt%d'%i,q[6])+(fc('sqw%d'%i,q[7]) if q[7] else 'sqw%d\n        fcb     0\n'%i)+lst('sqo%d'%i,q[8])+lst('sqd%d'%i,q[9])
         return o
     o+=gentown.padded(text)
+    import genstory; o+='* chests with the stones\nbosses\n'+''.join('        fcb     %d\n        fdb     stn%d\n'%(chest(d),i) for i,(_,_,d,_) in enumerate(genstory.STONES))+'        fcb     0\n'+''.join(fc('stn%d'%i,x[1]+'!') for i,x in enumerate(genstory.STONES))
     # the chest, drawn like a monster
     art=["................"]*7+["...kkkkkkkkkk...","..kbbbbbbbbbbk..",".kbbbbbbbbbbbbk.",".kyyyyyyyyyyyyk.",".kkkkkkkkkkkkkk.",".kykykykykykyyk.",".kbbbbbkkbbbbbk.",".kbbbbbyybbbbbk.",".kbbbbbyybbbbbk.",".kbbbbbbbbbbbbk.",".kyyyyyyyyyyyyk.",".kbbbbbbbbbbbbk.",".kkkkkkkkkkkkkk."]
     o+='chstart\n'+fcb(genmon.strips(genmon.pixels(art)))

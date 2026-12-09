@@ -284,7 +284,7 @@ s_strv  fcc     "STARVING"
         fcb     0
 * experience needed for level 2, 3...
 xptab   fdb     10,25,45,75,115,165,225,300,400
-        fdb     500,620,760,920,1100,1300,1520,1760,2020,2300
+        fdb     510,640,800,1000,1250,1550,1850,2250,2700,3300
 s_day   fcc     "DAY "
         fcb     0
 s_am    fcc     "AM"

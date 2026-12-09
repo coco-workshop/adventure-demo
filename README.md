@@ -19,7 +19,7 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 ## What it is
 
 - **Graphics:** 320×200, 16 colours. The hardware does the scrolling, so walking uses about half the CPU with music playing.
-- **The quest:** talk to the folk of Millbrook, where you start, to learn where to go first. The inventory screen reminds you. It ends when the Sunstone is home, but you can play on.
+- **The quest:** talk to the folk of Millbrook, where you start, to learn where to go first. The inventory screen reminds you. When the Sunstone is home, talk to the elder again: there are three more stones to find, one in each of the other lands, and then whoever sent the dragon.
 - **The island:** 128×128 hexes, sea included, of sand, grass, forest, hills, mountains and water. Water can't be crossed. Mountains take 5 hours, hills 3, sand and forest 2, grass and towns 1. In the mountains, 1 time in 4 you slip and lose a point of health.
 - **Fog of war:** the zoomed-out map shows only what you have seen.
 - **Towns:** twenty: villages, harbours and hill forts. Rest at the inn (restores health, with supper, and sleeps until 8 AM), shop, or hear which way another town lies. All sell potions; villages have simple gear, harbours cloaks, boots and charms, and forts the best weapons and armor.
@@ -34,11 +34,11 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
   | Bandit | sand, grass, forest | 14 | 1-5 | 12-27 | 6 |
   | Troll | hills, mountains | 20 | 1-7 | 20-35 | 10 |
   | Ogre | hills, mountains | 28 | 1-9 | 30-45 | 16 |
-  | Goblin King | goblin warren | 32 | 1-8 | 50-81 | 25 |
-  | Spider Queen | spider den | 38 | 1-8 | 40-71 | 30 |
-  | Bone King | crypt | 40 | 1-9 | 50-81 | 35 |
-  | Ogre Chief | old mine | 45 | 1-10 | 60-91 | 40 |
-  | Dragon | its lair | 120 | 1-22 | 200-263 | 100 |
+  | Goblin King | goblin warren | 38 | 1-12 | 50-81 | 25 |
+  | Spider Queen | spider den | 44 | 1-11 | 40-71 | 30 |
+  | Bone King | crypt | 48 | 1-12 | 50-81 | 35 |
+  | Ogre Chief | old mine | 50 | 1-12 | 60-91 | 40 |
+  | Dragon | its lair | 170 | 1-31 | 200-263 | 100 |
 
 - **Another land:** ships sail from any harbour to the Burning Sands, or any other land, for 50 gold. It's as big as the island, with twelve towns and three dungeons (a pyramid, a buried tomb and lost ruins). Some monsters look different there: jackals, gnolls, scorpions, mummies, djinn and sand giants fight like wolves, goblins, spiders, skeletons, trolls and ogres. The dungeons' guards are the Pharaoh, the Scorpion King and the Djinn Lord.
 - **And two more:** the Frozen North (white wolves, yetis and frost giants; an ice cavern and Frosthold) and the Ashlands (hellhounds, flame spirits and salamanders; lava tubes and the Fire Temple), where not even a boat can cross the lava.
@@ -67,15 +67,16 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
   | DEX | 5% more chance to hit, dodge and run away |
   | INT | 5% more chance of a critical hit, for double damage (5% to begin with) |
   | CON | 3 health |
-  | WIS | 2 more health from a potion (10 to begin with), better hunting and safer camping |
+  | WIS | 2 more health from a potion (10, and 1 a level, to begin with), better hunting and safer camping |
   | CHA | 5% off in shops |
 
 - **Gear:** ten slots (a ring on each hand, gloves, helmet, left weapon, right weapon or shield, armor, boots, necklace and cloak) and a pack of fifteen. 44 things to find or buy, listed in [tools/genitems.py](tools/genitems.py). Each point of defense makes monsters 5% less likely to hit, and each of armor takes 1 off a hit. A weapon in the right hand adds half its least damage. Shops buy things at half price.
 - **Food:** carry up to 20 rations, sold everywhere. Eat at least once a day: after 24 hours you're hungry, and camping does you no good; after 48 you're starving, and each step costs a point of health, though never your last. A meal also restores 2 health.
 - **Hunting and foraging:** takes 4 hours, once in each place. Forest is easiest, then grass, sand and hills, with mountains hardest, and WIS helps. Done well, it's two rations. 1 time in 8, something hunts you instead.
 - **Camping:** 8 hours' sleep, anywhere but a town or a way into a dungeon. With a ration for supper, it restores half your health; without, a quarter. There's a 25% chance of being attacked in the night, or 40% in forest, hills and mountains, less 5% for each point of WIS bonus.
-- **Battles:** with no bonuses you hit 75% of the time and monsters 65%, though never less than 20%. Running away works 60% of the time, but never from the dragon, which is also better at hitting. 1 time in 3, when they hit, spiders poison you (1 health a turn for the rest of the battle), bandits steal 8 gold, ogres hit twice as hard, and the dragon breathes fire, which armor can't stop. Trolls heal 1 health a turn. 1 monster in 5 may have treasure, except wolves. If you lose, you wake in Millbrook (or the port you came to) next morning with half your gold.
-- **Levels:** twenty. You need 10, 25, 45, 75, 115, 165, 225, 300 and 400 experience for levels 2 to 10, then 500, 620, 760, 920, 1100, 1300, 1520, 1760, 2020 and 2300. Each adds 4 health, or 2 after the tenth. Even levels let you raise a stat by 1, and odd ones add 1 to your damage. Monsters grow with you, too: from level 3 to 14, each level gives them a quarter more of the health, damage and experience listed above, and every third, 5% more chance to hit. Those that guard dungeons grow half as fast, and the dragon only once you pass level 10.
+- **Battles:** with no bonuses you hit 75% of the time and monsters 65%, though never less than 20%. Running away works 60% of the time, but never from the dragon, which is also better at hitting. 1 time in 3, when they hit, spiders poison you (1 to 5 health a turn for the rest of the battle), bandits steal 8 gold, ogres hit twice as hard, and the dragon breathes fire, which armor can't stop. Trolls heal 1 to 5 health a turn. 1 monster in 5 may have treasure, except wolves. If you lose, you wake in Millbrook (or the port you came to) next morning with half your gold.
+- **Levels:** twenty. You need 10, 25, 45, 75, 115, 165, 225, 300 and 400 experience for levels 2 to 10, then 510, 640, 800, 1000, 1250, 1550, 1850, 2250, 2700 and 3300. Each adds 4 health, or 2 after the tenth. Even levels let you raise a stat by 1, and odd ones add 1 to your damage.
+- **How monsters grow:** with each level you gain after the second, they get a quarter more of the health, damage and experience listed above, and 3% more chance to hit. But each land has its limits: from 0 to 8 times on the Green Isle, 8 to 11 in the Burning Sands, 11 to 14 in the Frozen North and 14 to 17 in the Ashlands. Those that guard dungeons grow half as much.
 - **Sound:** two-voice music (one tune outdoors, and others for towns, dungeons, camping and battles) and eight effects, played through the DAC from the GIME's timer interrupt.
 - **Saved games:** one, in `HEXMAP.SAV` on the game disk. Your position, stats and belongings are saved, the monsters, and what you have explored.
 
@@ -168,6 +169,7 @@ python3 test/walk.py                  # random walks, checking the screens
 | towns | [tools/gentown.py](tools/gentown.py) (pictures and names); prices, the quest and text: [src/town.asm](src/town.asm) |
 | things to own, shops and treasure | [tools/genitems.py](tools/genitems.py) |
 | dungeons and side quests | [tools/gendung.py](tools/gendung.py); traps and searching: [src/bankf.asm](src/bankf.asm) |
+| the story of the four stones | [tools/genstory.py](tools/genstory.py) and [src/story.asm](src/story.asm) |
 | spells | [src/magic.asm](src/magic.asm) |
 | what stats do | [src/hero.asm](src/hero.asm) |
 | levels | `xptab` in [src/status.asm](src/status.asm), and [src/battle.asm](src/battle.asm) |

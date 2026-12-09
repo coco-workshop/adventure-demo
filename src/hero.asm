@@ -129,9 +129,10 @@ rc_2    sta     mthr
         bpl     rc_3
         clra
 rc_3    sta     pcrit
-        lda     smod+4          WIS: what a potion does
+        lda     smod+4          WIS, and your level: what a potion does
         lsla
         adda    #10
+        adda    level
         sta     pheal
         rts
 

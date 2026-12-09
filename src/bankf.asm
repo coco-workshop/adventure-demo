@@ -151,7 +151,22 @@ ch_rl   lda     1,x
 ch_rn   leax    QLEN,x
         cmpx    #qsts+NQ*QLEN
         blo     ch_rl
-ch_go   lda     #FXCHIM
+ch_go   ldx     #bosses         one of the four stones?
+ch_st   lda     ,x
+        beq     ch_end
+        cmpa    ci
+        beq     ch_is
+        leax    3,x
+        bra     ch_st
+ch_is   pshs    x
+        lda     #172
+        jsr     Yellow
+        ldx     #t_ston
+        jsr     PutStr
+        puls    x
+        ldx     1,x
+        jsr     PutStr
+ch_end  lda     #FXCHIM
         jsr     Sfx
         jsr     TnShow
         jmp     SpcKey
@@ -175,9 +190,22 @@ sy_lp   lda     si
         bita    ,x
         beq     sy_1
         ldb     #T_FLOOR
-sy_1    lda     si              (in a secret room?)
-        suba    #NCHEST-NDOOR
+        lda     si              (the dragon's: a stair now?)
+        bne     sy_1
+        lda     quest
+        cmpa    #6
+        bne     sy_1
+        ldb     #T_SHRINE
+sy_1    lda     si              in a secret room? (32 to 38 and 55 on:
+        cmpa    #39             see order in gendung.py)
+        blo     sy_old
+        suba    #55-7
+        cmpa    #7
         blo     sy_0
+        bra     sy_sec
+sy_old  suba    #32
+        blo     sy_0
+sy_sec
         pshs    b
         bsr     IsOpen
         puls    b
@@ -507,7 +535,7 @@ ta_gold ldx     ,s
         jsr     Cap
         std     gold
         ldd     xp
-        addd    #15
+        addd    #QXP
         jsr     XCap
         std     xp
         lda     #FXCHIM
@@ -716,7 +744,11 @@ tu_cp   lda     ,x+
         puls    cc
         rts
 
-* Line: text at row A, column 1, in white
+* Line: text at row A, column 1, in white. Yellow: or yellow
+Yellow  bsr     Line
+        lda     #$EE
+        sta     tclr
+        rts
 Line    jsr     TextY
         lda     #1
         sta     tcol
@@ -765,6 +797,8 @@ t_on    fcc     "YOU PUT IT ON."
 t_pack  fcc     "IT'S IN YOUR PACK."
         fcb     0
 t_full  fcc     "YOUR PACK'S FULL. YOU LEAVE IT THERE."
+        fcb     0
+t_ston  fcc     "AND SOMETHING THAT GLOWS! IT'S THE "
         fcb     0
 t_and   fcc     "AND, BESIDE IT, "
         fcb     0

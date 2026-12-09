@@ -170,5 +170,5 @@ q_key   fcb     MSGY+0,1,$77
         fcc     "DRAGON'S CAVE ON YOUR MAP."
         fcb     0,255
 q_hail  fcb     MSGY+0,1,$77
-        fcc     "ALL HAIL THE DRAGON SLAYER!"
+        fcc     "ALL HAIL THE HERO OF THE FOUR LANDS!"
         fcb     0,255

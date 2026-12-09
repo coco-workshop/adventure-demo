@@ -91,6 +91,8 @@ GSAVE   equ     $6012
 GLOAD   equ     $6015
 GLOAD2  equ     $6018
 GSAIL   equ     $601B
+GTALE   equ     $601E
+GFINAL  equ     $6021
 FARE    equ     50              to sail to another land
 OTHERS  equ     $7D00           monsters on the map we're not on
 UNDPG   equ     BNKB+5          2 pages: the dungeons' map

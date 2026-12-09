@@ -58,9 +58,15 @@ tn_agn  jsr     TownFind
         cmpx    #towntab        home, with the Sunstone?
         bne     tn_in
         lda     quest
+        cmpa    #7              or victory?
+        beq     tn_tale
         cmpa    #3
         bne     tn_in
         jsr     Ending
+        bra     tn_in
+tn_tale ldx     #GTALE
+        jsr     CallG
+        jmp     tn_agn
 tn_in   ldx     #t_wel          WELCOME TO ...
         jsr     PutList
         jsr     TownFind
@@ -341,10 +347,16 @@ tk_old  ldx     #t_talk
         ldx     4,x
         jsr     PutStr
         jmp     tn_key
-tk_home ldx     #q_hail
-        lda     quest
+tk_home lda     quest
         cmpa    #4
-        beq     tk_say
+        blo     tk_h1
+        ldx     #GTALE
+        jsr     CallG
+        tsta
+        lbne    tn_agn
+        ldx     #q_hail
+        bra     tk_say
+tk_h1
         ldx     #q_hcav
         cmpa    #2
         beq     tk_say
@@ -352,7 +364,14 @@ tk_home ldx     #q_hail
         sta     quest
         ldx     #q_home
         bra     tk_say
-tk_ward lda     quest
+tk_ward tst     land            (in other lands, it's the port)
+        beq     tk_w1
+        ldx     #GTALE
+        jsr     CallG
+        tsta
+        lbne    tn_agn
+        bra     tk_rum
+tk_w1   lda     quest
         cmpa    #3
         bhs     tk_rum
         ldx     #q_wcav
@@ -586,7 +605,7 @@ t_end   fcb     112,16,$EE
         fcb     0,146,1,$CC
         fcc     "SUNG FOREVER."
         fcb     0,181,1,$77
-        fcc     "THE END. PRESS SPACE TO PLAY ON."
+        fcc     "BUT THE ELDER LOOKS WORRIED. PRESS SPACE."
         fcb     0,255
 t_end2  fcc     "YOU DID IT IN "
         fcb     0

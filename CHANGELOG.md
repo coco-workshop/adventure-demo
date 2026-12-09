@@ -3,6 +3,21 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.17.0] - 2026-12-08
+
+### Added
+- **The four stones:** the story goes on after the Sunstone's home. Talk to the elder of Millbrook. It leads through all four lands, to a new last battle and ending.
+
+### Changed
+- **Balance.** Each land now has its own range of difficulty: the Green Isle stays easier once you've outgrown it, and the Burning Sands, Frozen North and Ashlands get harder in that order, whatever your level. Monsters there hit more often, so good armor no longer makes you untouchable.
+- Those that guard dungeons, and the dragon, are much tougher.
+- Spiders' poison and trolls' healing grow with them, from 1 a turn to 5.
+- Potions heal 1 more for each level.
+- Levels 12 to 20 take more experience, and side quests in the other lands give more. So do the monsters there, and they drop better things.
+
+### Fixed
+- Some chests in the Ashlands' dungeons couldn't be seen (in 0.16.0).
+
 ## [0.16.0] - 2026-12-08
 
 ### Added
