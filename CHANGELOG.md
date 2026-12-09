@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.14.1] - 2026-12-08
+
+### Fixed
+- Scraps of a town, battle or inventory screen could be left on the map, in two places north and south.
+
 ## [0.14.0] - 2026-12-08
 
 ### Added

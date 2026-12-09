@@ -62,7 +62,7 @@ packs=[]
 for x,p in zip(B,P):
     d=bytes(x['mapz']); d=bytes([len(d)>>8,len(d)&255])+d; assert len(d)<0x3F00
     for pg,a,z in runs: n=z-a+1; d+=bytes([pg,0x80+(a>>8),a&255,n>>8,n&255])+bytes(p[pg,x] for x in range(a,z+1))
-    d+=b'\xff'; d+=bytes(-len(d)%256); packs.append(d); assert len(d)<=10*8192 and len(d)//256<256
+    d+=b'\xff'; d+=bytes(-len(d)%256); packs.append(d); assert len(d)<=8*8192 and len(d)//256<256
 head=b''; n=1
 for d in packs: k=len(d)//256; head+=bytes([n>>8,n&255,0,k]); n+=k
 lnd=head.ljust(256,b'\0')+b''.join(packs)

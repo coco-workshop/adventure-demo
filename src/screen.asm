@@ -6,14 +6,15 @@
 TSCR    equ     $8000
 * TnPage: find four pages for a screen, and map them: the first four,
 * unless the view (or its twin past the seam) is near either end of
-* the buffer; then four in the middle
+* the buffer; then four in the middle. (Each screen is 125 rows. Hexes are
+* kept drawn up to 60 rows above and below the view's 200)
 TnPage  clrb
         ldx     vrow
-        cmpx    #300
+        cmpx    #240
         blo     tn_mid
         cmpx    #732
         bls     tn_pg
-tn_mid  ldb     #$12
+tn_mid  ldb     #$10
 tn_pg   stb     tpage
         lda     #255            (no changing colours, unless DrawPic's
         sta     anpic           called)
