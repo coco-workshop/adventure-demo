@@ -6,9 +6,9 @@ How a 1.79 MHz 8-bit computer gets a scrolling world, music and five maps' worth
 |---|---|
 | Machine | CoCo 3: 6809 at 1.79 MHz, GIME graphics, 512K, no sprites, no blitter, no sound chip |
 | Screen | 320×200, 16 colours, 60 frames a second |
-| Walking | 12 frames a hex, 97% of the time (measured) |
+| Walking | 12 frames a hex, 94% of the time (measured; 96% with no roads in view) |
 | Music | two voices and effects, about 4,000 samples a second, in software |
-| Disk | 156K; the game fills all but 2K of it |
+| Disk | 156K; the game fills every granule |
 
 **Contents:** [Graphics](#graphics) · [Sound](#sound) · [Memory and banks](#memory) · [Compression](#compression) · [Disk](#disk) · [Odds and ends](#odds-and-ends) · [Tools](#tools)
 
@@ -44,8 +44,8 @@ The 6809 can only see 64K at a time. The GIME's MMU shows it any eight of the ma
 |---|---|
 | `$0000-$0DFF` | BASIC's variables, left alone for the disk routines, and our stack |
 | `$0E00-$0EFF` | the music player, which is also the direct page |
-| `$0F00-$4BA7` | the main program: always here |
-| `$4BA8-$4FBE` | its variables (65 bytes are left!) |
+| `$0F00-$4BD7` | the main program: always here |
+| `$4BD8-$4FF6` | its variables (9 bytes are left!) |
 | `$5000-$5FFF` | the music's wave tables |
 | `$6000-$7FFF` | **the bank window**: one of five programs (below) |
 | `$8000-$FDFF` | **the work window**: screen memory, maps, or whatever's being worked on |
@@ -79,13 +79,13 @@ Five are programs, each assembled on its own to run at `$6000`. Two are just pic
 
 | Bank | Bytes | What's in it |
 |---|---|---|
-| A | 6,522 | what's needed while walking: monsters, fog, going in and out of things, hunting. It's in the window unless something else is wanted |
-| B | 7,722 | towns, shops, battles, camping, merchants |
+| A | 7,157 | what's needed while walking: monsters, fog, roads, going in and out of things, hunting. It's in the window unless something else is wanted |
+| B | 7,861 | towns, shops, battles, camping, merchants |
 | C | 8,167 | packed pictures of villages and forts; pages of story |
 | D | 8,072 | packed pictures of harbours and camps; monsters, for battles |
-| E | 7,541 | rolling your hero, the inventory, pictures of things |
-| F | 6,622 | chests, traps, secret doors, side quests, the journal, the menu, the tunes |
-| G | 6,769 | magic, shrines, treasure, help, the story, and everything to do with the disk |
+| E | 7,819 | rolling your hero, the inventory, pictures of things |
+| F | 7,157 | chests, traps, secret doors, side quests, the journal, the menu, the tunes; laying roads, and finding a road hex's tile |
+| G | 7,062 | magic, shrines, treasure, digging, help, the story, and everything to do with the disk |
 
 A call to another bank goes through the main program, which is always there:
 
@@ -125,13 +125,13 @@ There are two packers, for two jobs. Both are done in Python when the game's bui
 | Map of each land | 16K | 1.9-2.9K | packed | **unpacked**: every step looks things up in it |
 | Map of the dungeons | 16K | 2.3K | packed | **unpacked**, once, at the start |
 | Four town and camp pictures | 68K | 10.5K | packed | **stay packed**, and are unpacked straight to the screen each time |
-| A land's changes (see below) | 18K | 11K | packed | packed in spare screen memory for a moment, then gone |
+| A land's changes (see below), road tiles included | 23K | 11-13K | packed | packed in spare screen memory for a moment, then gone |
 | Monsters in a saved game | 4 bytes each | 2½ bytes each | packed | unpacked |
 | Code banks B to G and the pictures' banks | 45K | 36K | packed | **unpacked**, once, at the start |
 | Tiles, monsters, sprites | | not packed | as they are | as they are: they're drawn too often to wait |
 | Program and text | | not packed | as they are | as they are |
 
-On disk, the lands would take about 170K unpacked: more than the whole floppy. They take 67K. In memory, keeping the pictures packed saves 57K.
+On disk, the lands would take about 190K unpacked: more than the whole floppy. They take 75K. In memory, keeping the pictures packed saves 57K.
 
 ### The picture packer: runs, and the row above
 
@@ -194,14 +194,14 @@ A 35-track floppy has 68 granules of 2,304 bytes. The game uses all of them.
 ### Starting up
 
 1. `LOADM` loads `DUSK.BIN`. The last three bytes go to a hook that BASIC calls when it's about to print `OK`: they're a jump to the game.
-2. While BASIC's still in charge, the game uses it to load `DUSK.DAT` into pages `$28-$30`. A dot's printed every eight sectors.
+2. While BASIC's still in charge, the game uses it to load `DUSK.DAT` into pages `$28-$30`, and the first land's road tiles into `$36`. A dot's printed every eight sectors.
 3. It takes over: all RAM, 1.79 MHz, 320×200.
 4. The dungeons' map is unpacked from page `$30` to `$2D-$2E`; then the first land's, over the top of it, to `$30-$31`.
 5. Monsters are scattered, and the wave tables are built over the start-up code, which isn't needed again.
 
 ### Lands are patches
 
-This is the big one. Each land has its own tiles, monsters, towns, quests, music and rules. Rather than write code to load all that, the build script **builds the entire game once per land**, compares the results byte by byte, and saves the differences: 122 scraps, 18K in all. Every table is padded to the size of the biggest land's, so that nothing else moves.
+This is the big one. Each land has its own tiles, monsters, towns, quests, music and rules. Rather than write code to load all that, the build script **builds the entire game once per land**, compares the results byte by byte, and saves the differences: 137 scraps, 23K in all. Every table is padded to the size of the biggest land's, so that nothing else moves.
 
 To sail:
 
