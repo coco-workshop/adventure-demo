@@ -8,12 +8,12 @@ from gentown import wrap
 import gentown,genitems,genmon,lands
 N=128; SEED=3; HID=[]      # HID: secret rooms, which are rock until their doors are found: (col,row,which door)
 #      sign in map.txt, name on the status bar, what it's called, what guards the treasure (a boss in genmon.py)
-DUNG=[('C','DRAGON LAIR','DRAGON LAIR','DRAGON'),('1','OLD MINE','OLD MINE','OGRE CHIEF'),('2','CRYPT','CRYPT','BONE KING'),('3','SPIDER DEN','SPIDER DEN','SPIDER QUEEN'),('4','WARREN','GOBLIN WARREN','GOBLIN KING'),('5','PYRAMID','PYRAMID','PHARAOH'),('6','TOMB','BURIED TOMB','SCORPION KING'),('7','RUINS','LOST RUINS','DJINN LORD')]
-W_,H__=36,28; AT=[(4,4),(46,4),(88,4),(4,64),(46,64),(88,64),(4,96),(46,96)]
+DUNG=[('C','DRAGON LAIR','DRAGON LAIR','DRAGON'),('1','OLD MINE','OLD MINE','OGRE CHIEF'),('2','CRYPT','CRYPT','BONE KING'),('3','SPIDER DEN','SPIDER DEN','SPIDER QUEEN'),('4','WARREN','GOBLIN WARREN','GOBLIN KING'),('5','PYRAMID','PYRAMID','PHARAOH'),('6','TOMB','BURIED TOMB','SCORPION KING'),('7','RUINS','LOST RUINS','DJINN LORD'),('8','ICE CAVERN','ICE CAVERN','YETI LORD'),('9','FROSTHOLD','FROSTHOLD','FROST KING'),('A','LAVA TUBES','LAVA TUBES','SALAMANDER KING'),('B','FIRE TEMPLE','FIRE TEMPLE','FIRE LORD')]
+W_,H__=36,28; AT=[(4,4),(46,4),(88,4),(4,64),(46,64),(88,64),(4,96),(46,96),(4,34),(46,34),(88,34),(88,96)]
 #      chests in each: the guarded one first. Gold, a thing, or potions
-CHESTS=[['',200,'MITHRIL MAIL','WARD SHIELD'],['FROST AXE',60,'STEEL SHIELD',('p',3)],['HELM OF SIGHT',80,'SILVER AMULET',('p',2)],["GIANT'S GLOVES",70,'SWIFT BOOTS',('p',3)],['RING OF VIGOR',60,'CHAIN MAIL',('p',2)],['SUN SCIMITAR',150,'PLATE ARMOR',('p',4)],[220,'GAUNTLETS',90,('p',3)],['PHARAOH MASK',120,'RING OF MIGHT',('p',3)]]
+CHESTS=[['',200,'MITHRIL MAIL','WARD SHIELD'],['FROST AXE',60,'STEEL SHIELD',('p',3)],['HELM OF SIGHT',80,'SILVER AMULET',('p',2)],["GIANT'S GLOVES",70,'SWIFT BOOTS',('p',3)],['RING OF VIGOR',60,'CHAIN MAIL',('p',2)],['SUN SCIMITAR',150,'PLATE ARMOR',('p',4)],[220,'GAUNTLETS',90,('p',3)],['PHARAOH MASK',120,'RING OF MIGHT',('p',3)],['ICE BRAND',180,'RING OF MIGHT',('p',4)],['CROWN OF KINGS',200,'HEART AMULET',('p',4)],['MAGMA AXE',200,'RING OF VIGOR',('p',4)],['TITAN PLATE',250,"GIANT'S GLOVES",('p',5)]]
 #      and those in secret rooms
-SECRET=['PLATE ARMOR',150,'HEART AMULET',180,200,'RING OF GRACE',220]
+SECRET=['PLATE ARMOR',150,'HEART AMULET',180,200,'RING OF GRACE',220,220,'SCARAB AMULET',250,'RING OF MIGHT']
 def make():
     """-> map, [way in of each], [(col,row) of each chest]"""
     m=[['#']*N for _ in range(N)]; ins=[]; ch=[]
@@ -67,34 +67,42 @@ def make():
         for q in o:
             if len(got)<4 and all(math.dist(q,g)>4 for g in got) and all(math.dist(q,d)>1.5 for d in doors): got.append(q)
         assert len(got)==4; traps+=got
-    return m,ins,ch,doors,traps
+    return m,ins,order(ch),doors,traps
+def order(c):
+    """chests' numbers are in saved games, so those that came with the third and fourth lands go last"""
+    n=4*len(DUNG); return c[:32]+c[n:n+7]+c[32:n]+c[n+7:]
+def chest(k): return 4*k if k<8 else 39+4*(k-8)      # the number of a dungeon's guarded chest
 def packed():
     m=make()[0]; c={t[0]:i for i,t in enumerate(tiles())}
     return pack([c[v] for l in m for v in l],N)
-def quests():
-    """side quests: (giver, kind 0 kill 1 fetch 2 deliver, of what, how many, gold, thing, title, what to do, offer, thanks).
-    Towns are numbered from 32 in the second land"""
+def quests(L):
+    """a land's side quests: (giver, kind 0 kill 1 fetch 2 deliver, of what, how many, gold, thing, title, what to do, offer, thanks)."""
     K=genmon.NAMES.index; I={x[0]:i+1 for i,x in enumerate(genitems.ITEMS)}; Q=[]
     def start(L):
-        nonlocal giver,way,find,nm,t,near,used,base
-        M=open(SRC+lands.MAPS[L]).read().split(); t,nm,_,_,_=gentown.land(L); base=32*L; used=set()
+        nonlocal giver,way,find,nm,t,near,used
+        M=open(SRC+lands.MAPS[L]).read().split(); t,nm,_,_,_=gentown.land(L); used=set()
         find=lambda c:[(l.index(c),y) for y,l in enumerate(M) if c in l][0]
         wi=t.index(find('W')) if L==0 else 1; near=sorted((i for i in range(1,len(t)) if i!=wi),key=lambda i:math.dist(t[i],t[0 if L==0 else 1]))
         def giver(p=None):
             i=min((i for i in near if i not in used),key=(lambda i:math.dist(t[i],p)) if p else near.index); used.add(i); return i
         def way(i,p): h,d=gentown.heading(t[i],p); return ('FAR ' if d>700 else '')+'TO THE '+h
-    giver=way=find=nm=t=near=used=base=None; start(0)
+    def others():
+        kill,n,gold,kt,ko,kd, load,lo,lt, fetch={1:('SKELETON',4,150,'MUMMIES','THE DEAD WALK! LAY 4 MUMMIES TO REST, AND 150 GOLD IS YOURS.','THEY SLEEP AGAIN. HERE IS YOUR GOLD.', 'SPICES','TAKE THESE SPICES TO MY BROTHER IN','THE SPICES, AT LAST! HERE: 120 GOLD.', (('5',5,'SUN IDOL',250,'SCARAB AMULET','THE SUN IDOL LIES IN THE PYRAMID,'),('6',6,'GOLDEN ASP',200,'SANDWALKERS','A TOMB HIDES THE GOLDEN ASP. IT IS'))),
+            2:('TROLL',3,200,'YETI HUNT','YETIS CARRY OFF OUR REINDEER! SLAY 3 OF THEM FOR 200 GOLD.','THE HERD IS SAFE! YOU HAVE EARNED YOUR GOLD.', 'WARM FURS','THE CHILDREN ARE COLD. TAKE THESE FURS TO','BLESS YOU! NOW THEY WILL SLEEP WARM. HERE: 120 GOLD.', (('8',8,'CRYSTAL HEART',220,'BEARSKIN','THE CRYSTAL HEART IS IN AN ICE CAVERN,'),('9',9,'FROZEN HORN',250,'RING OF VIGOR','GIANTS IN FROSTHOLD TOOK OUR FROZEN HORN. IT IS'))),
+            3:('SPIDER',4,200,'SALAMANDERS','SALAMANDERS BURN OUR HOMES! SLAY 4 OF THEM FOR 200 GOLD.','THE FIRES ARE OUT! TAKE YOUR GOLD.', 'BLACK POWDER','MIND THE SPARKS! TAKE THIS BLACK POWDER TO','STILL IN ONE PIECE? WELL DONE! HERE: 120 GOLD.', (('A',10,'FIRE OPAL',250,'EMBER RING','THE FIRE OPAL LIES IN THE LAVA TUBES,'),('B',11,'ETERNAL FLAME',250,'PHOENIX CHARM','THE ETERNAL FLAME IS IN THE FIRE TEMPLE,')))}[L]
+        g=giver(); Q.append((g,0,K(kill),n,gold,0,kt,'',[ko],[kd]))
+        g=giver(); to=max(near[2:8],key=lambda i:math.dist(t[i],t[g])); used.add(to); Q.append((g,2,to,1,120,0,load,'GO TO '+nm[to],[lo,'%s, %s.'%(nm[to],way(g,t[to]))],[lt]))
+        for c,di,rel,gold,item,offer in fetch:
+            p=find(c); g=giver(p); Q.append((g,1,chest(di),1,gold,I[item],'THE '+rel,'IN THE '+DUNG[di][2],[offer,way(g,p)+'. BRING IT BACK!'],['THE %s! BLESS YOU!'%rel,'%d GOLD, AND A GIFT: %s.'%(gold,item)]))
+        return Q
+    giver=way=find=nm=t=near=used=None; start(L)
+    if L: return others()
     g=giver(); Q.append((g,0,K('WOLF'),4,40,0,'WOLF HUNT','',["WOLVES TAKE OUR SHEEP! SLAY 4 OF THEM","AND I'LL GIVE YOU 40 GOLD."],["THE FLOCK IS SAFE! HERE'S YOUR GOLD."]))
     g=giver(); to=max(near[2:9],key=lambda i:math.dist(t[i],t[g])); used.add(to); Q.append((g,2,to,1,60,0,'A LETTER','GO TO '+nm[to],["PLEASE TAKE THIS LETTER TO MY SISTER","IN %s, %s."%(nm[to],way(g,t[to]))],["A LETTER FROM HOME? OH, THANK YOU!","HERE ARE 60 GOLD FOR YOUR TROUBLE."]))
     for c,di,rel,gold,item,offer in (('1',1,'SILVER CROWN',100,'RING OF MIGHT','OUR SILVER CROWN IS IN THE OLD MINE,'),('2',2,'HOLY BOOK',120,'CHARM PENDANT','OUR HOLY BOOK LIES IN THE OLD CRYPT,'),('3',3,'JADE IDOL',150,'RING OF LIFE','A JADE IDOL IS LOST IN A SPIDER DEN,'),('4',4,'TEMPLE BELL',120,'ELVEN CLOAK','THE GOBLIN WARREN HAS OUR TEMPLE BELL,')):
-        p=find(c); g=giver(p); Q.append((g,1,di*4,1,gold,I[item],'THE '+rel,'IN THE '+DUNG[di][2],[offer,way(g,p)+'. BRING IT BACK!'],['THE %s! BLESS YOU!'%rel,'TAKE %d GOLD, AND THIS %s.'%(gold,item)]))
+        p=find(c); g=giver(p); Q.append((g,1,chest(di),1,gold,I[item],'THE '+rel,'IN THE '+DUNG[di][2],[offer,way(g,p)+'. BRING IT BACK!'],['THE %s! BLESS YOU!'%rel,'TAKE %d GOLD, AND THIS %s.'%(gold,item)]))
     g=giver(); Q.append((g,0,K('SPIDER'),4,20,I['SWIFT BOOTS'],'SPIDERS!','',['SPIDERS EVERYWHERE! PLEASE KILL 4,','AND MY BEST BOOTS ARE YOURS.'],['GOOD RIDDANCE! TAKE 20 GOLD, AND MY','SWIFT BOOTS.']))
     g=giver(); Q.append((g,0,K('BANDIT'),3,120,0,'BANDITS','',['BANDITS ROB OUR TRADERS. DEFEAT 3 OF','THEM FOR 120 GOLD.'],['THE ROADS ARE SAFE! 120 GOLD, AS I','PROMISED.']))
-    start(1)
-    g=giver(); Q.append((base+g,0,K('SKELETON'),4,150,0,'MUMMIES','',['THE DEAD WALK! LAY 4 MUMMIES TO REST,','AND 150 GOLD IS YOURS.'],['THEY SLEEP AGAIN. HERE IS YOUR GOLD.']))
-    g=giver(); to=max(near[2:8],key=lambda i:math.dist(t[i],t[g])); used.add(to); Q.append((base+g,2,base+to,1,120,0,'SPICES','GO TO '+nm[to],['TAKE THESE SPICES TO MY BROTHER IN','%s, %s.'%(nm[to],way(g,t[to]))],['THE SPICES, AT LAST! HERE: 120 GOLD.']))
-    for c,di,rel,gold,item,offer in (('5',5,'SUN IDOL',250,'SCARAB AMULET','THE SUN IDOL LIES IN THE PYRAMID,'),('6',6,'GOLDEN ASP',200,'SANDWALKERS','A TOMB HIDES THE GOLDEN ASP. IT IS')):
-        p=find(c); g=giver(p); Q.append((base+g,1,di*4,1,gold,I[item],'THE '+rel,'IN THE '+DUNG[di][2],[offer,way(g,p)+'. BRING IT BACK!'],['THE %s! BLESS YOU!'%rel,'%d GOLD, AND A GIFT: %s.'%(gold,item)]))
     return Q
 def main():
     MM=[open(SRC+f).read().split() for f in lands.MAPS]; m,ins,ch,doors,traps=make()
@@ -109,26 +117,30 @@ def main():
     I={x[0]:i+1 for i,x in enumerate(genitems.ITEMS)}
     o='* Generated by tools/gendung.py\n* chests: column, row, guard (or 0), what\'s in it (0 gold, 1 a thing, 2\n* potions; 255 the dragon\'s) and how much or which\nNCHEST  equ     %d\nchests\n'%len(ch)
     kinds=genmon.NAMES+[b[0] for b in genmon.BOSSES]
-    for i,(x,y) in enumerate(ch):
-        k,j=divmod(i,4); n4=4*len(DUNG); c=CHESTS[k][j] if i<n4 else SECRET[i-n4]; j+=i>=n4; g=kinds.index(DUNG[k][3]) if i<n4 and j==0 else 0
+    stuff=order([(c,kinds.index(DUNG[k][3]) if j==0 else 0) for k,l in enumerate(CHESTS) for j,c in enumerate(l)]+[(c,0) for c in SECRET]); assert len(stuff)==len(ch)
+    for (x,y),(c,g) in zip(ch,stuff):
         ty,v=(255,0) if c=='' else (0,c) if isinstance(c,int) else (2,c[1]) if isinstance(c,tuple) else (1,I[c])
         o+='        fcb     %d,%d,%d,%d,%d\n'%(x,y,g,ty,v)
     o+='NDOOR   equ     %d\nsdoors\n'%len(doors)+''.join('        fcb     %d,%d\n'%d for d in doors)+'* what\'s behind them, and which\nNHID    equ     %d\nhid\n'%len(HID)+''.join('        fcb     %d,%d,%d\n'%d for d in HID)+'NTRAP   equ     %d\ntraps\n'%len(traps)+''.join('        fcb     %d,%d\n'%d for d in traps)
-    assert len(ch)<=40 and len(doors)<=8 and len(traps)<=32
-    Q=quests(); assert len(Q)==12
+    assert len(ch)<=64 and len(doors)<=16 and len(traps)<=48
+    QQ=[quests(L) for L in range(len(lands.MAPS))]; at=sum(len(q) for q in QQ[:lands.LAND]); assert [len(q) for q in QQ]==[8,4,4,4]
+    o+='NQ      equ     %d\nSQ0     equ     %d               which is the first of this land\'s\n'%(len(QQ[lands.LAND]),at)
     o+='* side quests: town that gives it; 0 kill, 1 fetch or 2 deliver; what (a\n* kind, chest or town); how many; gold; thing (or 0); title, what to do,\n* offer, thanks\nqsts\n'
-    for i,q in enumerate(Q): o+='        fcb     %d,%d,%d,%d,%d,%d\n        fdb     sqt%d,sqw%d,sqo%d,sqd%d\n'%(*q[:6],i,i,i,i)
     def lst(n,ls):
         o=n.ljust(8)
         for i,x in enumerate(wrap(ls)): assert len(x)<=51,x; o+=('' if i==0 else '        ')+'fcb     %s171+%d,1,$77\n        fcc     "%s"\n'%('0,' if i else '',10*i,x)
         return o+'        fcb     0,255\n'
-    for i,q in enumerate(Q): assert len(q[6])<=17 and len(q[7])<=20,q; o+=fc('sqt%d'%i,q[6])+(fc('sqw%d'%i,q[7]) if q[7] else 'sqw%d\n        fcb     0\n'%i)+lst('sqo%d'%i,q[8])+lst('sqd%d'%i,q[9])
+    def text(L):
+        o=''
+        for i,q in enumerate(QQ[L]): o+='        fcb     %d,%d,%d,%d,%d,%d\n        fdb     sqt%d,sqw%d,sqo%d,sqd%d\n'%(*q[:6],i,i,i,i)
+        for i,q in enumerate(QQ[L]): assert len(q[6])<=19 and len(q[7])<=28,q; o+=fc('sqt%d'%i,q[6])+(fc('sqw%d'%i,q[7]) if q[7] else 'sqw%d\n        fcb     0\n'%i)+lst('sqo%d'%i,q[8])+lst('sqd%d'%i,q[9])
+        return o
+    o+=gentown.padded(text)
     # the chest, drawn like a monster
     art=["................"]*7+["...kkkkkkkkkk...","..kbbbbbbbbbbk..",".kbbbbbbbbbbbbk.",".kyyyyyyyyyyyyk.",".kkkkkkkkkkkkkk.",".kykykykykykyyk.",".kbbbbbkkbbbbbk.",".kbbbbbyybbbbbk.",".kbbbbbyybbbbbk.",".kbbbbbbbbbbbbk.",".kyyyyyyyyyyyyk.",".kbbbbbbbbbbbbk.",".kkkkkkkkkkkkkk."]
     o+='chstart\n'+fcb(genmon.strips(genmon.pixels(art)))
     open(SRC+'dungf.asm','w').write(o)
-    o='lname   fdb     '+','.join('lnm%d'%i for i in range(len(lands.NAMES)))+'\n'+''.join(fc('lnm%d'%i,n) for i,n in enumerate(lands.NAMES)); open(SRC+'dungf.asm','a').write(o)
-    return Q,gentown.NAMES,gentown.land(0)[0]
+    return QQ[0],gentown.NAMES,gentown.land(0)[0]
 if __name__=='__main__':
     for q in main()[0]: print(q)
     m,ins,ch,d,tr=make(); print(d,tr); print('\n'.join(''.join(l) for l in m)[:129*60]); print(len(packed()))

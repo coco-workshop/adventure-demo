@@ -11,6 +11,8 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 ![A dungeon](docs/images/dungeon.png)
 ![An island](docs/images/island.png)
 ![The Burning Sands](docs/images/desert.png)
+![The Frozen North](docs/images/north.png)
+![The Ashlands](docs/images/ash.png)
 ![A merchant](docs/images/merchant.png)
 ![The island, partly explored](docs/images/fog.png)
 
@@ -21,7 +23,7 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
 - **The island:** 128×128 hexes, sea included, of sand, grass, forest, hills, mountains and water. Water can't be crossed. Mountains take 5 hours, hills 3, sand and forest 2, grass and towns 1. In the mountains, 1 time in 4 you slip and lose a point of health.
 - **Fog of war:** the zoomed-out map shows only what you have seen.
 - **Towns:** twenty: villages, harbours and hill forts. Rest at the inn (restores health, with supper, and sleeps until 8 AM), shop, or hear which way another town lies. All sell potions; villages have simple gear, harbours cloaks, boots and charms, and forts the best weapons and armor.
-- **Monsters:** 66 at a time, and 46 in the dungeons. They act when you take a step; those nearby chase you, and dead ones are replaced in time. They keep out of towns.
+- **Monsters:** 66 at a time, and 64 in the dungeons. They act when you take a step; those nearby chase you, and dead ones are replaced in time. They keep out of towns.
 
   | Monster | Found in | Health | Hits for | Gold | Experience |
   |---|---|---|---|---|---|
@@ -38,8 +40,9 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
   | Ogre Chief | old mine | 45 | 1-10 | 60-91 | 40 |
   | Dragon | its lair | 120 | 1-22 | 200-263 | 100 |
 
-- **Another land:** ships sail from any harbour to the Burning Sands and back, for 50 gold. It's as big as the island, with twelve towns and three dungeons (a pyramid, a buried tomb and lost ruins). Some monsters look different there: jackals, gnolls, scorpions, mummies, djinn and sand giants fight like wolves, goblins, spiders, skeletons, trolls and ogres. The dungeons' guards are the Pharaoh, the Scorpion King and the Djinn Lord.
-- **Side quests:** twelve, from townsfolk who need wolves slain, letters carried or treasures found. **J** shows your journal.
+- **Another land:** ships sail from any harbour to the Burning Sands, or any other land, for 50 gold. It's as big as the island, with twelve towns and three dungeons (a pyramid, a buried tomb and lost ruins). Some monsters look different there: jackals, gnolls, scorpions, mummies, djinn and sand giants fight like wolves, goblins, spiders, skeletons, trolls and ogres. The dungeons' guards are the Pharaoh, the Scorpion King and the Djinn Lord.
+- **And two more:** the Frozen North (white wolves, yetis and frost giants; an ice cavern and Frosthold) and the Ashlands (hellhounds, flame spirits and salamanders; lava tubes and the Fire Temple), where not even a boat can cross the lava.
+- **Side quests:** eight on the island and four in each other land, from townsfolk who need wolves slain, letters carried or treasures found. **J** shows your journal.
 - **Dungeons:** an old mine, a crypt, a spider den, a goblin warren and the dragon's lair. Press Space to go in, and at the way out to leave. Each has chests, one of them well guarded, and monsters that don't come back. Time passes slowly: an hour every 4 steps.
 - **Traps and secret doors:** you may spot a trap (40%) or secret door (20%) next to you as you go, or search (**X**) for those within 2 hexes (70% and 65%); WIS helps you notice them and INT search. Stepping on a trap you've spotted tries to disarm it (65%), and on one you haven't, to jump clear (35%), both helped by DEX. Otherwise it costs you 2-9 health, though never your last. Secret doors lead to rooms you can't otherwise see.
 - **Magic:** you have 4 magic, and 2 more for each level and each point of INT bonus. An inn restores it all, and camping half.
@@ -50,10 +53,10 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
   | Fireball | 2 | 4 | 6-15 damage, and more by level and INT (in battle) |
   | Light | 3 | 2 | finds traps and secret doors within 4 hexes |
   | Freeze | 4 | 5 | a monster misses two turns (in battle) |
-  | Teleport Home | 5 | 8 | takes you to Millbrook (or Sandhaven) |
+  | Teleport Home | 5 | 8 | takes you to Millbrook (or the port you came to) |
 
 - **Boats:** harbours sell a folding boat. With one, you can walk out onto the water, and fish there. Four islands are waiting.
-- **Shrines and treasures:** six of each on the mainland and the islands, and three of each in the Burning Sands. Each shrine raises a stat by 2, once, and makes you well.
+- **Shrines and treasures:** six of each on the mainland and the islands, and three of each in every other land. Each shrine raises a stat by 2, once, and makes you well.
 - **Merchants:** 1 step in 90, by day, you meet one, with rings and charms to sell.
 - **Night:** monsters that turn up between 8 PM and 6 AM are worse.
 - **Your hero:** you roll six stats at the start, four dice each less the lowest. 10 or 11 is average, and every 2 points above or below is worth +1 or -1 (the bonus).
@@ -67,11 +70,11 @@ A dragon has stolen the Sunstone. Explore an island of hexes, visit its towns, f
   | WIS | 2 more health from a potion (10 to begin with), better hunting and safer camping |
   | CHA | 5% off in shops |
 
-- **Gear:** ten slots (a ring on each hand, gloves, helmet, left weapon, right weapon or shield, armor, boots, necklace and cloak) and a pack of fifteen. 38 things to find or buy, listed in [tools/genitems.py](tools/genitems.py). Each point of defense makes monsters 5% less likely to hit, and each of armor takes 1 off a hit. A weapon in the right hand adds half its least damage. Shops buy things at half price.
+- **Gear:** ten slots (a ring on each hand, gloves, helmet, left weapon, right weapon or shield, armor, boots, necklace and cloak) and a pack of fifteen. 44 things to find or buy, listed in [tools/genitems.py](tools/genitems.py). Each point of defense makes monsters 5% less likely to hit, and each of armor takes 1 off a hit. A weapon in the right hand adds half its least damage. Shops buy things at half price.
 - **Food:** carry up to 20 rations, sold everywhere. Eat at least once a day: after 24 hours you're hungry, and camping does you no good; after 48 you're starving, and each step costs a point of health, though never your last. A meal also restores 2 health.
 - **Hunting and foraging:** takes 4 hours, once in each place. Forest is easiest, then grass, sand and hills, with mountains hardest, and WIS helps. Done well, it's two rations. 1 time in 8, something hunts you instead.
 - **Camping:** 8 hours' sleep, anywhere but a town or a way into a dungeon. With a ration for supper, it restores half your health; without, a quarter. There's a 25% chance of being attacked in the night, or 40% in forest, hills and mountains, less 5% for each point of WIS bonus.
-- **Battles:** with no bonuses you hit 75% of the time and monsters 65%, though never less than 20%. Running away works 60% of the time, but never from the dragon, which is also better at hitting. 1 time in 3, when they hit, spiders poison you (1 health a turn for the rest of the battle), bandits steal 8 gold, ogres hit twice as hard, and the dragon breathes fire, which armor can't stop. Trolls heal 1 health a turn. 1 monster in 5 may have treasure, except wolves. If you lose, you wake in Millbrook (or Sandhaven) next morning with half your gold.
+- **Battles:** with no bonuses you hit 75% of the time and monsters 65%, though never less than 20%. Running away works 60% of the time, but never from the dragon, which is also better at hitting. 1 time in 3, when they hit, spiders poison you (1 health a turn for the rest of the battle), bandits steal 8 gold, ogres hit twice as hard, and the dragon breathes fire, which armor can't stop. Trolls heal 1 health a turn. 1 monster in 5 may have treasure, except wolves. If you lose, you wake in Millbrook (or the port you came to) next morning with half your gold.
 - **Levels:** twenty. You need 10, 25, 45, 75, 115, 165, 225, 300 and 400 experience for levels 2 to 10, then 500, 620, 760, 920, 1100, 1300, 1520, 1760, 2020 and 2300. Each adds 4 health, or 2 after the tenth. Even levels let you raise a stat by 1, and odd ones add 1 to your damage. Monsters grow with you, too: from level 3 to 14, each level gives them a quarter more of the health, damage and experience listed above, and every third, 5% more chance to hit. Those that guard dungeons grow half as fast, and the dragon only once you pass level 10.
 - **Sound:** two-voice music (one tune outdoors, and others for towns, dungeons, camping and battles) and eight effects, played through the DAC from the GIME's timer interrupt.
 - **Saved games:** one, in `HEXMAP.SAV` on the game disk. Your position, stats and belongings are saved, the monsters, and what you have explored.
@@ -158,7 +161,7 @@ python3 test/walk.py                  # random walks, checking the screens
 
 | To change | Edit |
 |---|---|
-| the maps | [src/map.txt](src/map.txt) and [src/desert.txt](src/desert.txt) (128×128, as below), or make new ones with `python3 tools/genmap.py SEED` and `python3 tools/genmap.py desert SEED` |
+| the maps | [src/map.txt](src/map.txt) and [src/desert.txt](src/desert.txt), [north.txt](src/north.txt) and [ash.txt](src/ash.txt) (128×128, as below), or make new ones with `python3 tools/genmap.py SEED`, or `desert`, `north` or `ash` before the seed |
 | what lands there are | [tools/lands.py](tools/lands.py) |
 | tiles, the player, time to cross each terrain | [tools/gengfx.py](tools/gengfx.py) |
 | monsters | [tools/genmon.py](tools/genmon.py); how they behave: [src/mon.asm](src/mon.asm); battles: [src/battle.asm](src/battle.asm) |
@@ -170,7 +173,7 @@ python3 test/walk.py                  # random walks, checking the screens
 | levels | `xptab` in [src/status.asm](src/status.asm), and [src/battle.asm](src/battle.asm) |
 | music and effects | [tools/genmusic.py](tools/genmusic.py) and [tools/gensfx.py](tools/gensfx.py) |
 
-In `map.txt`: `~` deep water, `-` shallows, `s` sand, `.` grass, `f` forest, `h` hills, `m` mountain, `T` town, `@` the town you start in, `W` the warden's town, `C` the dragon's lair, `1` to `4` the other dungeons (one each of those), `+` a shrine, `X` a treasure (six each). In `desert.txt`, there's no `W` or `C`, the dungeons are `5` to `7`, `@` is the port, and there are three each of `+` and `X`. The edge must be water.
+In `map.txt`: `~` deep water, `-` shallows, `s` sand, `.` grass, `f` forest, `h` hills, `m` mountain, `T` town, `@` the town you start in, `W` the warden's town, `C` the dragon's lair, `1` to `4` the other dungeons (one each of those), `+` a shrine, `X` a treasure (six each). In the others, there's no `W` or `C`, `@` is the port, and there are three each of `+` and `X`. The dungeons are `5` to `7` in `desert.txt`, `8` and `9` in `north.txt`, and `A` and `B` in `ash.txt`, where `-` is lava. The edge must be water.
 
 The `.asm` files that say "Generated" at the top are rewritten by every build.
 

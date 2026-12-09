@@ -21,16 +21,16 @@ SavGame ldx     #s_asks
         jsr     CallG
         ldx     #s_saved
         tsta
-        beq     Msg
+        lbeq    Msg
 DskErr  ldx     #s_nof          what went wrong
         deca
-        beq     Msg
+        lbeq    Msg
         ldx     #s_bad
         deca
-        beq     Msg
+        lbeq    Msg
         ldx     #s_nod
         deca
-        beq     Msg
+        lbeq    Msg
         ldx     #s_none
         bra     Msg
 sg_no   jmp     BarOff
@@ -58,7 +58,8 @@ lg_ok   jsr     BarOff
 lg_1    jsr     MFlags          take the monsters off the map
         ldx     #GLOAD2
         jsr     CallG
-        tsta                    another land, and we're in a dungeon?
+        sta     ldund
+        bita    #1              another land, and we're in a dungeon?
         beq     lg_2            then who's up there?
         tst     under
         beq     lg_2
@@ -66,7 +67,17 @@ lg_1    jsr     MFlags          take the monsters off the map
         jsr     MonInit
         jsr     Swap
 lg_2    jsr     FogAll
+        lda     ldund
+        bita    #2
+        bne     lg_old
         jsr     MFlags          and put the others on
+        bra     lg_3
+lg_old  tst     under           (or make some)
+        bne     lg_und
+        jsr     MonInit
+        bra     lg_3
+lg_und  jsr     MonIniU
+lg_3
         jsr     Recalc
         jsr     NewLand
         ldx     #s_load

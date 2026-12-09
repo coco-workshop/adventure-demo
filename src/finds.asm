@@ -84,10 +84,11 @@ gf_end  ldx     #t_spc
         jsr     Sfx
         jmp     SpcKey
 
-* Mod6: B, less 6 if it can be
+* Mod6: B, less as many 6s as it can be
 Mod6    cmpb    #6
         blo     md_x
         subb    #6
+        bra     Mod6
 md_x    rts
 
 * Yell: text at row A, in yellow

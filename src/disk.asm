@@ -5,15 +5,20 @@
 * over.
 *
 * HEXMAP.SAV, the saved game, is already on the disk. Its first sector is
-* HXS9, MAPID, position, stats, monsters, ..., sum of all that. Then there
-* are 8 sectors of fog for each land.
+* HXSA, MAPID, position, stats, ..., sum of all that. Then there are 8
+* sectors of fog for each land, and one of monsters. (Versions 0.14 and
+* 0.15 had HXS9, two lands, shorter lists of what's been done, and the
+* monsters after them: see Update)
+OLDID   equ     5270            their MAPID
+MONSEC  equ     8*NLAND+1
 *
 * HEXMAP.LND has the lands. Its first sector gives the first sector and
 * length of each. A land is its map, packed, and then changes to make to
-* memory: page, address (as if it's at $8000), length, bytes; to a page of
-* 255. (tools/build.py makes the changes, by building the game for each
+* memory, in parts: 1, and then, packed, pages, addresses (as if they're at
+* $8000), lengths and bytes, to a page of 255. Then 0. (tools/build.py makes the changes, by building the game for each
 * land, and finding the differences.)
 FOGS    equ     $27             page for the fog of all the lands
+SCRAT   equ     $0E             a page to unpack them into
 STAGE   equ     $08             pages to read a land into: screen memory
 *                               that's nowhere near a town's picture
 
@@ -24,7 +29,7 @@ GSave   bsr     FogOut
         lbne    gv_x
         lda     #2              long enough? (it may be an old one)
         sta     DCOPC
-        ldd     #8*NLAND
+        ldd     #MONSEC
         jsr     RwSec
         lbne    gv_x
         jsr     Gather
@@ -49,6 +54,10 @@ gv_lp   jsr     FogSec
         std     lsec
         cmpd    #8*NLAND
         bls     gv_lp
+        jsr     GathMon
+        ldd     #MONSEC
+        jsr     RwSec
+        bne     gv_x
         clra
 gv_x    sta     derr
         jsr     DskOff
@@ -113,12 +122,21 @@ GLoad   jsr     DskOn
         bcs     gv_x
         ldx     #sbuf
         ldu     #hbuf
-        bsr     Cp256
+        jsr     Cp256
+        jsr     Update
         ldd     #1
         std     lsec
-gd_lp   ldd     lsec
+gd_lp   lda     lsec+1
+        tst     oldsv           (an old one has fog for two lands)
+        beq     gd_rd
+        cmpa    #16
+        bls     gd_rd
+        jsr     Blank
+        bra     gd_got
+gd_rd   ldd     lsec
         jsr     RwSec
         lbne    gv_x
+gd_got
         jsr     FogSec
         ldx     #sbuf
         ldu     fsec
@@ -130,6 +148,15 @@ gd_lp   ldd     lsec
         std     lsec
         cmpd    #8*NLAND
         bls     gd_lp
+        tst     oldsv
+        bne     gd_nm
+        ldd     #MONSEC
+        jsr     RwSec
+        lbne    gv_x
+        ldx     #sbuf
+        ldu     #mbuf
+        jsr     Cp256
+gd_nm
         lda     hbuf+8+under-day
         sta     ldund
         lda     hbuf+8+land-day in another land?
@@ -144,7 +171,9 @@ gd_blk  clr     ,x+
 gd_ok   clra
         lbra    gv_x
 
-GLoad2  clr     newl            A = 1 if it's another land
+GLoad2  lda     oldsv           A = 1 if it's another land, and 2 more if
+        lsla                    there are no monsters
+        sta     newl
         lda     hbuf+8+land-day
         cmpa    land
         beq     g2_1
@@ -159,8 +188,11 @@ g2_st   lda     ,u+
         sta     ,x+
         cmpx    #day+STATS
         blo     g2_st
+        tst     oldsv
+        bne     g2_x
         lda     #OVLPG
         sta     $FFA4
+        ldu     #mbuf
         ldx     #mons+$2000
 g2_mon  ldd     ,u++
         std     ,x
@@ -179,7 +211,7 @@ g2_mon  ldd     ,u++
         leax    8,x
         cmpx    #monend+$2000
         blo     g2_mon
-        jsr     FogIn
+g2_x    jsr     FogIn
         lda     newl
         rts
 
@@ -225,8 +257,16 @@ cg_lp   cmpu    #$E000          (a window on it, 8K at a time)
         inca
         sta     $FFA7
 cg_1    lda     ,u+
-        cmpa    #255
         beq     gs_x
+        lda     #SCRAT
+        sta     $FFA5
+        ldx     #$A000
+        bsr     UnLz
+        pshs    u
+        ldu     #$A000
+cg_rec  lda     ,u+
+        cmpa    #255
+        beq     cg_end
         sta     $FFA4
         ldx     ,u++
         ldd     ,u++
@@ -236,7 +276,30 @@ cg_cp   lda     ,u+
         sta     ,x+
         cmpx    cgend
         blo     cg_cp
+        bra     cg_rec
+cg_end  puls    u
         bra     cg_lp
+
+* UnLz: unpack U to X (see tools/lz.py)
+UnLz    lda     ,u+
+        beq     ul_x
+        bmi     ul_cpy
+ul_lit  ldb     ,u+
+        stb     ,x+
+        deca
+        bne     ul_lit
+        bra     UnLz
+ul_cpy  suba    #125
+        sta     lleft
+        tfr     x,d
+        subd    ,u++
+        tfr     d,y
+ul_lp   lda     ,y+
+        sta     ,x+
+        dec     lleft
+        bne     ul_lp
+        bra     UnLz
+ul_x    rts
 
 * RdLand: read land A into pages STAGE up. A = 0 if all's well
 RdLand  sta     dland
@@ -247,6 +310,10 @@ RdLand  sta     dland
         sta     DCOPC
         ldd     #0
         jsr     RwSec
+        bne     rl_x
+        lda     #1              (from another version of the game?)
+        ldx     sbuf+254
+        cmpx    #VERID
         bne     rl_x
         ldb     dland
         lslb
@@ -288,14 +355,11 @@ rl_lp   ldd     lsec
 rl_x    rts
 
 * Gather: what's saved, into sbuf
-Gather  ldx     #sbuf
-ga_clr  clr     ,x+
-        cmpx    #sbuf+256
-        blo     ga_clr
+Gather  bsr     Blank
         ldu     #sbuf
         ldd     #$4858
         std     ,u++
-        ldd     #$5339
+        ldd     #$5341
         std     ,u++
         ldd     #MAPID
         std     ,u++
@@ -306,6 +370,20 @@ ga_st   lda     ,x+
         sta     ,u+
         cmpx    #day+STATS
         blo     ga_st
+        bsr     Sum
+        std     sbuf+254
+        rts
+
+* Blank: clear sbuf
+Blank   ldx     #sbuf
+ga_clr  clr     ,x+
+        cmpx    #sbuf+256
+        blo     ga_clr
+        rts
+
+* GathMon: the monsters, into sbuf
+GathMon bsr     Blank
+        ldu     #sbuf
         lda     #OVLPG
         sta     $FFA4
         ldx     #mons+$2000     monsters, in pairs: column, row; column,
@@ -328,8 +406,6 @@ ga_mon  ldd     ,x              row; both kinds
         blo     ga_mon
         lda     #$3C
         sta     $FFA4
-        bsr     Sum
-        std     sbuf+254
         rts
 
 * Sum: D = sum of the first 254 bytes
@@ -346,12 +422,20 @@ su_1    cmpx    #sbuf+254
 Check   ldd     sbuf
         cmpd    #$4858
         bne     ck_no
+        clr     oldsv
         ldd     sbuf+2
+        ldx     sbuf+4
+        cmpd    #$5341
+        bne     ck_old
+        cmpx    #MAPID
+        bne     ck_no
+        bra     ck_sum
+ck_old  inc     oldsv
         cmpd    #$5339
         bne     ck_no
-        ldd     sbuf+4
-        cmpd    #MAPID
+        cmpx    #OLDID
         bne     ck_no
+ck_sum
         bsr     Sum
         cmpd    sbuf+254
         bne     ck_no
@@ -359,6 +443,38 @@ Check   ldd     sbuf
         rts
 ck_no   orcc    #1
         rts
+
+* Update: if it's an old one, put what's in hbuf where it is now
+Update  tst     oldsv
+        beq     up_x
+        jsr     Blank
+        ldy     #uptab
+up_seg  ldx     ,y++
+        beq     up_cp
+        ldu     ,y++
+        ldb     ,y+
+up_lp   lda     ,x+
+        sta     ,u+
+        decb
+        bne     up_lp
+        bra     up_seg
+up_cp   ldx     #sbuf
+        ldu     #hbuf
+        jmp     Cp256
+up_x    rts
+* from, to, how much: all up to the side quests; chests; traps; secret doors;
+* the rest
+uptab   fdb     hbuf,sbuf
+        fcb     40
+        fdb     hbuf+40,sbuf+8+opened-day
+        fcb     5
+        fdb     hbuf+45,sbuf+8+tgone-day
+        fcb     4
+        fdb     hbuf+49,sbuf+8+doors-day
+        fcb     1
+        fdb     hbuf+50,sbuf+8+land-day
+        fcb     33
+        fdb     0
 
 * DskOn: make the machine as DSKCON expects it. DskOff: and back
 DskOn   orcc    #$50

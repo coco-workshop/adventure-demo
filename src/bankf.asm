@@ -19,7 +19,6 @@
         jmp     Tune            FTUNE
         jmp     Light           FLIGHT
 
-NQ      equ     12
 QLEN    equ     14
 
 * --- Chest: open the one we're on, if we beat what guards it. fres is as
@@ -440,10 +439,7 @@ bits    fcb     1,2,4,8,16,32,64,128
 
 * --- Talk: is there a side quest to do with this town? A = 0 if not;
 *     or else TalkSay says what they say
-Talk    lda     land            which town's it? (32 a land)
-        ldb     #32
-        mul
-        stb     tix
+Talk    clr     tix             which town's it?
         ldx     #tnames
         ldd     pcol
 ta_lp   cmpd    ,x
@@ -452,7 +448,7 @@ ta_lp   cmpd    ,x
         inc     tix
         bra     ta_lp
 ta_got  ldx     #qsts
-        ldu     #sq
+        ldu     #sq+SQ0
 ta_q    lda     1,x
         cmpa    #2              something we were to bring here?
         bne     ta_giv
@@ -527,7 +523,7 @@ TalkSay ldx     qmsg
 
 * --- Killed: we've beaten one of mkind
 Killed  ldx     #qsts
-        ldu     #sq
+        ldu     #sq+SQ0
 ki_lp   lda     1,x
         bne     ki_nx
         lda     2,x
@@ -562,7 +558,7 @@ Journal jsr     TnPage
         lda     #40
         sta     jrow
         ldx     #qsts
-        ldu     #sq
+        ldu     #sq+SQ0
 jo_lp   stx     qptr
         stu     sptr
         lda     ,u
@@ -625,24 +621,11 @@ js_back ldx     #t_back
         jsr     PutStr
         ldx     qptr
         ldb     ,x
-        tfr     b,a
-        lsra
-        lsra
-        lsra
-        lsra
-        lsra
-        cmpa    land            (if it's another land, just say that)
-        bne     js_far
-        andb    #31
         lslb
         lslb
         ldx     #tnames
         abx
         ldx     2,x
-        bra     js_str
-js_far  ldx     #lname
-        lsla
-        ldx     a,x
         bra     js_str
 
 * --- Menu: A = 0 to save, 1 load, 2 help, 3 journal, or something else
@@ -803,6 +786,7 @@ t_togo  fcc     " TO GO"
         fcb     0
 t_back  fcc     "GO BACK TO "
         fcb     0
+        include townn.asm
         include dungf.asm
         include tunes.asm
 bend    rmb     1

@@ -319,6 +319,8 @@ Cell    lda     #$AA
         ldu     #ghosts         that could be
         lda     b,u
 ic_got  deca
+        ldu     #icpic
+        lda     a,u
         ldb     #128
         mul
         addd    #icons

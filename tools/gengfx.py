@@ -67,6 +67,39 @@ def tiles():
         t,o=sand(); put(t,7,3,["        y         ","       yyb        ","       yybb       ","      yyybb       ","     yyyybbb      ","     yyyybbbb     ","    yyyyybbbb     ","   yyyyyybbbbb    ","   yyyyyybbbbbb   ","  yyyykkyybbbbb   "," yyyykkkkybbbbbb  "," yyyykkkkybbbbbbb ","yyyyykkkkyybbbbbb ","yyyyykkkkyybbbbbbb"],{'y':SKIN,'b':BRN,'k':BLK}); new['C']=('cave',t,o)
         t,o=sand(); put(t,9,3,["     kkkk     ","    kyyyyk    ","    kywwyk    ","     kkkk     ","  kkkkkkkkkk  "," kwwwwwwwwwwk ","  kkkkkkkkkk  ","  klkwwwwklk  ","  klkwkkwklk  ","  klkwkkwklk  ","  klkwkkwklk  "," kkkkkkkkkkkk ","kwwwwwwwwwwwwk","kllllllllllllk","kkkkkkkkkkkkkk"],{'k':BLK,'y':YEL,'w':WHT,'l':LGY}); new['+']=('shrine',t,o)
         T=[(ch,new[ch][0],p,new[ch][1],new[ch][2]) if ch in new else (ch,nm,p,t,o) for ch,nm,p,t,o in T]
+    vol=["     ryyr         ","     ryyrr        ","    ddyrrdd       ","    dddrrddd      ","   ddddrdrddd     ","   ddrddddrddd    ","  dddrdddddbbbb   ","  ddrrddddbbbbb   "," ddddddddddbbbbb  "," dddddddddbbbbbbb ","dddddddddddbbbbbb ","dddddddddddbbbbbbb"]
+    shr=["     kkkk     ","    kyyyyk    ","    kywwyk    ","     kkkk     ","  kkkkkkkkkk  "," kwwwwwwwwwwk ","  kkkkkkkkkk  ","  klkwwwwklk  ","  klkwkkwklk  ","  klkwkkwklk  ","  klkwkkwklk  "," kkkkkkkkkkkk ","kwwwwwwwwwwwwk","kllllllllllllk","kkkkkkkkkkkkkk"]; mouth=["  bbbb  "," bkkkkb ","bkkkkkkb","bkkrkrkb","bkkkkkkb","bkkkkkkb"]
+    if lands.LAND==2:       # the Frozen North
+        def snow(): t,o=base(WHT,LGY); speck(t,4,12,[LGY,LBL]); return t,o
+        new={'.':('snow',)+snow()}
+        t,o=base(LBL,BLU); put(t,8,4,["  www   ","wwwwwww "," wwwww  "],{'w':WHT}); put(t,17,12,[" wwww ","wwwwww","  www "],{'w':WHT}); put(t,6,17,wave,{'w':BLU}); new['-']=('shallows',t,o)
+        t,o=base(WHT,LBL); put(t,7,3,["l        ","  l     l","   ll ll ","    l    ","   l ll  ","  l    ll"," l       "],{'l':LBL}); put(t,15,12,["    l   ","   l l  ","lll   l ","  l    l","   l    ","    l   "],{'l':LBL}); new['s']=('ice',t,o)
+        t,o=snow()
+        for x,y in((12,2),(5,7),(19,6),(12,11),(21,13),(6,14)): put(t,x,y,["   w   ","  gwg  "," gdwdg ","  gwg  "," gddwg ","gdddddg"," ggggg ","   b   "],{'d':DGR,'g':DGR,'w':LBL,'b':BRN})
+        new['f']=('pines',t,o)
+        t,o=snow()
+        for x,y in((10,4),(4,10),(17,9),(11,16)): put(t,x,y,hill,{'t':LGY,'h':WHT,'b':DGY})
+        new['h']=('drifts',t,o)
+        t,o=snow(); put(t,7,7,mtn,{'w':WHT,'l':LBL,'g':BLU}); new['m']=('ice peak',t,o)
+        t,o=snow(); put(t,9,6,town,{'r':BLU,'w':TAN,'b':BLK,'y':YEL}); new['T']=('town',t,o)
+        t,o=snow(); put(t,7,5,mtn,{'w':WHT,'l':LBL,'g':BLU}); put(t,12,12,mouth,{'b':DGY,'k':BLK,'r':LBL}); new['C']=('cave',t,o)
+        t,o=snow(); put(t,9,3,shr,{'k':BLK,'y':YEL,'w':WHT,'l':LGY}); new['+']=('shrine',t,o)
+    if lands.LAND==3:       # the Ashlands
+        def ash(): t,o=base(DGY,BLK); speck(t,4,20,[LGY,BRN]); return t,o
+        new={'s':('ash',)+ash()}
+        t,o=base(RED,BRN); put(t,9,5,wave,{'w':YEL}); put(t,15,11,wave,{'w':SKIN}); put(t,6,17,wave,{'w':YEL}); speck(t,3,14,[SKIN]); new['-']=('lava',t,o)
+        t,o=base(BRN,BLK); speck(t,5,16,[DGY]); speck(t,6,7,[RED]); new['.']=('cinders',t,o)
+        t,o=ash()
+        for x,y in((10,2),(4,9),(18,8),(11,13)): put(t,x,y,["b  b  b"," b b b "," bbbb b","   bbb ","   bb  ","   bb  ","  bbbb "],{'b':BLK})
+        new['f']=('deadwood',t,o)
+        t,o=ash()
+        for x,y in((10,4),(4,10),(17,9),(11,16)): put(t,x,y,hill,{'t':BRN,'h':LGY,'b':BLK})
+        new['h']=('crags',t,o)
+        t,o=ash(); put(t,7,7,vol,{'r':RED,'y':YEL,'d':LGY,'b':BRN}); new['m']=('volcano',t,o)
+        t,o=base(BRN,BLK); speck(t,5,12,[DGY]); put(t,9,6,town,{'r':BLK,'w':LGY,'b':RED,'y':YEL}); new['T']=('town',t,o)
+        t,o=ash(); put(t,7,5,mtn,{'w':LGY,'l':LGY,'g':BRN}); put(t,12,12,mouth,{'b':BLK,'k':RED,'r':YEL}); new['C']=('cave',t,o)
+        t,o=ash(); put(t,9,3,shr,{'k':BLK,'y':YEL,'w':WHT,'l':LGY}); new['+']=('shrine',t,o)
+    if lands.LAND>1: T=[(ch,new[ch][0],p,new[ch][1],new[ch][2]) if ch in new else (ch,nm,p,t,o) for ch,nm,p,t,o in T]
     for ch,nm,p,t,o in T:
         for x in range(8,24): t[0][x]=o                     # top edge
         for y in range(H):                                  # left edges
@@ -112,7 +145,7 @@ def main():
     g+='T_GRASS equ     %d\n'%[t[0] for t in T].index('.')
     g+='T_MTN   equ     %d\n'%[t[0] for t in T].index('m')
     g+='* names, for the status bar\nnametab fdb     '+','.join('name%d'%i for i in range(len(T)))+'\n'+''.join('name%-4dfcc     "%s"\n        fcb     0%s\n'%(i,t[1].upper(),',0'*(8-len(t[1]))) for i,t in enumerate(T) if t[2] or i<2)+''.join('name%-4dequ     name2\n'%i for i,t in enumerate(T) if not t[2] and i>1)
-    g+='* zoomed-out colours, two pixels each\nminis\n'+fcb([int({**MINI,**({'h':'7f','m':'d9'} if lands.LAND==1 else {})}[t[0]],16) for t in T])
+    g+='* zoomed-out colours, two pixels each\nminis\n'+fcb([int({**MINI,**({},{'h':'7f','m':'d9'},{'.':'cc','s':'3c','f':'4c','h':'cb','m':'2c','T':'dd'},{'-':'ed','s':'aa','.':'99','f':'a0','h':'ab','m':'d0','C':'ee'})[lands.LAND]}[t[0]],16) for t in T])
     for i,(ch,nm,p,t,o) in enumerate(T):
         B=[rowbytes(r) for r in t]; b=[]
         for y in range(H): b+=B[y][4-K0[y]:4]
@@ -132,13 +165,13 @@ def main():
     open(SRC+'gfx.asm','w').write(g); open(SRC+'blit.asm','w').write(blit())
     M=open(SRC+lands.MAPS[lands.LAND]).read().split(); N=128
     ch={t[0]:i for i,t in enumerate(T)}; ch['@']=ch['W']=ch['T']
-    for c in '1234567': ch[c]=ch['C']
+    for c in '123456789AB': ch[c]=ch['C']
     ch['X']=ch['$']
     st=[(l.index('@'),y) for y,l in enumerate(M) if '@' in l]
     assert len(M)==N and all(len(l)==N for l in M) and len(st)==1,'map.txt must be 128x128 with one @'
     edge=M[0]+M[-1]+''.join(l[0]+l[-1] for l in M)
     assert all(c in '~-' for c in edge),'the edge of map.txt must be water'
-    o='* Generated from map.txt by tools/gengfx.py\nSTARTC  equ     %d\nSTARTR  equ     %d\nT_BARE  equ     %d               where a treasure was\n'%(*st[0],ch['.s'[lands.LAND]])
+    o='* Generated from map.txt by tools/gengfx.py\nSTARTC  equ     %d\nSTARTR  equ     %d\nT_BARE  equ     %d               where a treasure was\n'%(*st[0],ch['.s.s'[lands.LAND]])+'BOATT   equ     %d               a boat can go on terrain below this: not lava\n'%(1 if lands.LAND==3 else 2)
     import zlib; o+='* so that a game saved on another map isn\'t loaded\nMAPID   equ     %d\n'%(zlib.crc32('\n'.join(open(SRC+f).read() for f in lands.MAPS).encode())&0xFFFF)
     open(SRC+'map.asm','w').write(o)
     z=pack([ch[c] for l in M for c in l],N); assert len(z)<=4096,'map.txt is too complicated: it packs to %d bytes, and 4096 is the most'%len(z)

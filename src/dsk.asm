@@ -9,5 +9,6 @@ DSKCON  equ     $C004           its address is here
 DEFDRV  equ     $095A           BASIC's default drive
 DRGRAM  equ     $0986           what BASIC last put in...
 DSKREG  equ     $FF40           ...the drive control register
-STATS   equ     75              bytes of stats, from day on (see disk.asm)
-NLAND   equ     2               lands there are
+STATS   equ     89              bytes of stats, from day on (see disk.asm)
+VERID   equ     1024               set by tools/build.py: which version this is
+NLAND   equ     4               lands there are

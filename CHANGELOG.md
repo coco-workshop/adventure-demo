@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.16.0] - 2026-12-08
+
+### Added
+- **Two more lands: the Frozen North and the Ashlands**, where rivers of lava bar the way. Ships sail between all four. Each has twelve towns, its own monsters and music, two dungeons, four side quests, three shrines and three treasures.
+- Six more magic things.
+
+### Changed
+- The journal lists the side quests of the land you're in.
+- Saved games hold all four lands. Games saved by 0.14 and 0.15 can still be loaded.
+
+### Fixed
+- Loading a game or sailing with another version's disk in the drive could have crashed the game. Now it says the game disk isn't there.
+
 ## [0.15.0] - 2026-12-08
 
 ### Changed

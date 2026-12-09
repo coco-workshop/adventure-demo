@@ -2,14 +2,16 @@
 """Build release/HEXMAP.BIN and .dsk. Usage: python3 tools/build.py"""
 import os,sys,json
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));sys.path.insert(0,os.path.join(R,'tools'))
-import gengfx,genmusic,gensfx,genfont,gentown,genmon,genitems,gendung,genfinds,lands; from asm6809 import assemble,load
+import gengfx,genmusic,gensfx,genfont,gentown,genmon,genitems,gendung,genfinds,lands; from asm6809 import assemble,load; from lz import lz,unlz
 S_=os.path.join(R,'src','');O=os.path.join(R,'release','')
+VER=(lambda v:(int(v[0])*4096+int(v[1])*64+int(v[2])))(open(os.path.join(R,'VERSION')).read().strip().split('.'))      # from VERSION
+d_=open(S_+'dsk.asm').read(); import re; open(S_+'dsk.asm','w').write(re.sub(r'VERID   equ     \d+',lambda m:'VERID   equ     %d'%VER,d_))
 def build(L):
     """the game, as it is in land L: {page: bytes} that's loaded, and more"""
     lands.LAND=L; mapz=gengfx.main()
     for g in(genmusic,gensfx,genfont,gentown,genmon,genitems,gendung,genfinds): g.main()
     pics=gentown.pictures(); mem,S,exe=assemble(load(S_+'hexmap.asm'))
-    assert S['ramend']<0x5000 and S['sndend']<=0xF00 and max(mem)<0x8000 and max(a for a in mem if a<0x6000)<0x5EB0 and S['ovlend']<0x7C00 and S['monend']<=0x7D00 and S['statend']-S['day']==S['STATS'] and 8+S['STATS']+S['NMON']*5//2<=254 and S['NLAND']==len(lands.MAPS)
+    assert S['ramend']<0x5000 and S['sndend']<=0xF00 and max(mem)<0x8000 and max(a for a in mem if a<0x6000)<0x5EB0 and S['ovlend']<0x7C00 and S['monend']<=0x7D00 and S['statend']-S['day']==S['STATS'] and 8+S['STATS']<=254 and S['NMON']*5//2<=256 and S['UNMON']<=S['NMON'] and S['NLAND']==len(lands.MAPS)
     # HEXMAP.DAT: bank B (code: see bankb.asm), two banks of pictures, and banks E, F and G (code)
     art=genmon.bigart(); bankc=pics[0]+pics[2]; bankd=pics[1]+art+pics[3]; BB=S['BNKB']
     where=[(BB+1,0x6000),(BB+2,0x6000),(BB+1,0x6000+len(pics[0])),(BB+2,0x6000+len(pics[1]+art))]; assert len(bankc)<=8192 and len(bankd)<=8192
@@ -49,7 +51,7 @@ P=[image(x) for x in B]
 for x,p in zip(B,P):
     assert p.keys()==P[0].keys(),'the lands have to be the same size'
     for t in('S','SB','SE','SF','SG'):
-        ok=lambda k,v:k.startswith(('tn','trum','t_sail','CAVE','PORT','START','T_BARE','DEST','WARDEN','MAPID')) or 0x5000<=v<0x6000
+        ok=lambda k,v:k.startswith(('tn','trum','t_sail','dests','sqt','sqw','sqo','sqd','NQ','SQ0','BOATT','CAVE','PORT','START','T_BARE','DEST','WARDEN','MAPID')) or 0x5000<=v<0x6000
         bad=[k for k,v in x[t].items() if v!=b[t].get(k) and not ok(k,v)]; assert not bad,'these move about: %s'%bad
 diff=sorted(k for k in P[0] if any(p[k]!=P[0][k] for p in P)); runs=[]
 for pg,a in diff:
@@ -61,11 +63,17 @@ for pg,a,z in runs:     # (there may be gaps in what's assembled: nothing's to b
 packs=[]
 for x,p in zip(B,P):
     d=bytes(x['mapz']); d=bytes([len(d)>>8,len(d)&255])+d; assert len(d)<0x3F00
-    for pg,a,z in runs: n=z-a+1; d+=bytes([pg,0x80+(a>>8),a&255,n>>8,n&255])+bytes(p[pg,x] for x in range(a,z+1))
-    d+=b'\xff'; d+=bytes(-len(d)%256); packs.append(d); assert len(d)<=8*8192 and len(d)//256<256
+    part=[b'']
+    for pg,a,z in runs:
+        n=z-a+1; r=bytes([pg,0x80+(a>>8),a&255,n>>8,n&255])+bytes(p[pg,x] for x in range(a,z+1))
+        if len(part[-1])+len(r)>8000: part.append(b'')
+        part[-1]+=r
+    for x in part: q=lz(x+b'\xff'); assert unlz(q)==(x+b'\xff',len(q)) and len(q)<7000; d+=b'\1'+q
+    d+=b'\0'; d+=bytes(-len(d)%256); packs.append(d); assert len(d)<=8*8192 and len(d)//256<256
 head=b''; n=1
 for d in packs: k=len(d)//256; head+=bytes([n>>8,n&255,0,k]); n+=k
-lnd=head.ljust(256,b'\0')+b''.join(packs)
+lnd=head.ljust(254,b'\0')+b''.join([bytes([VER>>8,VER&255])]+packs)
+if os.environ.get("SHOW"): print(len(lnd),[len(d) for d in packs],{p:sum(z-a+1 for q,a,z in runs if q==p) for p in {r[0] for r in runs}},len(runs),[len(x["mapz"]) for x in B],len(binf),len(dat))
 # the disk
 dsk=bytearray(b'\xff'*161280); sec=lambda t,s:(t*18+s-1)*256
 fat=bytearray(256); fat[:68]=b'\xff'*68; e=b''; free=list(range(28,68))+list(range(27,-1,-1))

@@ -31,22 +31,30 @@ mtab
         fcb     50,12,70,31,50
         fdb     mname14
         fcb     55,12,80,31,55
+        fdb     mname15
+        fcb     75,14,90,63,75
+        fdb     mname16
+        fcb     85,15,120,63,90
+        fdb     mname17
+        fcb     80,15,120,63,90
+        fdb     mname18
+        fcb     100,17,180,63,120
 * what each looks like
-mart    fcb     0,1,2,3,4,5,6,7,6,2,4,1,2,4,3
+mart    fcb     0,1,2,3,4,5,6,7,6,2,4,1,2,4,3,3,6,4,2
 mname0  fcc     "WOLF"
-        fcb     0,0,0
-mname1  fcc     "GOBLIN"
-        fcb     0
-mname2  fcc     "SKELETON"
-        fcb     0
-mname3  fcc     "TROLL"
-        fcb     0
-mname4  fcc     "SPIDER"
-        fcb     0,0,0
-mname5  fcc     "BANDIT"
-        fcb     0
-mname6  fcc     "OGRE"
         fcb     0,0,0,0,0,0,0
+mname1  fcc     "GOBLIN"
+        fcb     0,0,0
+mname2  fcc     "SKELETON"
+        fcb     0,0,0,0,0
+mname3  fcc     "TROLL"
+        fcb     0,0,0,0,0,0
+mname4  fcc     "SPIDER"
+        fcb     0,0,0,0,0,0,0
+mname5  fcc     "BANDIT"
+        fcb     0,0
+mname6  fcc     "OGRE"
+        fcb     0,0,0,0,0,0,0,0
 mname7  fcc     "DRAGON"
         fcb     0
 mname8  fcc     "OGRE CHIEF"
@@ -62,6 +70,14 @@ mname12 fcc     "PHARAOH"
 mname13 fcc     "SCORPION KING"
         fcb     0
 mname14 fcc     "DJINN LORD"
+        fcb     0
+mname15 fcc     "YETI LORD"
+        fcb     0
+mname16 fcc     "FROST KING"
+        fcb     0
+mname17 fcc     "SALAMANDER KING"
+        fcb     0
+mname18 fcc     "FIRE LORD"
         fcb     0
 merart
         fcb     $FF,$FF,$00,$00,$FF,$FF,$00,$00,$FF,$F0,$00,$00,$FF,$00,$00,$00

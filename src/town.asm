@@ -100,12 +100,16 @@ tn_sail lda     ttype
         ldx     #t_sail
         jsr     Say
         jsr     TnKey
-        tsta
-        bne     ts_no
+        cmpa    #NLAND-1
+        bhs     ts_no
+        ldx     #dests
+        lda     a,x
+        sta     titem
         ldd     #FARE
         jsr     Pay
         bcs     tn_poor
-        lda     #DEST+1
+        lda     titem
+        inca
         sta     sail
         ldx     #t_sea
         jsr     Say

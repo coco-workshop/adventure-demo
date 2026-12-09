@@ -243,4 +243,6 @@ cgend   rmb     2
 fatb    rmb     68
 sbuf    rmb     256
 hbuf    rmb     256
+mbuf    rmb     256
+oldsv   rmb     1
 gend    rmb     1

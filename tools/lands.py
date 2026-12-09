@@ -2,5 +2,5 @@
 """The lands. Each has a map in src/, and the generators make its own pictures, names and so on when LAND is its number.
 tools/build.py builds the game for each, and works out what has to change in memory when you sail to it."""
 LAND=0
-MAPS=['map.txt','desert.txt']
-NAMES=['THE GREEN ISLE','THE BURNING SANDS']
+MAPS=['map.txt','desert.txt','north.txt','ash.txt']
+NAMES=['GREEN ISLE','BURNING SANDS','FROZEN NORTH','ASHLANDS']

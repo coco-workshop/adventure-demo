@@ -66,6 +66,7 @@ st_sq   clr     ,x+
         ldd     #0
         std     tknow
         std     tknow+2
+        std     tknow+4
         clr     sail
         clr     hunger
         clr     barfood

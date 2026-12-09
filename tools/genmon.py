@@ -25,6 +25,11 @@ DESERT={'WOLF':('JACKAL',{'d':TAN,'l':SAND}),'GOBLIN':('GNOLL',{'g':BRN}),'OGRE'
 'SKELETON':('MUMMY',[".....kkkkkk.....","....kwwwwwwk....","....kttttttk....","....kwrwwrwk....","....kttttttk....","....kwwwwwwk....",".....kttttk.....","...kkkwwwwkkk...","kkktttttttttkkk.","kwwwkwwwwwwkwwwk","kttkkttttttkkttk",".kk.kwwwwwwk.kk.","....kttttttk....","....kwwwwwwk....","....kttkkttk....","....kwwkkwwk....","....kttkkttk....","....kwwkkwwk....","...kttk..kttk...","...kkkk..kkkk..."]),
 'TROLL':('DJINN',["......kkkk......",".....kuuuuk.....","....kuuuuuuk....","....kuyuuyuk....","....kuuuuuuk....",".....kukkuk.....","..kkkkuuuukkkk..",".kuuuuuuuuuuuuk.","kuuuuuuuuuuuuuuk","kuukuuuuuuuukuuk","kuukuuuuuuuukuuk","kuukkyyyyyykkuuk",".kk.knnnnnnk.kk.",".....knnnnk.....",".....knnnnk.....","......knnnk.....",".......knnk.....","......knnk......",".......knnk.....","........kk......"]),
 'SPIDER':('SCORPION',[B16]*4+["..........kkk...",".........krrrk..","........krk.krk.","........kk...krk","kk..kk.......krk","krkkrk.......krk","krrrrk......krrk",".kkrk..kkkkkrrk.","..krkkkrrrrrrrk.","..krrrrrrrrrrrk.","..kyrrrrrrrrrk..","...kkrrrrrrrk...","...k.k.k.k.k....","..k.k.k.k.k....."]+[B16]*2)}
+# and in the Frozen North, and the Ashlands
+NORTH={'WOLF':('WHITE WOLF',{'d':WHT,'l':LGY}),'GOBLIN':('ICE IMP',{'g':LBL}),'SKELETON':('ICE WIGHT',{'w':LBL,'b':BLU}),'TROLL':('YETI',{'t':WHT,'b':LGY,'w':YEL}),'SPIDER':('FROST SPIDER',{'d':BLU}),'BANDIT':('RAIDER',{'d':BRN}),'OGRE':('FROST GIANT',{'s':LBL})}
+ASH={'WOLF':('HELLHOUND',{'d':RED,'l':SKIN}),'GOBLIN':('FIRE IMP',{'g':RED,'r':BLK}),'TROLL':('LAVA TROLL',{'t':DGY,'b':RED,'w':YEL,'r':YEL}),'BANDIT':('CULTIST',{'d':RED}),'OGRE':('FIRE GIANT',{'s':SKIN,'b':RED,'r':YEL}),
+'SKELETON':('FLAME SPIRIT',[".......r........","......rr...r....",".r...ryr..rr....",".rr..ryyr.rr..r.","..rr.ryyyrr..rr.","..ryrryyyyrrryr.","..ryyryyyyryyyr.","...ryykyykyyyr..","...ryykyykyyyr..","....ryyyyyyyr...","...rryykkkyyrr..","..ryyryyyyyryyr.",".ryyyrywwyryyyr.",".ryrryywwyyrryr.","..r.ryywwyyr.r..","....ryywwyyr....",".....ryyyyr.....",".....rryyrr.....","......rrrr......",".......rr......."]),
+'SPIDER':('SALAMANDER',[B16]*7+["..kkkk..........",".krrrrk.........","krkrrrrk........","krrrrrrrk.....kk",".kkkrryyrkkkkkrk","..krrrrrryyrryrk","...krryrrrrrrrk.","...krrrryrrrkk..","..krkkrrrrkrk...","..krk.kkkkkrrk..","...k......kkk..."]+[B16]*2)}
 MERCH=['.....kkkkkk.....','....krrrrrrk....','...krrrrrrrrk...','..kkkkkkkkkkkk..','....kssssssk....','....kskssksk....','....kssssssk....','....kwwwwwwk....','.....kwwwwk.....','...kkkwwwwkkk...','..kttttwwttttk..','.kttkttttttkttk.','.kskkttyyttkksk.','..k.kttttttkbbbb','....kttttttkbbbb','....kttttttkbyyb','....kttttttkbbbb','...kttttttttkbbb','...kttttttttk...','...kkkkkkkkkk...']
 KEYS={'.':KEYC,'k':BLK,'d':DGY,'l':LGY,'w':WHT,'y':YEL,'g':LGR,'r':RED,'b':BRN,'t':TAN,'s':SKIN,'u':LBL,'n':BLU}
 #      health, most damage, least gold, extra gold (0 to this; a power of 2 less 1), experience
@@ -33,11 +38,14 @@ STATS={'WOLF':(6,3,2,3,2),'GOBLIN':(8,4,4,7,3),'SKELETON':(12,5,8,7,5),'TROLL':(
 #      take over as you go up in level
 HOMES=[0,0,('GOBLIN','SPIDER','SKELETON','BANDIT'),('WOLF','GOBLIN','BANDIT','GOBLIN'),('WOLF','SPIDER','GOBLIN','BANDIT'),('GOBLIN','SKELETON','TROLL','OGRE'),('SKELETON','TROLL','TROLL','OGRE'),0,0,0,('SPIDER','SKELETON','TROLL','OGRE'),0,('SPIDER','SKELETON','TROLL','OGRE'),0]
 NAMES=list(ART)
+LOOKS=[{},DESERT,NORTH,ASH]
 DHOMES=[0,0,('SPIDER','WOLF','SKELETON','BANDIT'),('GOBLIN','WOLF','BANDIT','SKELETON'),('SPIDER','GOBLIN','BANDIT','BANDIT'),('WOLF','SKELETON','TROLL','OGRE'),('SKELETON','TROLL','TROLL','OGRE')]+HOMES[7:]
+NHOMES=[0,0,('WOLF','GOBLIN','SKELETON','TROLL'),('WOLF','GOBLIN','BANDIT','TROLL'),('WOLF','SPIDER','BANDIT','SKELETON'),('GOBLIN','SKELETON','TROLL','OGRE'),('SKELETON','TROLL','TROLL','OGRE')]+HOMES[7:]
+AHOMES=[0,0,('GOBLIN','SPIDER','SKELETON','WOLF'),('SPIDER','WOLF','BANDIT','SKELETON'),('WOLF','GOBLIN','BANDIT','BANDIT'),('GOBLIN','SPIDER','TROLL','OGRE'),('SKELETON','TROLL','TROLL','OGRE')]+HOMES[7:]
 #      colour of the ground in a battle on each terrain
-GROUND=[2,2,7,5,4,6,8,5,8,10,10,10,10,5]; DGROUND=[2,2,7,5,5,15,7,7,7,10,10,10,10,7]
+GROUND=[2,2,7,5,4,6,8,5,8,10,10,10,10,5]; DGROUND=[2,2,7,5,5,15,7,7,7,10,10,10,10,7]; NGROUND=[2,2,12,12,12,11,11,12,11,10,10,10,10,12]; AGROUND=[2,13,10,9,9,9,9,9,9,10,10,10,10,10]
 #      those that guard dungeons: which they look like, and numbers as above
-BOSSES=[('OGRE CHIEF','OGRE',(45,10,60,31,40)),('BONE KING','SKELETON',(40,9,50,31,35)),('SPIDER QUEEN','SPIDER',(38,8,40,31,30)),('GOBLIN KING','GOBLIN',(32,8,50,31,25)),('PHARAOH','SKELETON',(70,14,100,63,70)),('SCORPION KING','SPIDER',(50,12,70,31,50)),('DJINN LORD','TROLL',(55,12,80,31,55))]
+BOSSES=[('OGRE CHIEF','OGRE',(45,10,60,31,40)),('BONE KING','SKELETON',(40,9,50,31,35)),('SPIDER QUEEN','SPIDER',(38,8,40,31,30)),('GOBLIN KING','GOBLIN',(32,8,50,31,25)),('PHARAOH','SKELETON',(70,14,100,63,70)),('SCORPION KING','SPIDER',(50,12,70,31,50)),('DJINN LORD','TROLL',(55,12,80,31,55)),('YETI LORD','TROLL',(75,14,90,63,75)),('FROST KING','OGRE',(85,15,120,63,90)),('SALAMANDER KING','SPIDER',(80,15,120,63,90)),('FIRE LORD','SKELETON',(100,17,180,63,120))]
 def pixels(a): 
     assert len(a)==20 and all(len(l)==16 for l in a),[l for l in a if len(l)!=16]
     return [[KEYS[c] for c in l] for l in a]
@@ -49,14 +57,14 @@ def strips(p):     # as for the player: see gengfx.py
     return b
 ROAM=NAMES[:-1]    # all but the dragon
 def look(n):
-    d=DESERT.get(n) if lands.LAND==1 else None
+    d=LOOKS[lands.LAND].get(n)
     if not d: return pixels(ART[n])
     return pixels(d[1]) if isinstance(d[1],list) else [[d[1].get(c,KEYS[c]) for c in l] for l in ART[n]]
-def called(n): return DESERT[n][0] if lands.LAND==1 and n in DESERT else n
+def called(n): return LOOKS[lands.LAND].get(n,[n])[0]
 def bigart(): return [b for n in NAMES for b in strips(look(n))]
 def main():
     o='* Generated by tools/genmon.py\n* the kinds that live on each terrain\nmhome\n'
-    for h in (DHOMES if lands.LAND==1 else HOMES): o+='        fcb     '+(','.join(str(NAMES.index(n)) for n in h) if h else '0,0,0,0')+'\n'
+    for h in ([HOMES,DHOMES,NHOMES,AHOMES][lands.LAND]): o+='        fcb     '+(','.join(str(NAMES.index(n)) for n in h) if h else '0,0,0,0')+'\n'
     o+='* pictures, laid out like the player (sprdat)\nmonart\n'
     for n in ROAM: o+='* '+n.lower()+'\n'+fcb(strips(look(n)))
     open(SRC+'mondat.asm','w').write(o)
@@ -64,8 +72,8 @@ def main():
     A=[(n,STATS[n]) for n in NAMES]+[(n,s) for n,_,s in BOSSES]
     for i,(n,s) in enumerate(A): o+='        fdb     mname%d\n        fcb     %d,%d,%d,%d,%d\n'%((i,)+s)
     o+='* what each looks like\nmart    fcb     '+','.join(str(NAMES.index(x)) for x in NAMES+[b[1] for b in BOSSES])+'\n'
-    for i,(n,_) in enumerate(A): z=max(len(n),len(DESERT.get(n,[''])[0])); o+='mname%-3dfcc     "%s"\n        fcb     0%s\n'%(i,called(n),',0'*(z-len(called(n))))
+    for i,(n,_) in enumerate(A): z=max(len(k.get(n,[n])[0]) for k in LOOKS); o+='mname%-3dfcc     "%s"\n        fcb     0%s\n'%(i,called(n),',0'*(z-len(called(n))))
     o+='merart\n'+fcb(strips(pixels(MERCH)))
-    o+='mground fcb     '+','.join('$%X%X'%(g,g) for g in (DGROUND if lands.LAND==1 else GROUND))+'\n'
+    o+='mground fcb     '+','.join('$%X%X'%(g,g) for g in ([GROUND,DGROUND,NGROUND,AGROUND][lands.LAND]))+'\n'
     open(SRC+'monb.asm','w').write(o)
 if __name__=='__main__': main()

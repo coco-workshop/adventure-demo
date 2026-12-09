@@ -256,7 +256,7 @@ mv_ev   ldb     dir2
 mv_mon  ldx     #passtab
         tst     a,x
         bne     mv_go
-        cmpa    #2              water: if we've a boat
+        cmpa    #BOATT          water: if we've a boat
         bhs     mv_blk
         tst     boat
         beq     mv_blk
@@ -1382,10 +1382,10 @@ quest   rmb     1               0 at first; 1 told about the warden, 2 has
 rations rmb     1
 hunger  rmb     1               hours since you ate
 stats   rmb     6               STR, DEX, INT, CON, WIS, CHA
-sq      rmb     12              side quests, and chests: see bankf.asm
-opened  rmb     5
-tgone   rmb     4               traps set off or disarmed,
-doors   rmb     1               and secret doors found
+sq      rmb     20              side quests, and chests: see bankf.asm
+opened  rmb     8
+tgone   rmb     6               traps set off or disarmed,
+doors   rmb     2               and secret doors found
 land    rmb     1               which land we're in
 boat    rmb     1               got a boat?
 shr     rmb     2               shrines visited, and treasures found
@@ -1420,7 +1420,7 @@ inboat  rmb     1
 light   rmb     1               0 day, 1 dusk or dawn, 2 night
 tune    rmb     1               which tune it is,
 tunebuf rmb     TUNELEN         and the notes
-tknow   rmb     4               traps spotted
+tknow   rmb     6               traps spotted
 lastp   rmb     2               where we were last
 chgn    rmb     1               hexes that need drawing
 chg     rmb     16

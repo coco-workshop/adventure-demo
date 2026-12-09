@@ -111,8 +111,45 @@ def desert(seed):
     for ch in '+++XXX':
         p=max(rnd.sample(c,60),key=lambda q:min([math.dist(q,z) for z in got]+[math.dist(q,port)])); got.append(p); m[p[1]][p[0]]=ch
     return m,towns,land
+def cold(x,y,e,k,f,l):
+    """the Frozen North: snow, with ice at the edges and on lakes, and pines"""
+    return '~' if e<.36 else '-' if e<.40 else 's' if e<.44 or l>.76 else 'm' if k>.83 else 'h' if k>.71 else 'f' if f>.60 else '.'
+def burnt(x,y,e,k,f,l):
+    """the Ashlands: ash, cinders and crags. The - is lava, so there's none by the sea"""
+    return '~' if e<.38 else 'm' if k>.84 else '-' if e>.45 and abs(l-.5)<.030 else 'h' if k>.70 else 'f' if f>.66 else '.' if f<.40 else 's'
+def other(kind,seed):
+    f_,home,signs=(cold,'.','89') if kind=='north' else (burnt,'s','AB'); rnd=random.Random(seed); h=[noise(rnd,c) for c in(26,12,6)]; w=[noise(rnd,c) for c in(13,6)]; mt=noise(rnd,14); lk=[noise(rnd,c) for c in(11,5)]; C=(N-1)/2; m=[]
+    for y in range(N):
+        row=[]
+        for x in range(N):
+            d=max(abs(x-C),abs(y-C))/C; d=.5*d+.5*min(1.2,math.hypot(x-C,y-C)/C)
+            e=.5*h[0](x,y)+.32*h[1](x,y)+.18*h[2](x,y)+.2-.85*d**5; f=.6*w[0](x,y)+.4*w[1](x,y)
+            row.append('~' if min(x,y,N-1-x,N-1-y)<3 else f_(x,y,e,e+.34*(mt(x,y)-.5),f,.7*lk[0](x,y)+.3*lk[1](x,y)))
+        m.append(row)
+    for _ in range(2):
+        n=[r[:] for r in m]
+        for y in range(3,N-3):
+            for x in range(3,N-3):
+                a=[m[j][i] for i,j in around(x,y)]
+                if m[y][x] not in a: n[y][x]=max(sorted(set(a)),key=a.count)
+        m=n
+    near=lambda p,cs,k:sum(m[j][i] in cs for j in range(p[1]-k,p[1]+k+1) for i in range(p[0]-k,p[0]+k+1) if 0<=i<N and 0<=j<N)
+    mid=min(((x,y) for y in range(N) for x in range(N) if m[y][x]==home),key=lambda p:math.dist(p,(C,C))); land=reach(m,mid); sea='~-' if kind=='north' else '~'
+    port=max((p for p in sorted(land) if m[p[1]][p[0]] in '.s' and 12<near(p,sea,4)<40 and near(p,sea,1) and near(p,'hm',4)<6),key=lambda p:abs(p[0]-C)+abs(p[1]-C)); towns=[port]
+    o=[p for p in sorted(land) if m[p[1]][p[0]] in '.s']; rnd.shuffle(o)
+    for p in o:
+        if len(towns)<12 and all(math.dist(p,t)>18 for t in towns): towns.append(p)
+    for x,y in towns: m[y][x]='T'
+    m[port[1]][port[0]]='@'; at=[]
+    for ch in signs:
+        c=[p for p in sorted(land) if m[p[1]][p[0]] in 'hm' and near(p,'hm',1)>=7 and math.dist(p,port)>35 and all(math.dist(p,t)>4 for t in towns) and all(math.dist(p,a)>25 for a in at)]
+        p=rnd.choice(c); at.append(p); m[p[1]][p[0]]=ch
+    c=[p for p in sorted(land) if m[p[1]][p[0]] in 'fmhs.' and all(math.dist(p,t)>6 for t in towns) and all(math.dist(p,a)>6 for a in at)]; got=[]
+    for ch in '+++XXX':
+        p=max(rnd.sample(c,60),key=lambda q:min([math.dist(q,z) for z in got]+[math.dist(q,port)])); got.append(p); m[p[1]][p[0]]=ch
+    return m,towns,land
 if __name__=='__main__':
-    # python3 tools/genmap.py [seed], or python3 tools/genmap.py desert [seed]
-    d=sys.argv[1:2]==['desert']; a=sys.argv[2:] if d else sys.argv[1:]
-    m,t,land=(desert if d else gen)(int(a[0]) if a else 1)
-    open(os.path.join(R,'src','desert.txt' if d else 'map.txt'),'w').write('\n'.join(''.join(r) for r in m)+'\n'); print(len(t),'towns;',len(land),'hexes to walk')
+    # python3 tools/genmap.py [seed], or python3 tools/genmap.py desert (or north, or ash) [seed]
+    k=sys.argv[1] if sys.argv[1:] and not sys.argv[1].isdigit() else 'map'; a=sys.argv[2:] if k!='map' else sys.argv[1:]; seed=int(a[0]) if a else 1
+    m,t,land=gen(seed) if k=='map' else desert(seed) if k=='desert' else other(k,seed)
+    open(os.path.join(R,'src',k+'.txt'),'w').write('\n'.join(''.join(r) for r in m)+'\n'); print(len(t),'towns;',len(land),'hexes to walk')

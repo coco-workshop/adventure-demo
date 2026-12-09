@@ -423,6 +423,7 @@ tm_lp   cmpd    ,x
 tm_x    ldx     2,x
         rts
 
+        include townn.asm
         include camp.asm
         include dungeon.asm
         include wild.asm

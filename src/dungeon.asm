@@ -3,7 +3,7 @@
 * There are two lists of monsters, too: the one that's not in use is
 * kept in bank F
 ********************************************************************
-UNMON   equ     46              monsters underground
+UNMON   equ     64              monsters underground
 
 * Swap: down to the dungeons' map, or back up
 Swap    lda     #BNKF
