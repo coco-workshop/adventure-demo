@@ -10,9 +10,9 @@
 
 The Long Dusk is a complete role-playing game for a 512K CoCo 3: roll a hero, explore, fight, and find out what's behind it all. It's written in 6809 assembly, and it fits on one floppy disk.
 
-![The whole map, part explored](docs/images/fog.png)
+![The map, just begun](docs/images/fog.png)
 
-*The Green Isle, part explored. Towns are white, and the box is you. Fog hides the rest until you've been there.*
+*The Green Isle, a few towns from home. Towns are white, and the flashing box is you. Fog hides the rest until you've been there.*
 
 This guide has no spoilers.
 
