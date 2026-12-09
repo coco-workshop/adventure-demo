@@ -1,40 +1,8 @@
-# The Long Dusk: how it works, and how to change it
+# The Long Dusk: building it, and changing it
 
 **Spoilers!** This page, the source and the [changelog](../CHANGELOG.md) give away the story. If you want to play it first, go back to the [player's guide](../README.md).
 
-## How it works
-
-- **Scrolling:** the screen is the GIME's 256-byte-wide virtual screen. Columns wrap round every 256 bytes, and rows every 984, and are redrawn as they come into view. The GIME can't wrap rows itself, so hexes in the first screenful after a seam are drawn twice, there and 984 rows on, and the view can run straight over it. A margin of hexes is kept drawn just off the screen, so a move in any direction can start at once; the new margin is drawn during the move, a few hexes a frame.
-- **Moving pictures:** the fire, stars, smoke and water are colour cycling. Each picture keeps a few of the 16 colours for it.
-- **Status bar:** the GIME scrolls the whole screen, so the bar is drawn over the map only while you stand still, and what was under it is put back before you move.
-- **Town and battle screens:** drawn on four pages of the map's screen memory that are far from the view, and so free.
-- **Fog of war:** walking only notes what has been seen, a bit for each hex. The zoomed-out map is brought up to date when you zoom.
-- **Saving:** done with Disk BASIC's own disk routine (DSKCON), so it should work with any drive BASIC can use. BASIC stays in memory in pages `$3C-$3F`, and the game leaves its variables alone.
-- **Lands:** `DUSK.LND` holds each land's packed map, and everything else that's different there: tiles, names, monsters, pictures, the tune. The build makes the whole game once for each land, finds the bytes that differ, and those are what's loaded over the top when you sail.
-- **Monsters:** a monster's hex has bit 7 set in the map, so it is drawn along with its hex.
-- **Starting up:** the last thing `LOADM` loads is a jump to the game, in a RAM hook that BASIC calls to print `OK`.
-- **Banks:** towns, battles, the inventory, dungeons and pictures are in `DUSK.DAT`. The game's first act is to load it, through DSKCON, into pages of its own, and it swaps them in at `$6000` as needed.
-- **Memory:**
-
-  | Where | What |
-  |---|---|
-  | `$0E00-$4FFF` | main program, starting with the music player in its own direct page |
-  | `$5000-$5FFF` | the packed map and start-up code when loaded; then wave tables |
-  | `$6000-$7FFF` | monsters and fog; or bank B, E, F or G |
-  | pages `$00-$26` | the map's screen |
-  | page `$27` | what has been seen of each land |
-  | page `$28` | bank B: towns, battles and camping |
-  | pages `$29-$2A` | packed pictures, and monsters drawn in battle |
-  | page `$2B` | bank E: the inventory, and rolling your hero |
-  | page `$2C` | bank F: chests, traps, side quests, the journal, the menu and the tunes |
-  | pages `$2D-$2E` | the dungeons, all on one 128x128 map |
-  | page `$2F` | bank G: magic, shrines, treasures, help, and saving, loading and sailing |
-  | pages `$30-$31` | the map |
-  | pages `$32-$35` | the zoomed-out map |
-  | page `$36` | the status bar's work space |
-  | page `$37` | fog of war |
-  | pages `$38-$3B` | the program |
-  | pages `$3C-$3F` | BASIC, for saving games |
+How it works (graphics, sound, banks, memory, compression and disk) is in the [technical brief](TRICKS.md).
 
 ## Building
 

@@ -162,7 +162,7 @@ There's one saved game, `DUSK.SAV`, on the game disk. It holds everything but th
 
 ## For programmers
 
-The tricks that make it go are in [docs/TRICKS.md](docs/TRICKS.md), with no spoilers. The details, and how to build and change it, are in [docs/TECHNICAL.md](docs/TECHNICAL.md). That page, the source and the [changelog](CHANGELOG.md) are **full of spoilers**.
+How it works (scrolling, sound, memory banks, compression and the disk) is in the [technical brief](docs/TRICKS.md), which has no spoilers. How to build and change it is in [docs/TECHNICAL.md](docs/TECHNICAL.md). That page, the source and the [changelog](CHANGELOG.md) are **full of spoilers**.
 
 Found a bug? Please open an issue.
 
