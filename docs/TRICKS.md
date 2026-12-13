@@ -6,9 +6,9 @@ How a 1.79 MHz 8-bit computer gets a scrolling world, music and five maps' worth
 |---|---|
 | Machine | CoCo 3: 6809 at 1.79 MHz, GIME graphics, 512K, no sprites, no blitter, no sound chip |
 | Screen | 320×200, 16 colours, 60 frames a second |
-| Walking | 12 frames a hex, 94% of the time (measured; 96% with no roads in view) |
-| Music | two voices and effects, about 4,000 samples a second, in software |
-| Disk | 156K; the game fills every granule |
+| Walking | 12 frames a hex, 96% of the time (measured) |
+| Music | two voices and effects, about 4,000 samples a second, in software; outdoors, only effects |
+| Disk | 156K; the game fills all but one granule |
 
 **Contents:** [Graphics](#graphics) · [Sound](#sound) · [Memory and banks](#memory) · [Compression](#compression) · [Disk](#disk) · [Odds and ends](#odds-and-ends) · [Tools](#tools)
 
@@ -34,6 +34,8 @@ How a 1.79 MHz 8-bit computer gets a scrolling world, music and five maps' worth
 
 **No pops.** Volume is sixteen wave tables, not a multiplication. A change of volume waits until the wave crosses zero.
 
+**Quiet outdoors.** There's music in towns, dungeons, camps and battles, but not on the map. There, the timer is stopped, and only an effect (a footstep, a chime) starts it, for as long as it lasts. The player takes about a fifth of the CPU while it runs, so walking gets that back.
+
 ## Memory
 
 The 6809 can only see 64K at a time. The GIME's MMU shows it any eight of the machine's 64 pages, of 8K each. All 64 are spoken for.
@@ -44,8 +46,8 @@ The 6809 can only see 64K at a time. The GIME's MMU shows it any eight of the ma
 |---|---|
 | `$0000-$0DFF` | BASIC's variables, left alone for the disk routines, and our stack |
 | `$0E00-$0EFF` | the music player, which is also the direct page |
-| `$0F00-$4BD7` | the main program: always here |
-| `$4BD8-$4FF6` | its variables (9 bytes are left!) |
+| `$0F00-$4C77` | the main program: always here |
+| `$4C78-$4F40` | its variables (191 bytes are left) |
 | `$5000-$5FFF` | the music's wave tables |
 | `$6000-$7FFF` | **the bank window**: one of five programs (below) |
 | `$8000-$FDFF` | **the work window**: screen memory, maps, or whatever's being worked on |
@@ -79,13 +81,13 @@ Five are programs, each assembled on its own to run at `$6000`. Two are just pic
 
 | Bank | Bytes | What's in it |
 |---|---|---|
-| A | 7,157 | what's needed while walking: monsters, fog, roads, going in and out of things, hunting. It's in the window unless something else is wanted |
-| B | 7,861 | towns, shops, battles, camping, merchants |
+| A | 7,113 | what's needed while walking: monsters, fog, roads, going in and out of things, hunting. It's in the window unless something else is wanted |
+| B | 7,914 | towns, shops, battles, camping, merchants |
 | C | 8,167 | packed pictures of villages and forts; pages of story |
 | D | 8,072 | packed pictures of harbours and camps; monsters, for battles |
-| E | 7,819 | rolling your hero, the inventory, pictures of things |
-| F | 7,157 | chests, traps, secret doors, side quests, the journal, the menu, the tunes; laying roads, and finding a road hex's tile |
-| G | 7,062 | magic, shrines, treasure, digging, help, the story, and everything to do with the disk |
+| E | 7,854 | rolling your hero, the inventory, pictures of things |
+| F | 6,551 | chests, traps, secret doors, side quests, the journal, the menu, the tunes; laying roads, and finding a road hex's tile |
+| G | 7,038 | magic, shrines, treasure, digging, help, the story, and everything to do with the disk |
 
 A call to another bank goes through the main program, which is always there:
 
@@ -182,12 +184,12 @@ ul_x    rts
 
 ## Disk
 
-A 35-track floppy has 68 granules of 2,304 bytes. The game uses all of them.
+A 35-track floppy has 68 granules of 2,304 bytes. The game uses 67.
 
 | File | Granules | What | When it's read |
 |---|---|---|---|
 | `DUSK.BIN` | 12 | the main program, bank A, the first map (packed) and start-up code | `LOADM` |
-| `DUSK.DAT` | 18 | banks B to G, the dungeons' map and the first land's road tiles, all packed | once, at the start |
+| `DUSK.DAT` | 17 | banks B to G, the dungeons' map and the first land's road tiles, all packed | once, at the start |
 | `DUSK.LND` | 34 | the lands: a packed map and packed changes for each | when you sail, or load a game from another land |
 | `DUSK.SAV` | 4 | your saved game, near the directory so the head hasn't far to go | when you save or load |
 

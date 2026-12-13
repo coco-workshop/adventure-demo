@@ -5,6 +5,17 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.22.0] - 2026-12-13
+
+### Added
+- Buying and selling ask first: "BUY X FOR N GOLD? Y OR N", "SELL IT FOR N GOLD? Y OR N". What you can't afford is refused at once.
+- A red skull next to the terrain's name in the status bar while you're in a dangerous place.
+
+### Changed
+- **No music outdoors**, only effects. With nothing to play, the music's timer is stopped there, which gives walking about a fifth of the CPU back: 96% of steps now take their 12 frames. "Greensleeves" and the lands' outdoor tunes are gone.
+- The music in towns, dungeons, camps and battles is a bit over half as loud.
+- A message in the status bar gives way to the status again after 4 seconds, if you stand still.
+
 ## [0.21.1] - 2026-12-09
 
 ### Changed

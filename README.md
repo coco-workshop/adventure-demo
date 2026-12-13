@@ -28,14 +28,14 @@ This guide has no spoilers.
 
 ## What's in it
 
-- **Four lands** to explore by land and sea, each 128×128 hexes, with its own scenery, towns, monsters and music
+- **Four lands** to explore by land and sea, each 128×128 hexes, with its own scenery, towns and monsters
 - **Over fifty towns**, with inns, shops, gossip and people who need help
 - **Dungeons** with traps, secret doors, treasure and something nasty guarding it
 - **A main story** that takes you a long way from home, and **twenty side quests**
 - **Six stats, twenty levels, five spells**, ten places to wear things, and more than forty things to wear in them
 - **Roads** between many towns, with forks, dead ends and things buried, and **dangerous places** off the beaten track
 - **Food, hunting, camping, boats**, isles to find, and things that come out at night, or up from the sea
-- **Smooth scrolling** in 320×200 and 16 colours, with two-voice music and sound effects
+- **Smooth scrolling** in 320×200 and 16 colours, with sound effects, and two-voice music in towns, dungeons, camps and battles
 
 ## Getting started
 
@@ -80,6 +80,7 @@ Don't write-protect the disk: your game is saved on it. RESET quits to BASIC.
 | F1 or Enter | menu |
 | ? | help |
 | N | music on or off |
+| Y / N | yes or no, when asked (buying, selling, camping...) |
 | T | smooth or coarse scrolling |
 
 The right joystick walks, too, once you've pressed its button.
@@ -137,7 +138,7 @@ Camping takes eight hours and a ration, and gives you back half your health. Som
 
 Grass and towns are quick to cross, sand and forest slower, hills slower still, and mountains slowest of all. You can slip in the mountains, too. Roads are quickest of all. Monsters that come out at night are worse.
 
-Where a road just stops, it's worth digging (X). Some places feel wrong as you walk in: they're more dangerous, and more rewarding.
+Where a road just stops, it's worth digging (X). Some places feel wrong as you walk in, and a red skull shows in the status bar while you're there: they're more dangerous, and more rewarding.
 
 Harbours sell a folding **boat**. With one, just walk out onto the water, but you're not alone out there, and the little isles offshore are guarded. They also sell passage on a **ship** to other lands. The sea is wide: you'll want to be stronger before you go.
 
@@ -175,6 +176,6 @@ Found a bug? Please open an issue.
 
 ## Credits
 
-Made for the [coco-workshop](https://github.com/coco-workshop) by BlueTip, in conversation with Claude AI. The tune you'll hear outdoors first is "Greensleeves".
+Made for the [coco-workshop](https://github.com/coco-workshop) by BlueTip, in conversation with Claude AI.
 
 GPL-3.0-or-later: see [LICENSE](LICENSE).
