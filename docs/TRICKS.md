@@ -30,11 +30,11 @@ How a 1.79 MHz 8-bit computer gets a scrolling world, music and five maps' worth
 
 ## Sound
 
-**A software synthesizer in one page.** The GIME's timer interrupts 4,000 times a second. Each time, two 16-bit phases step through wave tables, a sound effect is added, and one sample goes to the 6-bit DAC. It uses the FIRQ, which saves only two registers, and the code rewrites its own instructions so as not to need more. The whole player fits in 256 bytes, so it can be the direct page, where every variable is a byte shorter and a cycle faster.
+**A software synthesizer in one page.** The GIME's timer interrupts 4,000 times a second. Each time, two 16-bit phases step through wave tables, a sound effect is added, and one sample goes to the 6-bit DAC. It uses the FIRQ, which saves only two registers, and the code rewrites its own instructions so as not to need more: each voice's phase and step live in the operands of its own `ldd` and `addd`, and the two waves are added straight from their tables (ideas from Simon Jonassen's DIPOLE). Moving the tune on is left to the GIME's vertical border IRQ, 60 times a second, so a sample is all the FIRQ does. The whole player fits in 256 bytes, so it can be the direct page, where every variable is a byte shorter and a cycle faster. It takes a fifth of the CPU while it runs (measured), down from a quarter.
 
 **No pops.** Volume is sixteen wave tables, not a multiplication. A change of volume waits until the wave crosses zero.
 
-**Quiet outdoors.** There's music in towns, dungeons, camps and battles, but not on the map. There, the timer is stopped, and only an effect (a footstep, a chime) starts it, for as long as it lasts. The player takes about a fifth of the CPU while it runs, so walking gets that back.
+**Quiet outdoors.** There's music in towns, dungeons, camps and battles, but not on the map. There, the timer is stopped, and only an effect (a footstep, a chime) starts it, for as long as it lasts. So walking gets the player's fifth of the CPU back.
 
 ## Memory
 
@@ -46,8 +46,8 @@ The 6809 can only see 64K at a time. The GIME's MMU shows it any eight of the ma
 |---|---|
 | `$0000-$0DFF` | BASIC's variables, left alone for the disk routines, and our stack |
 | `$0E00-$0EFF` | the music player, which is also the direct page |
-| `$0F00-$4C77` | the main program: always here |
-| `$4C78-$4F40` | its variables (191 bytes are left) |
+| `$0F00-$4CA1` | the main program: always here |
+| `$4CA2-$4F6A` | its variables (149 bytes are left) |
 | `$5000-$5FFF` | the music's wave tables |
 | `$6000-$7FFF` | **the bank window**: one of five programs (below) |
 | `$8000-$FDFF` | **the work window**: screen memory, maps, or whatever's being worked on |
@@ -87,7 +87,7 @@ Five are programs, each assembled on its own to run at `$6000`. Two are just pic
 | D | 8,072 | packed pictures of harbours and camps; monsters, for battles |
 | E | 7,854 | rolling your hero, the inventory, pictures of things |
 | F | 6,551 | chests, traps, secret doors, side quests, the journal, the menu, the tunes; laying roads, and finding a road hex's tile |
-| G | 7,038 | magic, shrines, treasure, digging, help, the story, and everything to do with the disk |
+| G | 7,049 | magic, shrines, treasure, digging, help, the story, and everything to do with the disk |
 
 A call to another bank goes through the main program, which is always there:
 
@@ -244,7 +244,7 @@ Files are found by name, and followed through the disk's allocation table, so a 
 
 **Keyboard.** Read straight from the PIA. The first of two arrow keys waits two frames for the second, so diagonals work.
 
-**Interrupts.** Only the music's. The stack pointer's always good, so it can happen anywhere but inside the disk routines.
+**Interrupts.** Only the music's: the FIRQ for samples and an IRQ, once a frame, for the tune. The stack pointer's always good, so they can happen anywhere but inside the disk routines, where they're off; any IRQ then is BASIC's, and goes on to it.
 
 ## Tools
 

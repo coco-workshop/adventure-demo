@@ -5,6 +5,11 @@
 All notable changes to this project are documented here. The project uses
 vMAJOR.MINOR.PATCH versions (see [VERSION](VERSION)).
 
+## [0.22.1] - 2026-12-13
+
+### Changed
+- **A faster music player:** it takes a fifth of the CPU while music plays, down from a quarter (measured in a town), and the music sounds the same. The tune now moves on from the GIME's vertical border interrupt, 60 times a second, and each voice's phase and step live in the player's own instructions, an idea from Simon Jonassen's DIPOLE. Dungeons scroll a little more smoothly (96% of steps on time, from 95%).
+
 ## [0.22.0] - 2026-12-13
 
 ### Added
