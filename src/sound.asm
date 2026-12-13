@@ -17,18 +17,18 @@ voice1  fdb     0               0  phase step
         fcb     1               4  ticks left in this note
         fcb     0               5  volume now, 0-7
         fcb     1               6  ticks to next fade step
-        fcb     6               7  ticks per fade step
-        fcb     3               8  volume it fades to
+        fcb     3               7  ticks per fade step
+        fcb     2               8  volume it fades (or swells) to
         fcb     WAVES/256       9  wave tables, high byte
         fdb     spg1            10 where to put the one wanted
         fdb     tunebuf         12 loop point
-        fcb     7               14 volume at the start of a note
+        fcb     4               14 volume at the start of a note
 voice2  fdb     0
         fdb     tunebuf
-        fcb     1,0,1,5,1,WAVES/256+8
+        fcb     1,0,1,3,1,WAVES/256+8
         fdb     spg2
         fdb     tunebuf
-        fcb     5
+        fcb     3
 sph1    fdb     0               phases
 sph2    fdb     0
 ssv     fdb     0               saved D
@@ -109,14 +109,16 @@ stx1    puls    x,y
 
 vtick   dec     4,x
         beq     vnext
-        dec     6,x             same note: fade a little?
+        dec     6,x             same note: fade a little, or swell?
         bne     vx
         lda     7,x
         sta     6,x
         lda     5,x
         cmpa    8,x
-        bls     vx
-        deca
+        beq     vx
+        bhi     vdown
+        adda    #2
+vdown   deca
         bra     vset
 vnext   ldy     2,x             next note
 vn1     lda     ,y+
@@ -127,10 +129,11 @@ vn1     lda     ,y+
 vn2     ldb     ,y+
         stb     4,x
         sty     2,x
-        lsla
-        ldy     #notes
+        lsla                    (up to 254 notes: A-128 is
+        eora    #$80             the offset from notes+128)
+        ldy     #notes+128
         ldd     a,y
-        beq     vset            a rest: fade to nothing (A = 0)
+        beq     vrest           a rest: fade to nothing (A = 0)
         std     ,x
         lda     7,x
         sta     6,x
@@ -140,4 +143,6 @@ vset    sta     5,x
         ldy     10,x
         sta     ,y
 vx      rts
+vrest   sta     6,x             (and no swelling back for 255 ticks)
+        bra     vset
 sndend  rmb     1

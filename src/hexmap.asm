@@ -83,6 +83,7 @@ FTUNE   equ     $601B
 FLIGHT  equ     $601E
 FDECK   equ     $6021
 FRTILE  equ     $6024
+FCOMP   equ     $6027
 BNKG    equ     BNKB+7          and into bank G: see bankg.asm
 GHELP   equ     $6000
 GCAST   equ     $6003
@@ -141,7 +142,15 @@ Begin   lda     #255
         jsr     Leave
 
 * --- main loop ----------------------------------------------------
-main    ldx     fight           a monster?
+main    tst     tune            outdoors, the music's made up: has
+        bne     mn_fgt           the piece ended?
+        ldd     voice1+12
+        addd    #2
+        cmpd    voice1+2
+        bne     mn_fgt
+        ldx     #FCOMP          yes: another
+        jsr     CallF
+mn_fgt  ldx     fight           a monster?
         beq     mn_peac
         jsr     Fight
         jmp     mn_idle
