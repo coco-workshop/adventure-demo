@@ -9,6 +9,7 @@ BARPG   equ     $36             8K page for its work space...
 BARSV   equ     $C000           ...the map under it
 BARBUF  equ     $C640           ...and the bar, drawn as 160-byte rows
 BARWT   equ     10              frames standing still before it shows
+MSGWT   equ     240             and a message stays, if you stand still
 
 BarOn   lda     #BARPG
         sta     $FFA6
@@ -65,7 +66,17 @@ bn_nomg ldd     pcol
         ldx     #nametab
         ldx     a,x
 bn_nam  jsr     PutStr
-        jsr     PutClock
+        lda     hraw            somewhere dangerous: a red skull
+        bita    #$40
+        beq     bn_clk
+        inc     tcol
+        lda     #$DD
+        sta     tclr
+        lda     #'#             (# is a skull, in our font)
+        jsr     PutCh
+        lda     #$CC
+        sta     tclr
+bn_clk  jsr     PutClock
         bra     bn_wl
 bn_cav  jsr     DungNam
         bra     bn_in
@@ -186,7 +197,7 @@ PutWlth
 PutStr  lda     ,x+
         beq     ps_x
         pshs    x
-        bsr     PutCh
+        jsr     PutCh
         puls    x
         bra     PutStr
 ps_x    rts
@@ -277,6 +288,39 @@ s_pots  fcc     "POTIONS "
 s_food  fcc     " FOOD "
         fcb     0
 s_hung  fcc     "HUNGRY"
+        fcb     0
+* AskGold: string X, number D, then " GOLD? Y OR N", and YesNo
+AskGold pshs    d
+        jsr     PutStr
+        puls    d
+        jsr     PutNum
+        ldx     #s_gyn
+        jsr     PutStr
+* YesNo: wait for Y or N, and for it to be let go. Z set for Y
+YesNo
+ak_lp   jsr     WaitV
+        lda     #$FD            Y
+        jsr     KeyCol
+        anda    #8
+        bne     ak_yes
+        lda     #$BF            N
+        jsr     KeyCol
+        anda    #2
+        beq     ak_lp
+        lda     #1
+        bra     ak_got
+ak_yes  clra
+ak_got  pshs    a
+ak_up   jsr     WaitV           wait for the key to be let go
+        clr     $FF02
+        lda     $FF00
+        ora     #$80
+        inca
+        bne     ak_up
+        puls    a
+        tsta
+        rts
+s_gyn   fcc     " GOLD? Y OR N"
         fcb     0
 s_strv  fcc     "STARVING"
         fcb     0

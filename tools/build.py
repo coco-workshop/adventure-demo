@@ -20,7 +20,7 @@ def build(L):
     def bank(name,extra=''):     # assemble one, which can use anything in the main program, below $5000, and any constant
         src=extra+load(S_+name); own={l.split()[0] for l in src.split('\n') if l and not l[0].isspace() and l[0]!='*'}
         pre=''.join('%s equ %d\n'%(k,v) for k,v in S.items() if k not in own and (k in('ESELL','BCAVE','BBATTLE','FTALK','FSAY','FKILL','GCAST','GTALE','FSYNC','FDECK','FRTILE','mons','monend','lmsg','ELDMSG') or not 0x6000<=v<0x8000))
-        m,s,_=assemble(pre+src); assert max(m)<0x7F00,name; dup=[k for k in own if k in S and not 0x6000<=S[k]<0x8000]
+        m,s,_=assemble(pre+src); assert max(m)<0x7F00,(name,hex(max(m))); dup=[k for k in own if k in S and not 0x6000<=S[k]<0x8000]
         if dup: print('note: also in the main program:',name,dup)
         return bytes(m.get(x,0) for x in range(0x6000,max(m)+1)),{k:v for k,v in s.items() if k in own}
     bankg,SG=bank('bankg.asm',''.join('%s equ %d\n'%(k,v) for k,v in tale.items() if k[:2]=='t_')+'TALEPG  equ %d\n'%(BB+1))

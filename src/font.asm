@@ -46,4 +46,5 @@ font
         fcb     $00,$30,$30,$00,$30,$30,$00
         fcb     $00,$10,$10,$7C,$10,$10,$00
         fcb     $00,$00,$00,$7C,$00,$00,$00
-punct   fcb     $2F,$2E,$2C,$27,$21,$3F,$3A,$2B,$2D      the characters from 37 on
+        fcb     $38,$7C,$54,$7C,$38,$28,$00
+punct   fcb     $2F,$2E,$2C,$27,$21,$3F,$3A,$2B,$2D,$23      the characters from 37 on

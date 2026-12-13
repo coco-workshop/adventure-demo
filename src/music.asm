@@ -35,95 +35,15 @@ notes
         fdb     11458
         fdb     12139
         fdb     12861
-        fdb     426
-        fdb     451
-        fdb     478
-        fdb     506
-        fdb     536
-        fdb     568
-        fdb     602
-        fdb     638
-        fdb     676
-        fdb     716
-        fdb     759
-        fdb     804
-        fdb     852
-        fdb     902
-        fdb     956
-        fdb     1013
-        fdb     1073
-        fdb     1137
-        fdb     1204
-        fdb     1276
-        fdb     1352
-        fdb     1432
-        fdb     1517
-        fdb     1608
-        fdb     1703
-        fdb     1804
-        fdb     1912
-        fdb     2025
-        fdb     2146
-        fdb     2274
-        fdb     2409
-        fdb     2552
-        fdb     2704
-        fdb     2864
-        fdb     3035
-        fdb     3215
-        fdb     3406
-        fdb     3609
-        fdb     3824
-        fdb     4051
-        fdb     4292
-        fdb     4547
-        fdb     4817
-        fdb     5104
-        fdb     5407
-        fdb     1017
-        fdb     1077
-        fdb     1141
-        fdb     1209
-        fdb     1281
-        fdb     1357
-        fdb     1438
-        fdb     1524
-        fdb     1614
-        fdb     1710
-        fdb     1812
-        fdb     1920
-        fdb     2034
-        fdb     2155
-        fdb     2283
-        fdb     2418
-        fdb     2562
-        fdb     2715
-        fdb     2876
-        fdb     3047
-        fdb     3228
-        fdb     3420
-        fdb     3624
-        fdb     3839
-        fdb     4067
-        fdb     4309
-        fdb     4565
-        fdb     4837
-        fdb     5125
-        fdb     5429
-* Compose's notes: GLO up from GBASE, and the echo's, a little sharp, DLO up from DBASE
-GBASE   equ     32
-GLO     equ     20
-DBASE   equ     77
-DLO     equ     35
-TUNELEN equ     272             the longest tune, or piece made up outdoors
+TUNELEN equ     272             the longest tune
 * one cycle of each voice's wave, 64 steps, signed
 wave1
-        fcb     0,4,8,12,16,20,23,25,27,29,30,31,31,31,30,29
-        fcb     27,26,24,22,19,17,15,13,11,9,8,6,5,3,2,1
-        fcb     0,-1,-2,-3,-5,-6,-8,-9,-11,-13,-15,-17,-19,-22,-24,-26
-        fcb     -27,-29,-30,-31,-31,-31,-30,-29,-27,-25,-23,-20,-16,-12,-8,-4
+        fcb     0,1,2,4,5,6,7,7,8,8,9,9,9,9,9,8
+        fcb     8,7,7,6,6,5,4,4,3,3,2,2,1,1,1,0
+        fcb     0,0,-1,-1,-1,-2,-2,-3,-3,-4,-4,-5,-6,-6,-7,-7
+        fcb     -8,-8,-9,-9,-9,-9,-9,-8,-8,-7,-7,-6,-5,-4,-2,-1
 wave2
-        fcb     0,8,15,21,26,29,31,31,30,28,25,22,20,17,15,14
-        fcb     13,12,12,11,11,10,9,8,7,5,4,3,2,1,0,0
-        fcb     0,0,0,-1,-2,-3,-4,-5,-7,-8,-9,-10,-11,-11,-12,-12
-        fcb     -13,-14,-15,-17,-20,-22,-25,-28,-30,-31,-31,-29,-26,-21,-15,-8
+        fcb     0,2,4,6,7,8,9,9,9,8,7,7,6,5,4,4
+        fcb     4,3,3,3,3,3,3,2,2,2,1,1,0,0,0,0
+        fcb     0,0,0,0,0,-1,-1,-2,-2,-2,-3,-3,-3,-3,-3,-3
+        fcb     -4,-4,-4,-5,-6,-7,-7,-8,-9,-9,-9,-8,-7,-6,-4,-2

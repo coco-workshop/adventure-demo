@@ -220,6 +220,29 @@ sh_1    cmpa    #7
 sh_out  rts
 sh_buy  sta     titem
         jsr     Goods
+        ldd     gold
+        cmpd    tprice
+        lblo    sh_poor
+        jsr     Say0            sure?
+        lda     #MSGY
+        jsr     TextY
+        lda     #1
+        sta     tcol
+        lda     #$77
+        sta     tclr
+        ldx     #t_buy1
+        jsr     PutStr
+        lda     tid
+        jsr     ItemX
+        ldx     ,x
+        jsr     PutStr
+        ldx     #t_buy2
+        ldd     tprice
+        jsr     AskGold
+        beq     sh_yes
+        jsr     Say0
+        jmp     sh_key
+sh_yes  jsr     Goods
         cmpa    #I_POT
         bne     sh_2
         lda     potions
@@ -582,6 +605,10 @@ t_rest  fcb     MSGY,1,$77
 t_talk  fcb     MSGY,1,$77
         fcc     "AN OLD FARMER SAYS:"
         fcb     0,MSGY+10,1,$77,0,255
+t_buy1  fcc     "BUY "
+        fcb     0
+t_buy2  fcc     " FOR "
+        fcb     0
 t_poor  fcb     MSGY,1,$77
         fcc     "YOU CAN'T AFFORD THAT."
         fcb     0,255

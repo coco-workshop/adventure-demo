@@ -17,18 +17,18 @@ voice1  fdb     0               0  phase step
         fcb     1               4  ticks left in this note
         fcb     0               5  volume now, 0-7
         fcb     1               6  ticks to next fade step
-        fcb     3               7  ticks per fade step
-        fcb     2               8  volume it fades (or swells) to
+        fcb     6               7  ticks per fade step
+        fcb     3               8  volume it fades to
         fcb     WAVES/256       9  wave tables, high byte
         fdb     spg1            10 where to put the one wanted
         fdb     tunebuf         12 loop point
-        fcb     4               14 volume at the start of a note
+        fcb     7               14 volume at the start of a note
 voice2  fdb     0
         fdb     tunebuf
-        fcb     1,0,1,3,1,WAVES/256+8
+        fcb     1,0,1,5,1,WAVES/256+8
         fdb     spg2
         fdb     tunebuf
-        fcb     3
+        fcb     5
 sph1    fdb     0               phases
 sph2    fdb     0
 ssv     fdb     0               saved D
@@ -38,6 +38,7 @@ smix    fcb     0
 stick   fcb     1
 sndrun  fcb     0               timer running?
 muson   fcb     1               music on?
+mplay   fcb     0               and playing? (see MusSet)
 sfxlen  fcb     0               ticks of effect left
 
 Firq    std     <ssv
@@ -86,7 +87,7 @@ sg1     sta     $FF20
 stk     lda     #SNDTCK         a tick: move the tune on
         sta     <stick
         pshs    x,y
-        lda     <muson
+        lda     <mplay
         beq     stnm
         ldx     #voice1
         bsr     vtick
@@ -99,7 +100,7 @@ stnm    lda     <sfxlen         effect playing?
         bne     stx1
         lda     #$20            it's over
         sta     <sgate
-        lda     <muson          nothing else to play: stop the timer
+        lda     <mplay          nothing else to play: stop the timer
         bne     stx1
         sta     <sndrun
         sta     $FF93
@@ -109,16 +110,14 @@ stx1    puls    x,y
 
 vtick   dec     4,x
         beq     vnext
-        dec     6,x             same note: fade a little, or swell?
+        dec     6,x             same note: fade a little?
         bne     vx
         lda     7,x
         sta     6,x
         lda     5,x
         cmpa    8,x
-        beq     vx
-        bhi     vdown
-        adda    #2
-vdown   deca
+        bls     vx
+        deca
         bra     vset
 vnext   ldy     2,x             next note
 vn1     lda     ,y+
@@ -129,11 +128,10 @@ vn1     lda     ,y+
 vn2     ldb     ,y+
         stb     4,x
         sty     2,x
-        lsla                    (up to 254 notes: A-128 is
-        eora    #$80             the offset from notes+128)
-        ldy     #notes+128
+        lsla
+        ldy     #notes
         ldd     a,y
-        beq     vrest           a rest: fade to nothing (A = 0)
+        beq     vset            a rest: fade to nothing (A = 0)
         std     ,x
         lda     7,x
         sta     6,x
@@ -143,6 +141,4 @@ vset    sta     5,x
         ldy     10,x
         sta     ,y
 vx      rts
-vrest   sta     6,x             (and no swelling back for 255 ticks)
-        bra     vset
 sndend  rmb     1

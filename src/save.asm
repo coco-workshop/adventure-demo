@@ -155,28 +155,7 @@ gl_err  pshs    a
 
 * Ask: question X. Z set for yes
 Ask     jsr     Msg
-ak_lp   jsr     WaitV
-        lda     #$FD            Y
-        jsr     KeyCol
-        anda    #8
-        bne     ak_yes
-        lda     #$BF            N
-        jsr     KeyCol
-        anda    #2
-        beq     ak_lp
-        lda     #1
-        bra     ak_got
-ak_yes  clra
-ak_got  pshs    a
-ak_up   jsr     WaitV           wait for the key to be let go
-        clr     $FF02
-        lda     $FF00
-        ora     #$80
-        inca
-        bne     ak_up
-        puls    a
-        tsta
-        rts
+        jmp     YesNo
 
 * MFlags: switch the flags of all the monsters
 MFlags  ldx     #mons

@@ -160,7 +160,26 @@ in_wear ldu     #gear
         stb     ,x
         ldx     #0
         jmp     in_chg
-in_sell clr     ,x              sell it
+in_sell pshs    x               sure?
+        lda     #HELPY
+        ldb     #HELPY+9
+        jsr     Wipe
+        lda     #HELPY
+        ldb     #1
+        jsr     TextAt
+        lda     #$77
+        sta     tclr
+        lda     iid
+        jsr     Half
+        clra
+        ldx     #t_sell
+        jsr     AskGold
+        puls    x
+        beq     in_sold
+        ldx     #0
+        jmp     in_chg
+in_sold lda     ,x              sell it
+        clr     ,x
         jsr     Half
         clra
         addd    gold
@@ -850,19 +869,6 @@ t_ldd   fcc     "GAME LOADED, SAVED BY "
 t_lold  fcc     "AN OLDER VERSION."
         fcb     0
 
-* names of the stats, 4 bytes each (also in banks B and G)
-stnam   fcc     "STR"
-        fcb     0
-        fcc     "DEX"
-        fcb     0
-        fcc     "INT"
-        fcb     0
-        fcc     "CON"
-        fcb     0
-        fcc     "WIS"
-        fcb     0
-        fcc     "CHA"
-        fcb     0
 * InvKey: wait for all keys up, then for one of keytab's. A = which
 InvKey  jsr     WaitV
         jsr     InvScan
@@ -972,6 +978,9 @@ t_hsel  fcc     "SPACE: SELL FOR "
         fcb     0
 t_gld   fcc     " GOLD"
         fcb     0
+t_sell  fcc     "SELL IT FOR "
+        fcb     0
+
 t_full  fcc     "YOUR PACK IS FULL."
         fcb     0
 t_sure  fcc     "PRESS X AGAIN TO DROP IT FOR GOOD."

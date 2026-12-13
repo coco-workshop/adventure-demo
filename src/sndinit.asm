@@ -13,10 +13,17 @@ SndInit ldx     #wave1
         lda     #$5C            let the GIME send FIRQs, and take them
         sta     $FF90
         andcc   #$BF
-* --- MusOn, MusOff. With the music off, the timer only runs while an
-*     effect is playing, so there's no cost the rest of the time ----
+* --- MusOn, MusOff: music on or off. MusSet: play it if it's on and
+*     there's a tune here (there's none outdoors). With no music, the
+*     timer only runs while an effect is playing, so there's no cost
+*     the rest of the time ----
 MusOn   lda     #1
         sta     muson
+MusSet  lda     tune
+        beq     ms_off
+        lda     muson
+        beq     ms_off
+        sta     mplay
 SndRun  lda     #$20            start the timer, running at 3.58 MHz
         sta     $FF91
         lda     #SNDPER-SNDPER/256*256
@@ -27,9 +34,10 @@ SndRun  lda     #$20            start the timer, running at 3.58 MHz
         sta     $FF93
         sta     sndrun
         rts
-MusOff  pshs    cc
+MusOff  clr     muson
+ms_off  pshs    cc
         orcc    #$50
-        clr     muson
+        clr     mplay
         lda     #WAVES/256      both voices silent
         sta     spg1
         sta     sf1+1
