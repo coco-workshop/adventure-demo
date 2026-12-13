@@ -8,11 +8,30 @@ SndInit ldx     #wave1
         sta     $FEF4
         ldx     #Firq
         stx     $FEF5
+        ldx     $FEF8           and Irq, which passes on what isn't ours
+        stx     irq_b+1          to BASIC's
+        lda     #$7E
+        sta     $FEF7
+        ldx     #Irq
+        stx     $FEF8
         lda     #$3C            sound on, from the DAC
         sta     $FF23
-        lda     #$5C            let the GIME send FIRQs, and take them
-        sta     $FF90
-        andcc   #$BF
+        lda     #8              an IRQ at the vertical border
+        sta     $FF92
+        lda     #$7C            let the GIME send FIRQs and IRQs, and take
+        sta     $FF90            them
+        andcc   #$AF
+        bra     MusOn
+* --- Irq: the GIME's vertical border, 60 times a second: Tick. While the
+*     disk's in use that's off (DskOn), and BASIC's IRQs go to BASIC ----
+Irq     lda     $FF92           (reading it acknowledges it)
+        bita    #8
+        beq     irq_b
+        lda     #$0E
+        tfr     a,dp
+        jsr     Tick
+        rti
+irq_b   jmp     $0000           (BASIC's own, put here by SndInit)
 * --- MusOn, MusOff: music on or off. MusSet: play it if it's on and
 *     there's a tune here (there's none outdoors). With no music, the
 *     timer only runs while an effect is playing, so there's no cost

@@ -5,14 +5,14 @@
 #include <stdlib.h>
 #include <string.h>
 typedef unsigned char u8; typedef unsigned short u16;
-u8 ph[512*1024], io[256]; u8 A,B,DP,CC=0x50; u16 X,Y,U,S,PC; long cyc; int vs; u8 rows[8]; int fast; int nofight; int fq; long tnext,nfirq,fcyc; FILE*wav; double wnext; int jx=32,jy=32,jb;
+u8 ph[512*1024], io[256]; u8 A,B,DP,CC=0x50; u16 X,Y,U,S,PC; long cyc; int vs; u8 rows[8]; int fast; int nofight; int fq; long tnext,nfirq,fcyc; FILE*wav; double wnext; int jx=32,jy=32,jb; int irqp; long nirq;
 #define D ((A<<8)|B)
 static void sD(u16 v){A=v>>8;B=v;}
 static int tr(u16 a){ if(a>=0xFE00) return 0x3F*8192+(a&0x1FFF); return (io[0xA0+(a>>13)]&0x3F)*8192+(a&0x1FFF);}
 static u8 rd(u16 a){ if(a>=0xFF00){ if(a==0xFF00){u8 v=0xFF;for(int c=0;c<8;c++)if(!(io[2]>>c&1))v&=~rows[c];if(jb)v&=~1;int ax=io[1]&8?jy:jx; if(ax*4+2<(io[0x20]&0xFC))v&=0x7F; return v;}
-  if(a==0xFF02){vs=0;return io[2];} if(a==0xFF03)return io[3]|(vs?0x80:0); if(a==0xFF93){fq=0;return 0;} return io[a&255];} return ph[tr(a)];}
+  if(a==0xFF02){vs=0;return io[2];} if(a==0xFF03)return io[3]|(vs?0x80:0); if(a==0xFF93){fq=0;return 0;} if(a==0xFF92){u8 r=irqp?8:0;irqp=0;return r;} return io[a&255];} return ph[tr(a)];}
 static long drawn; static void wr(u16 a,u8 v){ if(a>=0xFF00){ if(a==0xFF02&&!(io[3]&4))return; io[a&255]=v;if(a==0xFFD8)fast=0;if(a==0xFFD9)fast=1;if(a==0xFF94)tnext=cyc+448;return;}
-  {int q=tr(a); if((q>=0x3C*8192&&!(a>=0xFEF4&&a<=0xFEF6))||(q>=0x38*8192&&q<0x38*8192+0xD00&&!(a>=0xEA&&a<=0xF0)&&a!=0x986&&!(a>=0x167&&a<=0x169)&&a!=0x71)){printf("BASIC'S MEMORY %06x at %04x pc %04x\n",q,a,PC);exit(1);}}
+  {int q=tr(a); if((q>=0x3C*8192&&!(a>=0xFEF4&&a<=0xFEF9))||(q>=0x38*8192&&q<0x38*8192+0xD00&&!(a>=0xEA&&a<=0xF0)&&a!=0x986&&!(a>=0x167&&a<=0x169)&&a!=0x71)){printf("BASIC'S MEMORY %06x at %04x pc %04x\n",q,a,PC);exit(1);}}
   if(nofight&&(a==nofight||a==nofight+1))v=0;
   int p=tr(a); if(0){printf("STRAY WRITE %06x pc %04x\n",p,PC);exit(1);} 
   if((p<0x27*8192&&(a<0x8000||a>=0xFE00))||(p>=0x30*8192&&p<0x32*8192&&!(a>=0x6000&&a<0xC000)&&nfirq)){printf("BAD MAP WRITE %04x pc %04x\n",a,PC);exit(1);} ph[p]=v; }
@@ -44,14 +44,15 @@ static u8 rmw(int o,u8 v){u8 r;int c=CC&C;switch(o){case 0:r=subf(0,v,0);return 
 static void step(){ int pg=0;
  if(cyc>=tnext){ long per=(((io[0x94]&15)<<8|io[0x95])+1)/2; if(per<2)per=1e6; tnext=cyc+per-(tnext&&cyc-tnext<per?cyc-tnext:0); if((io[0x93]&0x20)&&(io[0x90]&0x10)){fq=1;} }
  if(wav&&cyc>=wnext){ wnext+=1789772.5/22050; u8 d=(io[0x23]&8)&&!(io[1]&8)?(io[0x20]&0xFC):0; fputc(d,wav);}
- if(fq&&!(CC&0x40)){ wr(--S,PC);wr(--S,PC>>8);CC&=0x7F;wr(--S,CC);CC|=0x50;PC=0xFEF4;cyc+=10;nfirq++; } u8 op=f(); if(op==0x10||op==0x11){pg=op;op=f();cyc++;}
+ if(fq&&!(CC&0x40)){ wr(--S,PC);wr(--S,PC>>8);CC&=0x7F;wr(--S,CC);CC|=0x50;PC=0xFEF4;cyc+=10;nfirq++; } if(irqp&&!(CC&0x10)){ CC|=0x80; wr(--S,PC);wr(--S,PC>>8);wr(--S,U);wr(--S,U>>8);wr(--S,Y);wr(--S,Y>>8);wr(--S,X);wr(--S,X>>8);wr(--S,DP);wr(--S,B);wr(--S,A);wr(--S,CC);CC|=0x10;PC=0xFEF7;cyc+=19;nirq++; }
+ u8 op=f(); if(op==0x10||op==0x11){pg=op;op=f();cyc++;}
  if(op>=0x20&&op<0x30){ if(pg){u16 o=ff();cyc+=4;if(cond(op&15)){PC+=o;cyc++;}}else{signed char o=f();cyc+=3;if(cond(op&15))PC+=o;}return;}
  switch(op){case 0x12:cyc+=2;return;case 0x16:{u16 o=ff();PC+=o;cyc+=5;return;}case 0x17:{u16 o=ff();ww(S-=2,PC);PC+=o;cyc+=9;return;}case 0x8D:{signed char o=f();ww(S-=2,PC);PC+=o;cyc+=7;return;}
  case 0x1A:CC|=f();cyc+=3;return;case 0x1C:CC&=f();cyc+=3;return;case 0x1D:A=B&128?255:0;nz(D,1);cyc+=2;return;
  case 0x1E:{u8 p=f();u16 a=gr(p>>4),b=gr(p&15);sr(p>>4,b);sr(p&15,a);cyc+=8;return;}case 0x1F:{u8 p=f();sr(p&15,gr(p>>4));cyc+=6;return;}
  case 0x30:case 0x31:{u16 e=ix();cyc+=4;if(op&1)Y=e;else X=e;CC&=~Z;if(!e)CC|=Z;return;}case 0x32:S=ix();cyc+=4;return;case 0x33:U=ix();cyc+=4;return;
  case 0x34:{u8 m=f();cyc+=5;psh(&S,U,m);return;}case 0x35:{u8 m=f();cyc+=5;pul(&S,&U,m);return;}case 0x36:{u8 m=f();cyc+=5;psh(&U,S,m);return;}case 0x37:{u8 m=f();cyc+=5;pul(&U,&S,m);return;}
- case 0x3B:CC=rd(S++);if(CC&0x80){printf("rti E\n");exit(1);}PC=rw(S);S+=2;cyc+=6;return;case 0x39:PC=rw(S);S+=2;cyc+=5;return;case 0x3A:X+=B;cyc+=3;return;case 0x3D:{u16 r=A*B;sD(r);CC&=~(Z|C);if(!r)CC|=Z;if(r&128)CC|=C;cyc+=11;return;}}
+ case 0x3B:CC=rd(S++);if(CC&0x80){A=rd(S++);B=rd(S++);DP=rd(S++);X=rw(S);S+=2;Y=rw(S);S+=2;U=rw(S);S+=2;cyc+=9;}PC=rw(S);S+=2;cyc+=6;return;case 0x39:PC=rw(S);S+=2;cyc+=5;return;case 0x3A:X+=B;cyc+=3;return;case 0x3D:{u16 r=A*B;sD(r);CC&=~(Z|C);if(!r)CC|=Z;if(r&128)CC|=C;cyc+=11;return;}}
  int hi=op>>4,lo=op&15;
  if(hi==4){A=rmw(lo,A);cyc+=2;return;} if(hi==5){B=rmw(lo,B);cyc+=2;return;}
  if(hi==0||hi==6||hi==7){u16 e;if(hi==0)e=DP<<8|f();else if(hi==6)e=ix();else e=ff(); if(lo==14){PC=e;cyc+=hi==7?4:3;return;} u8 v=rmw(lo,rd(e));if(lo!=13)wr(e,v);cyc+=hi==7?7:6;return;}
@@ -88,7 +89,7 @@ int main(int c,char**v){ u8*b=malloc(99999);FILE*q=fopen(v[1],"rb");int n=fread(
  for(int fr=-300;fr<frames;fr++){ int dump=0; if(!getenv("INTRO")){if(fr==-30||fr==5||fr==55)rows[7]|=8;if(fr==-24||fr==11||fr==61)rows[7]=0;} while(ef==fr){ if(*ek=='!')dump=1; else if(*ek=='j')sscanf(ek,"j%d,%d,%d",&jx,&jy,&jb); else{memset(rows,0,8);for(char*k=ek;*k;k++){ if(*k=='-')continue; if(strchr("^v<>",*k)){int col=3+(strchr("^v<>",*k)-"^v<>");rows[col]|=8;}else if(*k=='_')rows[7]|=8; else if(*k>='0'&&*k<='7')rows[*k-'0']|=16; else if(*k=='/')rows[7]|=32; else if(*k=='=')rows[0]|=64; else if(*k=='8'||*k=='9')rows[*k-'8']|=32; else{int o=*k-'@';rows[o&7]|=1<<(o>>3);} }} if(fscanf(s,"%d %31s",&ef,ek)!=2)ef=-1;}
   for(int i=0;i<pn;i++)if(pf[i]==fr)ph[pa[i]]=pv[i]; long t0=(long)((fr+300)*262*113.75); vs=1; unsigned st=0;
   for(int l=0;l<262;l++){ long te=t0+(long)(l*113.75); while(cyc<te){if(PC==0xD75F&&io[0xA6]==0x3E)dskcon();if(PC==0xB99C||PC==0xA30A){PC=rw(S);S+=2;}step();}
-   int y=l-40; if(y==0)st=((io[0x9D]<<8)|io[0x9E])*8; // 40 lines of blanking and border, then 200 active
+   int y=l-40; if(y==200&&(io[0x92]&8)&&(io[0x90]&0x20))irqp=1; if(y==0)st=((io[0x9D]<<8)|io[0x9E])*8; // 40 lines of blanking and border, then 200 active
    if(y>=0&&y<200){ if(st&255){} int hv=io[0x9F]&0x80; unsigned base=st+y*(hv?256:160); for(int x=0;x<160;x++) img[y][x]=ph[!hv?(base+x)&0x7FFFF:((base&~255u)+(((base&255)+(hv?(io[0x9F]&127)*2:0)+x)&255))&0x7FFFF]; }
   }
   if(pc_&&c>5&&fr>=0){ printf("%d",fr); for(int k=0;k<8;k++)printf(" %d",ph[tr(pc_+k)]); if(getenv("MON")){int a,n;sscanf(getenv("MON"),"%x,%d",&a,&n);printf(" | %d",getenv("UND")?ph[atoi(getenv("UND"))]:0);for(int k=0;k<n;k++)printf(" %d",ph[a+k>=0x6000&&a+k<0x8000?0x3B*8192+a+k-0x6000:tr(a+k)]);} printf("\n"); }

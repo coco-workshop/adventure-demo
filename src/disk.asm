@@ -492,8 +492,10 @@ uptab   fdb     hbuf,sbuf
 
 * DskOn: make the machine as DSKCON expects it. DskOff: and back
 DskOn   orcc    #$50
-        clr     $FF93           no timer: the music waits, since its
-        lda     $FF93           interrupt needs our direct page
+        clr     $FF93           no timer, and no IRQ of ours: the music
+        lda     $FF93           waits, since its interrupts need our
+        clr     $FF92           direct page
+        lda     $FF92
         pshs    x
         ldx     #$FFA4          BASIC at $8000 up
         lda     #$3C
@@ -512,11 +514,13 @@ DskOff  orcc    #$50
         lda     #$0E
         tfr     a,dp
         sta     $FFD9
+        lda     #8              our IRQ back
+        sta     $FF92
         lda     sndrun          music (or an effect) back on
         beq     df_1
         lda     #$20
         sta     $FF93
-df_1    andcc   #$BF
+df_1    andcc   #$AF
         rts
 
 * OpenSav: find the saved game

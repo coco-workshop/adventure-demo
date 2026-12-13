@@ -4,15 +4,16 @@
 *
 * A GIME timer FIRQ plays one sample about 4000 times a second: two
 * voices, each a wave table stepped through by a 16-bit phase, plus
-* a sound effect if there is one. Every
-* SNDTCK samples it also moves the tune on. Only A and B are used
-* for a sample, and the stack is always valid, so the rest of the
-* program needn't know about it.
+* a sound effect if there is one. Phases and steps are kept in the
+* instructions' own operands (an idea from Simon Jonassen's DIPOLE).
+* The tune's moved on 60 times a second by Tick, from the GIME's
+* vertical border IRQ. Only A and B are used for a sample, and the
+* stack is always valid, so the rest of the program needn't know.
 ********************************************************************
 WAVES   equ     $5000           wave tables: 2 voices x 8 volumes x 256
 
 * a voice: (the offsets are used in vtick)
-voice1  fdb     0               0  phase step
+voice1  fdb     sa1+1           0  where its phase step goes
         fdb     tunebuf         2  place in the tune
         fcb     1               4  ticks left in this note
         fcb     0               5  volume now, 0-7
@@ -23,19 +24,15 @@ voice1  fdb     0               0  phase step
         fdb     spg1            10 where to put the one wanted
         fdb     tunebuf         12 loop point
         fcb     7               14 volume at the start of a note
-voice2  fdb     0
+voice2  fdb     sa2+1
         fdb     tunebuf
         fcb     1,0,1,5,1,WAVES/256+8
         fdb     spg2
         fdb     tunebuf
         fcb     5
-sph1    fdb     0               phases
-sph2    fdb     0
 ssv     fdb     0               saved D
 spg1    fcb     WAVES/256       wave table wanted for each voice
 spg2    fcb     WAVES/256+8
-smix    fcb     0
-stick   fcb     1
 sndrun  fcb     0               timer running?
 muson   fcb     1               music on?
 mplay   fcb     0               and playing? (see MusSet)
@@ -43,70 +40,63 @@ sfxlen  fcb     0               ticks of effect left
 
 Firq    std     <ssv
         lda     $FF93           acknowledge the timer
-        ldd     <sph1
-        addd    <voice1
-        std     <sph1
+sv1     ldd     #0              voice 1's phase (kept in the operand),
+sa1     addd    #0               plus its step (vnext puts it there)
+        std     <sv1+1
         sta     <sf1+2
-        bcc     sf1           once a cycle, as the wave crosses zero,
+        bcc     sv2           once a cycle, as the wave crosses zero,
         lda     <sf1+1        bring the volume a step nearer to what's
         cmpa    <spg1          wanted: a sudden change makes a pop
-        beq     sf1
+        beq     sv2
         bhi     sd1
         inca
         inca
 sd1     deca
         sta     <sf1+1
-sf1     lda     WAVES           (both address bytes are patched)
-        sta     <smix
-        ldd     <sph2
-        addd    <voice2
-        std     <sph2
+sv2     ldd     #0              voice 2, the same
+sa2     addd    #0
+        std     <sv2+1
         sta     <sf2+2
-        bcc     sf2           once a cycle, as the wave crosses zero,
-        lda     <sf2+1        bring the volume a step nearer to what's
-        cmpa    <spg2          wanted: a sudden change makes a pop
+        bcc     sf2
+        lda     <sf2+1
+        cmpa    <spg2
         beq     sf2
         bhi     sd2
         inca
         inca
 sd2     deca
         sta     <sf2+1
-sf2     lda     WAVES+$800
-        adda    <smix
+sf2     lda     WAVES+$800      the two waves, added (all four address
+sf1     adda    WAVES            bytes are patched)
 sgate   bra     sg1             (BRN while an effect is playing)
 sfxp    adda    $FFFF           its next sample (address patched)
         inc     <sfxp+2
         bne     sg1
         inc     <sfxp+1
 sg1     sta     $FF20
-        dec     <stick
-        beq     stk
         ldd     <ssv
         rti
 
-stk     lda     #SNDTCK         a tick: move the tune on
-        sta     <stick
-        pshs    x,y
-        lda     <mplay
-        beq     stnm
+* Tick: 60 times a second (from Irq, in sndinit.asm): move the tune
+* and any effect on
+Tick    lda     <mplay
+        beq     tk_nm
         ldx     #voice1
         bsr     vtick
         ldx     #voice2
         bsr     vtick
-stnm    lda     <sfxlen         effect playing?
-        beq     stx1
+tk_nm   lda     <sfxlen         effect playing?
+        beq     tk_x
         deca
         sta     <sfxlen
-        bne     stx1
+        bne     tk_x
         lda     #$20            it's over
         sta     <sgate
         lda     <mplay          nothing else to play: stop the timer
-        bne     stx1
+        bne     tk_x
         sta     <sndrun
         sta     $FF93
-stx1    puls    x,y
-        ldd     <ssv
-        rti
+tk_x    rts
 
 vtick   dec     4,x
         beq     vnext
@@ -132,7 +122,8 @@ vn2     ldb     ,y+
         ldy     #notes
         ldd     a,y
         beq     vset            a rest: fade to nothing (A = 0)
-        std     ,x
+        ldy     ,x              (the step goes in the player's addd)
+        std     ,y
         lda     7,x
         sta     6,x
         lda     14,x
